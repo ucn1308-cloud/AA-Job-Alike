@@ -129,17 +129,20 @@ const BROKERS={s:{url:'wss://public.cloud.shiftr.io',u:'public',p:'public'},h:{u
 const NS='deltalive-aa27/';
 try{const tb=localStorage.getItem('dl.testbroker');if(tb){BROKERS.s={url:tb};BROKERS.h={url:tb};BROKERS.e={url:tb}}}catch(e){}
 const NET=(()=>{
- let mode=null,cli=null,tree={},subs=[],bc=null,conn=[],hold=true,ft=0,quiet=0,first=true;
+ let mode=null,cli=null,tree={},subs=[],bc=null,conn=[],hold=true,ft=0,first=true,root='',auth=false,cid=rid(10),pt=0,ck='';
  const parts=p=>p.split('/').filter(Boolean);
  const get=(t,p)=>parts(p).reduce((o,k)=>o==null?undefined:o[k],t);
  const put=(t,p,v)=>{const ks=parts(p);let o=t;for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||o[ks[i]]===null)o[ks[i]]={};o=o[ks[i]]}const k=ks[ks.length-1];if(v===null||v===undefined)delete o[k];else o[k]=clone(v)};
- const fire=()=>{if(hold)return;subs.forEach(s=>s.cb(clone(get(tree,s.p))))};
+ const save=()=>{clearTimeout(pt);pt=setTimeout(()=>{if(ck)LS.set(ck,get(tree,root)||{})},300)};
+ const fire=()=>{if(hold)return;subs.forEach(s=>s.cb(clone(get(tree,s.p))));save()};
  const sched=()=>{clearTimeout(ft);ft=setTimeout(fire,40)};
- const settle=()=>{clearTimeout(quiet);quiet=setTimeout(()=>{hold=false;fire()},450)};
- const persist=()=>LS.set('dl.demo',tree);
  const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)});
- const leaves=(node,p,out)=>{out.push(p);if(node&&typeof node==='object')Object.keys(node).forEach(k=>leaves(node[k],p+'/'+k,out));return out};
+ const pub=(p,v)=>cli.publish(NS+p,v===null||v===undefined?'':JSON.stringify(v),{qos:1});
+ const snapshot=to=>{const r=get(tree,root)||{};Object.keys(r).forEach(k=>pub(root+'/__snap',{to,k,v:r[k]}));pub(root+'/__snap',{to,done:1,keys:Object.keys(r)})};
+ const askSync=()=>{if(!auth)pub(root+'/__sync',{cid})};
+ let snapKeys={};
  return{
+  set auth(v){auth=v},
   async init(cfg){
    if(cfg==='demo'){mode='demo';hold=false;tree=LS.get('dl.demo',{})||{};
     bc=new BroadcastChannel('dl-demo');
@@ -150,18 +153,25 @@ const NET=(()=>{
    await new Promise((res,rej)=>{let done=false;
     cli=mqtt.connect(cfg.url,{username:cfg.u,password:cfg.p,clientId:'dl_'+rid(12),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20,resubscribe:true});
     const to=setTimeout(()=>{if(!done){done=true;try{cli.end(true)}catch(e){}rej(new Error('The live service did not answer.'))}},10000);
-    cli.on('connect',()=>{conn.forEach(f=>f(true));if(!done){done=true;clearTimeout(to);res()}else if(!first){tree={};hold=true;setTimeout(()=>{hold=false;fire()},2500);settle()}first=false});
+    cli.on('connect',()=>{conn.forEach(f=>f(true));if(!done){done=true;clearTimeout(to);res()}else if(!first&&root){if(auth)setTimeout(()=>snapshot('*'),800);else setTimeout(askSync,800)}first=false});
     cli.on('offline',()=>conn.forEach(f=>f(false)));cli.on('close',()=>conn.forEach(f=>f(false)));cli.on('error',()=>{});
-    cli.on('message',(t,m)=>{if(!t.startsWith(NS))return;const p=t.slice(NS.length),str=m.toString();let v=null;if(str){try{v=JSON.parse(str)}catch(e){return}}put(tree,p,v);if(hold)settle();else sched()});
+    cli.on('message',(t,m)=>{if(!t.startsWith(NS))return;const p=t.slice(NS.length),str=m.toString();let v=null;if(str){try{v=JSON.parse(str)}catch(e){return}}
+     if(p===root+'/__sync'){if(auth&&v&&v.cid)snapshot(v.cid);return}
+     if(p===root+'/__snap'){if(!v||auth||(v.to!==cid&&v.to!=='*'))return;
+      if(v.done){const r=get(tree,root)||{};Object.keys(r).forEach(k=>{if(!(v.keys||[]).includes(k))put(tree,root+'/'+k,null)});hold=false;fire()}
+      else put(tree,root+'/'+v.k,v.v);return}
+     put(tree,p,v);sched()});
    });
   },
   set(p,v){
-   if(mode==='demo'){put(tree,p,v);persist();bc.postMessage({t:'set',p,v:clone(v)});fire();return}
-   if(v===null||v===undefined){leaves(get(tree,p),p,[]).forEach(q=>cli.publish(NS+q,'',{retain:true,qos:1}));put(tree,p,null);sched();return}
-   cli.publish(NS+p,JSON.stringify(v),{retain:true,qos:1});put(tree,p,v);sched()},
+   if(mode==='demo'){put(tree,p,v);LS.set('dl.demo',tree);bc.postMessage({t:'set',p,v:clone(v)});fire();return}
+   pub(p,v);put(tree,p,v);sched()},
   on(p,cb){const s={p,cb};subs.push(s);
    if(mode==='demo'){setTimeout(()=>cb(clone(get(tree,p))));return()=>{subs=subs.filter(x=>x!==s)}}
-   cli.subscribe(NS+p+'/#',{qos:1},()=>{settle();setTimeout(()=>{if(hold){hold=false;fire()}},3000)});return()=>{subs=subs.filter(x=>x!==s)}},
+   root=p;ck='dl.cache.'+p;const cached=LS.get(ck,null);if(cached)put(tree,p,cached);
+   if(auth||cached){hold=false;setTimeout(fire)}
+   cli.subscribe(NS+p+'/#',{qos:1},()=>{if(auth){hold=false;fire()}else{askSync();setTimeout(()=>{if(hold){hold=false;fire()}},4000)}});
+   return()=>{subs=subs.filter(x=>x!==s)}},
   onConn(cb){conn.push(cb);cb(mode==='demo'?true:!!(cli&&cli.connected))},
   get mode(){return mode}
  }})();
@@ -540,6 +550,7 @@ function host(){
   app.innerHTML=`<div class="stage"><header class="hbar"><div class="brand"><b>Δ</b>Live</div><div class="actname" id="an"></div>
    <div class="roomchip"><span class="pill"><span class="dot" id="cd" style="background:var(--mint)"></span><span id="pc">0 joined</span></span><span class="code">${room}</span></div></header>
    <section class="act" id="act"></section><footer class="ctrl" id="ctrl"></footer></div>`;
+  NET.auth=true;
   NET.onConn(ok=>{$('#cd').style.background=ok?'var(--mint)':'var(--coral)';netBanner(ok)});
   NET.on(R(),v=>{T=v||{};ST=T.stage||ST;if(!AN[ST.a])ST={a:'lobby',r:0,ph:'open'};if(!T.stage)NET.set(R()+'/stage',{a:'lobby',r:0,ph:'open',t:Date.now()});cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
   addEventListener('keydown',key);addEventListener('resize',()=>cur&&cur.resize&&cur.resize());
