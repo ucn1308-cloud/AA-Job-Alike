@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>Δ Live · The Room is the Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{--bg:#08090d;--bg2:#0f1117;--ink:#f3f1ea;--mute:#959baa;--line:rgba(255,255,255,.08);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.07);--coral:#ff5c4d;--blue:#5b8cff;--mint:#35d6a0;--gold:#ffc542;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;word-break:normal}
+body::before{content:'';position:fixed;inset:-25%;background:radial-gradient(38% 32% at 18% 14%,rgba(255,92,77,.17),transparent 70%),radial-gradient(42% 38% at 86% 82%,rgba(91,140,255,.17),transparent 70%),radial-gradient(30% 30% at 60% 30%,rgba(53,214,160,.07),transparent 70%);animation:drift 26s ease-in-out infinite alternate;z-index:-2;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 40%,#000 25%,transparent 78%);opacity:.5;z-index:-1;pointer-events:none}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.08)}}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.04;margin:0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.j{text-align:justify}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--glass2);border-radius:14px;min-height:44px;padding:0 18px;font-weight:600;transition:transform .15s,background .2s,border-color .2s;touch-action:manipulation}
+button:hover{background:rgba(255,255,255,.11)}button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.b-coral{background:var(--coral);border-color:transparent;color:#fff}.b-coral:hover{background:#ff7466}
+.b-gold{background:var(--gold);border-color:transparent;color:#17140a}.b-gold:hover{background:#ffd36d}
+.b-mint{background:var(--mint);border-color:transparent;color:#05261a}
+input,textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;min-height:48px;width:100%}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kick{font:600 13px Inter;color:var(--gold);letter-spacing:.01em}
+.hide{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.katex{font-size:1.08em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<style>
+/* ---------- setup ---------- */
+.setup{min-height:100vh;display:grid;place-items:center;padding:32px 20px}
+.setup .box{width:min(1080px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.setup h1{font-size:clamp(46px,7vw,96px)}.setup h1 span{color:var(--coral)}
+.setup p.lead{color:var(--mute);font-size:19px;max-width:520px}
+.setup .card{padding:26px;display:grid;gap:14px}
+.setup .or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px}.setup .or::before,.setup .or::after{content:'';flex:1;height:1px;background:var(--line)}
+.setup textarea{min-height:130px;font:13px/1.45 'JetBrains Mono',monospace}
+.setup .err{color:var(--coral);font-weight:600;min-height:1.4em}
+@media(max-width:860px){.setup .box{grid-template-columns:1fr}}
+/* ---------- host stage ---------- */
+.stage{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.hbar{display:flex;align-items:center;gap:18px;padding:16px 28px}
+.brand{display:flex;align-items:center;gap:10px;font:700 22px 'Space Grotesk'}
+.brand b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--coral),#ff8a5c);color:#fff;font-size:24px;box-shadow:0 8px 30px rgba(255,92,77,.35)}
+.actname{font:600 15px Inter;color:var(--mute)}
+.roomchip{margin-left:auto;display:flex;align-items:center;gap:14px}
+.roomchip .code{font:700 26px 'JetBrains Mono';letter-spacing:.12em;color:var(--gold)}
+.act{position:relative;padding:0 28px 14px;overflow:hidden}
+.ctrl{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:rgba(8,9,13,.75);backdrop-filter:blur(10px);overflow-x:auto;opacity:.55;transition:opacity .25s}
+.ctrl:hover,.ctrl:focus-within{opacity:1}
+.ctrl button{flex:none;min-height:40px;padding:0 13px;font-size:14px}
+.ctrl button.on{background:var(--ink);color:var(--bg)}
+.ctrl .sep{flex:none;width:1px;height:28px;background:var(--line);margin:0 6px}
+.ctrl .rnd{flex:none;font:700 14px 'JetBrains Mono';padding:0 6px;color:var(--gold)}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
+/* act common */
+.ahead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:14px}
+.ahead h2{font-size:clamp(28px,3.4vw,50px)}
+.ahead .sub{color:var(--mute);font-size:17px;margin-top:6px;max-width:900px}
+.count{font:700 clamp(34px,4vw,56px) 'JetBrains Mono';color:var(--gold);line-height:1}
+.count small{display:block;font:500 13px Inter;color:var(--mute);text-align:right}
+.fill{position:absolute;inset:0}
+canvas.full{width:100%;height:100%;display:block}
+</style>
+
+<style>
+/* ---------- phone ---------- */
+.phone{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.pbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);background:rgba(8,9,13,.7);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10}
+.pbar .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar .pts{margin-left:auto;font:700 18px 'JetBrains Mono';color:var(--gold)}
+.pmain{padding:16px;display:grid;gap:14px;align-content:start}
+.pmain h2{font-size:26px}
+.pmain .hint{color:var(--mute);font-size:15px}
+.pcan{width:100%;height:58vh;height:58dvh;display:block;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--line);touch-action:none}
+.big{min-height:56px;font-size:18px;border-radius:16px;width:100%}
+.ask{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border-radius:999px;min-height:52px;padding:0 20px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;align-items:end}
+.sheet .in{background:var(--bg2);border-top-left-radius:24px;border-top-right-radius:24px;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh;overflow:auto;display:grid;gap:12px;border-top:1px solid var(--line)}
+.fb{padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(255,197,66,.16),rgba(255,92,77,.12));border:1px solid rgba(255,197,66,.35);font-weight:600;animation:tin2 .4s}
+@keyframes tin2{from{opacity:0;transform:translateY(8px)}}
+.wait{min-height:60vh;display:grid;place-items:center;text-align:center;gap:10px}
+.wait .orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--gold),var(--coral) 55%,transparent 72%);filter:blur(1px);animation:breathe 3s ease-in-out infinite;margin:auto}
+@keyframes breathe{50%{transform:scale(1.12);opacity:.75}}
+.shake{animation:shk .45s}@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+
+<script src="lib/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+/* ======================= helpers ======================= */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tex=(s,d)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):esc(s)}catch(e){return esc(s)}};
+const mixed=s=>String(s).split(/(\$[^$]+\$)/g).map(p=>p.startsWith('$')&&p.endsWith('$')&&p.length>1?tex(p.slice(1,-1)):esc(p)).join('');
+const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
+const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
+const sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>a.length?sum(a)/a.length:0,sd=a=>{const m=mean(a);return a.length?Math.sqrt(mean(a.map(x=>(x-m)**2))):0};
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+let ac;const tone=(f=880,d=.16,n=1,g=.18)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),v=ac.createGain();o.type='sine';o.frequency.value=f*(1+i*.25);o.connect(v);v.connect(ac.destination);const t=ac.currentTime+i*(d+.05);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}}catch(e){}};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ======================= network ======================= */
+const BROKERS={h:'wss://broker.hivemq.com:8884/mqtt',e:'wss://broker.emqx.io:8084/mqtt'};
+const NS='deltalive-aa27/';
+try{const tb=localStorage.getItem('dl.testbroker');if(tb){BROKERS.h=tb;BROKERS.e=tb}}catch(e){}
+const NET=(()=>{
+ let mode=null,cli=null,tree={},subs=[],bc=null,conn=[],hold=true,ft=0,quiet=0,first=true;
+ const parts=p=>p.split('/').filter(Boolean);
+ const get=(t,p)=>parts(p).reduce((o,k)=>o==null?undefined:o[k],t);
+ const put=(t,p,v)=>{const ks=parts(p);let o=t;for(let i=0;i<ks.length-1;i++){if(typeof o[ks[i]]!=='object'||o[ks[i]]===null)o[ks[i]]={};o=o[ks[i]]}const k=ks[ks.length-1];if(v===null||v===undefined)delete o[k];else o[k]=clone(v)};
+ const fire=()=>{if(hold)return;subs.forEach(s=>s.cb(clone(get(tree,s.p))))};
+ const sched=()=>{clearTimeout(ft);ft=setTimeout(fire,40)};
+ const settle=()=>{clearTimeout(quiet);quiet=setTimeout(()=>{hold=false;fire()},450)};
+ const persist=()=>LS.set('dl.demo',tree);
+ const load=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(s)});
+ const leaves=(node,p,out)=>{out.push(p);if(node&&typeof node==='object')Object.keys(node).forEach(k=>leaves(node[k],p+'/'+k,out));return out};
+ return{
+  async init(cfg){
+   if(cfg==='demo'){mode='demo';hold=false;tree=LS.get('dl.demo',{})||{};
+    bc=new BroadcastChannel('dl-demo');
+    bc.onmessage=e=>{const m=e.data;if(m.t==='set'){put(tree,m.p,m.v);fire()}};
+    addEventListener('storage',e=>{if(e.key==='dl.demo'){tree=LS.get('dl.demo',{})||{};fire()}});
+    return}
+   mode='mq';if(!window.mqtt)await load('lib/mqtt.min.js');
+   await new Promise((res,rej)=>{let done=false;
+    cli=mqtt.connect(cfg.url,{clientId:'dl_'+rid(12),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20,resubscribe:true});
+    const to=setTimeout(()=>{if(!done){done=true;try{cli.end(true)}catch(e){}rej(new Error('The live service did not answer.'))}},10000);
+    cli.on('connect',()=>{conn.forEach(f=>f(true));if(!done){done=true;clearTimeout(to);res()}else if(!first){tree={};hold=true;setTimeout(()=>{hold=false;fire()},2500);settle()}first=false});
+    cli.on('offline',()=>conn.forEach(f=>f(false)));cli.on('close',()=>conn.forEach(f=>f(false)));cli.on('error',()=>{});
+    cli.on('message',(t,m)=>{if(!t.startsWith(NS))return;const p=t.slice(NS.length),str=m.toString();let v=null;if(str){try{v=JSON.parse(str)}catch(e){return}}put(tree,p,v);if(hold)settle();else sched()});
+   });
+  },
+  set(p,v){
+   if(mode==='demo'){put(tree,p,v);persist();bc.postMessage({t:'set',p,v:clone(v)});fire();return}
+   if(v===null||v===undefined){leaves(get(tree,p),p,[]).forEach(q=>cli.publish(NS+q,'',{retain:true,qos:1}));put(tree,p,null);sched();return}
+   cli.publish(NS+p,JSON.stringify(v),{retain:true,qos:1});put(tree,p,v);sched()},
+  on(p,cb){const s={p,cb};subs.push(s);
+   if(mode==='demo'){setTimeout(()=>cb(clone(get(tree,p))));return()=>{subs=subs.filter(x=>x!==s)}}
+   cli.subscribe(NS+p+'/#',{qos:1},()=>{settle();setTimeout(()=>{if(hold){hold=false;fire()}},3000)});return()=>{subs=subs.filter(x=>x!==s)}},
+  onConn(cb){conn.push(cb);cb(mode==='demo'?true:!!(cli&&cli.connected))},
+  get mode(){return mode}
+ }})();
+
+/* ======================= content ======================= */
+const TEAMS=[{n:'Ramanujan',c:'#ff5c4d'},{n:'Noether',c:'#5b8cff'},{n:'Euler',c:'#35d6a0'}];
+
+const Q2029=[
+ {q:'From 2029, Euler’s method is removed from HL.',o:['True','False'],a:0,e:'True. HL also loses proof by counterexample, financial applications and bivariate data.'},
+ {q:'HL Paper 3 becomes a one-hour paper.',o:['True','False'],a:0,e:'True: one hour, fewer items, 50 marks instead of 55.'},
+ {q:'Complex numbers are removed from HL.',o:['True','False'],a:1,e:'False. Complex numbers stay as an HL topic.'},
+ {q:'SL and HL will use the same IA criteria.',o:['True','False'],a:0,e:'True: A Problem specification, B Abstraction, C Computation, D Interpretation.'},
+ {q:'New topics are added to replace the removed ones.',o:['True','False'],a:1,e:'False. Content is removed and nothing new is added.'},
+ {q:'First teaching of the new course is August 2027.',o:['True','False'],a:0,e:'True. Launch February 2027, first teaching August 2027, first exams May 2029.'}];
+const QP12=[
+ {q:'HL Paper 1, Variant 1, May 2026: marks out of 110 needed for a 7?',o:['70','76','82','88'],a:2,e:'82. Variants 2 and 3 needed 77 and 74, because boundaries adjust to the difficulty of each variant.'},
+ {q:'Which weakness did examiners report in all three variants?',o:['“Show that” answers worked backwards from the given result','Wrong normal-distribution tables','Misreading bar charts','Units missing in calculus answers'],a:0,e:'Working backwards from the given answer earns little, in every variant and at both levels.'},
+ {q:'Solve eˣ = 3 − x². GDC or algebra?',o:['GDC','Algebra by hand'],a:0,e:'There is no analytic route. Students lose time on algebra the paper never expected.'},
+ {q:'Show that d/dx (x e²ˣ) = (1 + 2x)e²ˣ. GDC or algebra?',o:['GDC','Algebra by hand'],a:1,e:'A “show that” needs every step written, starting from one side only.'},
+ {q:'A student uses tan 40° ≈ 0.84 early in a Paper 2 answer. What do the reports say?',o:['Fine: two decimal places is enough','Premature rounding: store full values and round once at the end'],a:1,e:'Premature rounding cost accuracy marks in every variant.'},
+ {q:'v(t) = t² − 4 m/s for 0 ≤ t ≤ 3. Total distance travelled?',o:['3 m','≈ 7.67 m, from the integral of |v|','−3 m','9 m'],a:1,e:'Distance needs |v|: the particle turns at t = 2. Distance and displacement were confused across the variants.'}];
+const QP3=[
+ {q:'Best preparation for Paper 3, according to the reports?',o:['Predict the likely topics','Practise unfamiliar problems that build across parts','Memorise past Paper 3 solutions','Avoid the GDC to save time'],a:1,e:'Paper 3 uses syllabus mathematics in unfamiliar settings; the reports advise against predicting topics.'},
+ {q:'A part begins “Hence”. What should the student do first?',o:['Start a fresh method','Use the result just found'],a:1,e:'Later parts almost always build on earlier ones. The reports stress looking for these links.'},
+ {q:'HL Paper 3, Variants 2 and 3: marks out of 55 needed for a 7?',o:['36','42','46','50'],a:1,e:'42 in Variants 2 and 3, and 36 in Variant 1.'},
+ {q:'A part says “Write down”. How much working is expected?',o:['Full working','Little or none: the answer follows from earlier work'],a:1,e:'“Write down” signals a short answer. Long working there wastes time.'}];
+const QIA=[
+ {q:'A high Criterion E at HL needs AHL topics.',o:['Myth','Fact'],a:0,e:'Myth. Any syllabus mathematics counts, used beyond what is expected at SL.'},
+ {q:'Collecting your own data shows personal engagement.',o:['Myth','Fact'],a:0,e:'Myth. Only when the data drives the mathematical decisions.'},
+ {q:'A “limitations” section at the end covers reflection.',o:['Myth','Fact'],a:0,e:'Myth. Reflection should run through the whole exploration.'},
+ {q:'Students may use AI in the exploration.',o:['Myth','Fact'],a:1,e:'Fact, if it is acknowledged, cited and explained.'},
+ {q:'Off-page comments are enough for moderators.',o:['Myth','Fact'],a:0,e:'Myth. Annotate the mathematics itself, errors included.'},
+ {q:'Mathematics beyond the course earns more marks.',o:['Myth','Fact'],a:0,e:'Myth. Moderators saw it used without understanding. Depth beats complexity.'}];
+const WUNIT=[
+ {p:'Write one conceptual question that could open a unit on transformations of graphs.',m:'Why does replacing x with x − 2 move a graph to the right, when the sign says minus?'},
+ {p:'Name one ATL skill and how you would build it into a calculus lesson.',m:'Thinking (critical): students check a GDC derivative against the graph before trusting it.'},
+ {p:'TOK: is a GDC answer knowledge, or only information? Give your argument in one line.',m:''}];
+const WEE=[
+ {p:'Rescue this EE title into a focused research question: “Maths in Football”',m:'How well does a Poisson model predict the number of goals per match across one league season?'},
+ {p:'Rescue this EE title: “The Golden Ratio in Nature”',m:'How closely do the spiral counts in local sunflower heads approach φ, and why?'},
+ {p:'Rescue this EE title: “Fractals”',m:'How does the box-counting dimension of a coastline change with the scale of the map?'},
+ {p:'Rescue this EE title: “Proving Fermat’s Last Theorem”',m:'Why does Fermat’s infinite descent prove the case n = 4?'}];
+const WIDEAS=[
+ {p:'Share one resource or teaching idea that works in your AA classroom, in one line.',m:''},
+ {p:'One thing you will do differently on Monday after today.',m:''}];
+const SESS=['Start','10:30','11:30','12:30','2:25','3:30'];
+const ACTS=[
+ {id:'lobby',n:'Lobby',k:'Join',s:0},
+ {id:'conf',n:'Confidence',k:'All day · The Real Derivative',r:6,s:0},
+ {id:'swarm',n:'Swarm',k:'10:30 · Curriculum · Icebreaker',r:6,s:1},
+ {id:'q2029',type:'quiz',n:'2029: true or false',k:'10:30 · Curriculum',s:1,data:Q2029},
+ {id:'unit',type:'wall',n:'Unit, ATL and TOK wall',k:'10:30 · Unit planning, TOK and ATL',s:1,data:WUNIT},
+ {id:'ee',type:'wall',n:'EE title rescue',k:'11:30 · Extended essay',s:2,data:WEE},
+ {id:'ghost',n:'Ghost Curves',k:'11:30 · Teaching ideas',r:4,s:2},
+ {id:'ideas',type:'wall',n:'Ideas wall',k:'11:30 · Sharing resources',s:2,data:WIDEAS},
+ {id:'qp12',type:'quiz',n:'Report quiz',k:'12:30 · Papers 1 and 2',s:3,data:QP12},
+ {id:'mark',n:'Mark it like an examiner',k:'12:30 · Papers 1 and 2',r:3,s:3},
+ {id:'spot',n:'Spot the error',k:'12:30 · Papers 1 and 2',r:4,s:3},
+ {id:'qp3',type:'quiz',n:'Paper 3 quiz',k:'2:25 · Paper 3',s:4,data:QP3},
+ {id:'proof',n:'Proof Assembly',k:'2:25 · Paper 3',r:2,s:4},
+ {id:'qia',type:'quiz',n:'IA: myth or fact',k:'3:30 · Internal assessment',s:5,data:QIA},
+ {id:'ia',n:'IA calibration',k:'3:30 · Internal assessment',r:2,s:5},
+ {id:'qs',n:'Burning questions',k:'All day · Bonfire',s:5},
+ {id:'board',n:'Leaderboard',k:'Standings',s:5},
+ {id:'finale',n:'Finale',k:'4:25 · Awards',s:5}];
+ACTS.forEach(a=>{if(a.data)a.r=a.data.length});
+const AN=Object.fromEntries(ACTS.map(a=>[a.id,a]));
+
+const GHOST=[
+ {t:'f(x)=x^3-3x',f:x=>x**3-3*x,d:x=>3*x*x-3,xr:[-2.5,2.5],fy:[-7,7],dy:[-5,16],tip:'Where are the stationary points, and what happens to f′ there?'},
+ {t:'f(x)=\\sin x',f:Math.sin,d:Math.cos,xr:[-Math.PI,Math.PI],fy:[-1.6,1.6],dy:[-1.6,1.6],pi:true,tip:'Most people know the answer. Watch who draws it with the right amplitude.'},
+ {t:'f(x)=x\\,e^{-x}',f:x=>x*Math.exp(-x),d:x=>(1-x)*Math.exp(-x),xr:[-0.6,4.5],fy:[-1.1,0.55],dy:[-0.4,3.2],tip:'The maximum is easy. The point of inflection is where the ghosts scatter.'},
+ {t:'f(x)=|x^2-1|',f:x=>Math.abs(x*x-1),d:x=>Math.abs(x)<1?-2*x:2*x,xr:[-2,2],fy:[-0.4,3.2],dy:[-4.5,4.5],jump:true,tip:'Two corners. Does the room draw the jumps, or smooth them away?'}
+];
+const NB=64;const gx=(g,i)=>g.xr[0]+(i+.5)/NB*(g.xr[1]-g.xr[0]);
+
+const SWB=x=>0.5*x*x-2;
+const SWX=[-2,2,-1,1,0,-3,3,-1.5,1.5,-.5,.5,-2.5,2.5,-3.5,3.5];
+const SWARM=[
+ {t:'g(x)=f(x-2)',m:([x,y])=>[x+2,y],g:x=>SWB(x-2),tip:'Half the room will move left.'},
+ {t:'g(x)=f(x)+3',m:([x,y])=>[x,y+3],g:x=>SWB(x)+3},
+ {t:'g(x)=-f(x)',m:([x,y])=>[x,-y],g:x=>-SWB(x)},
+ {t:'g(x)=f(-x)',m:([x,y])=>[-x,y],g:x=>SWB(-x),tip:'The curve does not change. So why did everyone move?'},
+ {t:'g(x)=f(2x)',m:([x,y])=>[x/2,y],g:x=>SWB(2*x)},
+ {t:'g(x)=2f(x+1)',m:([x,y])=>[x-1,2*y],g:x=>2*SWB(x+1),tip:'Two moves at once. Order matters for the room, not for the point.'}
+];
+const SWR={xr:[-6,6],yr:[-6,7]};
+
+const MARK=[
+ {t:'Integration by parts',p:'Paper 1 style · 4 marks',q:String.raw`Find $\displaystyle\int x\,e^{2x}\,dx$.`,
+  L:[{x:String.raw`u=x,\ \ \dfrac{dv}{dx}=e^{2x}`,s:[['M1',1,'Valid choice of u and dv/dx, with an attempt at parts.']]},
+     {x:String.raw`=\dfrac{x}{2}e^{2x}-\displaystyle\int\tfrac12 e^{2x}\,dx`,s:[['A1',1,'Correct first stage.']]},
+     {x:String.raw`=\dfrac{x}{2}e^{2x}-\dfrac12 e^{2x}`,s:[['A1',0,'The second integral should be ¼e²ˣ.'],['A1',0,'Final answer wrong, and +C is missing.']]}],
+  note:'The room’s split is usually about +C. The final A1 is lost once, not twice: the answer is already wrong.'},
+ {t:'Follow-through',p:'Paper 1 style · 4 marks',q:String.raw`A line passes through $A(1,3)$ and $B(4,9)$. (a) Find its gradient. (b) Find its equation.`,
+  L:[{x:String.raw`\text{(a)}\ \ m=\dfrac{9-3}{4-1}=3`,s:[['M1',1,'Correct substitution into the gradient formula.'],['A1',0,'Arithmetic slip: 6 ÷ 3 = 2.']]},
+     {x:String.raw`\text{(b)}\ \ y-3=3(x-1)`,s:[['M1',1,'Point–gradient form with A and their m.']]},
+     {x:String.raw`y=3x`,s:[['A1',1,'Follow-through: correct from their gradient.']]}],
+  note:'Withholding the last A1 double-penalises one slip. Follow-through exists so that one error costs exactly one mark.'},
+ {t:'Proof by induction',p:'Paper 1 style · 5 marks · HL',q:String.raw`Prove by induction that $1+3+5+\dots+(2n-1)=n^2$ for all $n\in\mathbb{Z}^+$.`,
+  L:[{x:String.raw`n=1:\ \text{LHS}=1=\text{RHS}`,s:[['A1',1,'Base case shown.']]},
+     {x:String.raw`\text{Assume true for } n=k:\ 1+3+\dots+(2k-1)=k^2`,s:[['M1',1,'Assumption clearly stated.']]},
+     {x:String.raw`k^2+(2k+1)=(k+1)^2`,s:[['M1',1,'Adds the (k+1)th term.'],['A1',1,'Correct algebra.']]},
+     {x:String.raw`\therefore\ \text{true for } n=k+1`,s:[['R1',0,'No conclusion linking the base case and the inductive step to all n.']]}],
+  note:'The R mark rewards the logic of induction, not a ritual sentence. “True for n = k + 1” is not “true for all n”.'}
+];
+
+const AUT=[
+ {t:'The missing three',q:String.raw`Differentiate $y = \sin^2(3x)$.`,l:[String.raw`y = (\sin 3x)^2`,String.raw`\dfrac{dy}{dx} = 2\sin 3x\cos 3x`,String.raw`= \sin 6x`],d:1,c:'The chain rule stopped one layer too early: the 3 from the inner function is missing. The answer is 3 sin 6x. Dropping this factor was reported in the May 2026 SL Paper 1 report.'},
+ {t:'The independence impostor',q:String.raw`$P(A)=0.4,\ P(B)=0.5$, and $A$, $B$ are mutually exclusive. Find $P(A\cup B)$.`,l:[String.raw`P(A\cap B) = 0.4 \times 0.5 = 0.2`,String.raw`P(A\cup B) = 0.4 + 0.5 - 0.2`,String.raw`= 0.7`],d:0,c:'Mutually exclusive was treated as independent. For mutually exclusive events P(A ∩ B) = 0, so the answer is 0.9. This confusion appears in the May 2026 SL Paper 2 report.'},
+ {t:'The negative distance',q:String.raw`$v(t) = t^2 - 4$ m/s for $0 \le t \le 3$. Find the total distance travelled.`,l:[String.raw`\text{distance} = \int_0^3 (t^2 - 4)\,dt`,String.raw`= \Big[\tfrac{t^3}{3} - 4t\Big]_0^3 = 9 - 12`,String.raw`= -3,\ \text{so distance} = 3\text{ m}`],d:0,c:'Displacement was used instead of distance. The particle turns at t = 2, so integrate |v|: the distance is 23/3 ≈ 7.67 m.'},
+ {t:'The phantom solution',q:String.raw`Solve $\log_2 x + \log_2(x-2) = 3$.`,l:[String.raw`\log_2\big(x(x-2)\big) = 3`,String.raw`x(x-2) = 8`,String.raw`x^2 - 2x - 8 = 0`,String.raw`(x-4)(x+2) = 0`,String.raw`x = 4 \text{ or } x = -2`],d:4,c:'The domain was never checked. log₂(−2) does not exist, so x = −2 must be rejected; only x = 4 survives.'}];
+const PROOF=[
+ {t:String.raw`Prove by induction that $4^n-1$ is divisible by $3$ for all $n\in\mathbb{Z}^+$.`,
+  L:[String.raw`\text{Let } P(n):\ 4^n-1=3m \text{ for some } m\in\mathbb{Z}`,String.raw`n=1:\ 4-1=3,\ \text{so } P(1) \text{ is true}`,String.raw`\text{Assume } P(k):\ 4^k-1=3m`,String.raw`4^{k+1}-1=4\cdot4^k-1`,String.raw`=4(3m+1)-1`,String.raw`=12m+3=3(4m+1)`,String.raw`\text{So } P(k)\Rightarrow P(k+1)`,String.raw`P(1) \text{ true and } P(k)\Rightarrow P(k+1),\ \text{so } P(n) \text{ is true for all } n\in\mathbb{Z}^+`],
+  trap:String.raw`\text{Assume } P(n) \text{ is true for all } n`},
+ {t:String.raw`Prove that $\sqrt2$ is irrational.`,
+  L:[String.raw`\text{Suppose } \sqrt2=\tfrac{p}{q},\ p,q\in\mathbb{Z},\ q\ne0,\ \gcd(p,q)=1`,String.raw`\text{Then } p^2=2q^2`,String.raw`\text{So } p^2 \text{ is even, hence } p \text{ is even}`,String.raw`\text{Let } p=2r:\ 4r^2=2q^2,\ \text{so } q^2=2r^2`,String.raw`\text{So } q^2 \text{ is even, hence } q \text{ is even}`,String.raw`p,q \text{ both even contradicts } \gcd(p,q)=1`,String.raw`\text{Therefore } \sqrt2 \text{ is irrational}`],
+  trap:String.raw`\text{So } p^2 \text{ is even, hence } p=2`}
+];
+
+const MCOL=[['A','Number & algebra','#ff5c4d'],['B','Functions','#ffc542'],['C','Geometry','#35d6a0'],['D','Probability & statistics','#5b8cff'],['E','Calculus','#c08cff'],['X','Removed','#6b7080']];
+const MIG=[['Arithmetic & geometric sequences','A'],['Laws of logarithms','A'],['Counting principles & binomial theorem','A'],['Complex numbers (HL)','A'],['Proof by induction (HL)','A'],['Proof by counterexample (HL)','X'],['Financial applications','X'],['Factor & remainder theorems (HL)','B'],['Rational functions & asymptotes','B'],['Graphs of trigonometric functions','B'],['Transformations of graphs','B'],['Sine and cosine rules','C'],['Volumes & surface areas of solids','C'],['Vector equations of lines & planes (HL)','C'],['Bivariate data & regression','X'],['Box plots & standard deviation','D'],['Conditional probability','D'],['Binomial & normal distributions','D'],['Product & chain rules','E'],['Integration by parts (HL)','E'],['Kinematics','E'],['Euler’s method (HL)','X'],['Separable differential equations (HL)','E'],['Maclaurin series (HL)','E']];
+
+const IAC=[['A','Problem specification',4],['B','Abstraction',6],['C','Computation',4],['D','Interpretation',6]];
+const IAS=[
+ {t:'Chai in three cups',s:'A student models how chai cools in steel, glass and clay cups. The aim is stated as “find the best cup”. Temperatures are logged every 30 seconds with a probe, and the model T = Ae^(−kt) + C is fitted by logarithms and GDC regression. The k values are compared and the conclusion is that steel cools fastest. Assumptions such as constant room temperature are listed but never tested. Graphs are clear; residuals are not discussed, and the poor fit for the clay cup is not refined.'},
+ {t:'Is Ludo fair?',s:'A student asks whether the first player in Ludo has an advantage. He simulates 10 000 games in a spreadsheet without explaining which rules were coded, presents a long table of results and finds a 54% win rate for player one. A Markov-chain model is introduced and then abandoned. The conclusion is “Ludo is unfair”, with no interval estimate and no discussion of simulation error or of what “fair” should mean.'}
+];
+const CP=['10:30','11:30','12:30','2:25','3:30','4:25'],CPH=[10.5,11.5,12.5,14.42,15.5,16.42];
+
+/* ======================= plotting ======================= */
+const fit=cv=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,w:r.width,h:r.height}};
+const mapr=(rect,xr,yr)=>({rect,xr,yr,X:v=>rect.x+(v-xr[0])/(xr[1]-xr[0])*rect.w,Y:v=>rect.y+rect.h-(v-yr[0])/(yr[1]-yr[0])*rect.h,iX:p=>xr[0]+(p-rect.x)/rect.w*(xr[1]-xr[0]),iY:p=>yr[0]+(rect.y+rect.h-p)/rect.h*(yr[1]-yr[0])});
+const nice=s=>{const r=s/8,p=10**Math.floor(Math.log10(r)),n=r/p;return(n<1.5?1:n<3.5?2:n<7.5?5:10)*p};
+function grid(c,m,o={}){const{x,y,w,h}=m.rect;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ const sx=o.pi?Math.PI/2:(o.sx||nice(m.xr[1]-m.xr[0])),sy=o.sy||nice(m.yr[1]-m.yr[0]);c.lineWidth=1;
+ c.strokeStyle='rgba(255,255,255,.06)';for(let v=Math.ceil(m.xr[0]/sx)*sx;v<=m.xr[1]+1e-9;v+=sx){c.beginPath();c.moveTo(m.X(v),y);c.lineTo(m.X(v),y+h);c.stroke()}
+ for(let v=Math.ceil(m.yr[0]/sy)*sy;v<=m.yr[1]+1e-9;v+=sy){c.beginPath();c.moveTo(x,m.Y(v));c.lineTo(x+w,m.Y(v));c.stroke()}
+ c.strokeStyle='rgba(255,255,255,.32)';c.lineWidth=1.4;if(m.yr[0]<0&&m.yr[1]>0){c.beginPath();c.moveTo(x,m.Y(0));c.lineTo(x+w,m.Y(0));c.stroke()}if(m.xr[0]<0&&m.xr[1]>0){c.beginPath();c.moveTo(m.X(0),y);c.lineTo(m.X(0),y+h);c.stroke()}
+ c.restore();if(o.labels===false)return;
+ c.save();c.fillStyle='rgba(255,255,255,.42)';c.font='500 11px "JetBrains Mono",monospace';c.textAlign='center';const y0=Math.min(Math.max(m.Y(0)+15,y+14),y+h-4);
+ for(let v=Math.ceil(m.xr[0]/sx)*sx;v<=m.xr[1]+1e-9;v+=sx){if(Math.abs(v)<1e-9)continue;const lab=o.pi?({'-3.14':'−π','-1.57':'−π/2','1.57':'π/2','3.14':'π'})[v.toFixed(2)]||'':+v.toFixed(2);c.fillText(lab,m.X(v),y0)}
+ c.textAlign='right';const x0=Math.min(Math.max(m.X(0)-6,x+26),x+w-4);for(let v=Math.ceil(m.yr[0]/sy)*sy;v<=m.yr[1]+1e-9;v+=sy){if(Math.abs(v)<1e-9)continue;c.fillText(+v.toFixed(2),x0,m.Y(v)+4)}c.restore()}
+function curve(c,m,f,o={}){const{x,y,w,h}=m.rect;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.strokeStyle=o.col||'#fff';c.globalAlpha=o.a??1;c.lineWidth=o.lw||3;c.lineJoin=c.lineCap='round';if(o.glow){c.shadowColor=o.col;c.shadowBlur=o.glow}if(o.dash)c.setLineDash(o.dash);
+ const N=400,xe=m.xr[0]+(m.xr[1]-m.xr[0])*(o.upto??1),span=m.yr[1]-m.yr[0];let pen=false,py=null;c.beginPath();
+ for(let i=0;i<=N;i++){const xv=m.xr[0]+(xe-m.xr[0])*i/N,yv=f(xv);if(!isFinite(yv)){pen=false;continue}if(py!=null&&Math.abs(yv-py)>span*.35)pen=false;const X=m.X(xv),Y=m.Y(yv);pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true;py=yv}c.stroke();c.restore()}
+function poly(c,m,pts,o={}){c.save();const r=m.rect;c.beginPath();c.rect(r.x,r.y,r.w,r.h);c.clip();c.strokeStyle=o.col;c.globalAlpha=o.a??1;c.lineWidth=o.lw||3;c.lineJoin=c.lineCap='round';if(o.glow){c.shadowColor=o.col;c.shadowBlur=o.glow}c.beginPath();let pen=false;pts.forEach(p=>{if(p==null){pen=false;return}const X=m.X(p[0]),Y=m.Y(p[1]);pen?c.lineTo(X,Y):c.moveTo(X,Y);pen=true});c.stroke();c.restore()}
+const decG=s=>String(s||'').split(',').map(v=>v===''?null:+v);
+
+/* ======================= connection banner ======================= */
+function netBanner(ok){let b=document.getElementById('netb');if(ok){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='netb';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;padding:10px 16px;border-radius:999px;background:#ffc542;color:#17140a;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)';b.textContent='Reconnecting… your place is saved';document.body.appendChild(b)}}
+/* ======================= routing ======================= */
+const H=location.hash.slice(1);
+if(H.startsWith('play.'))phone(H.split('.'));else host();
+
+/* ================================================================
+   HOST
+   ================================================================ */
+function host(){
+ const app=$('#app');
+ let cfg=LS.get('dl.cfg',null),room=LS.get('dl.room',null)||rid(4).toUpperCase();LS.set('dl.room',room);
+ setup();
+ function setup(){
+  app.innerHTML=`<div class="setup"><div class="box"><div>
+   <div class="kick">SAIBSA DP Job Alike · Maths AA · Saturday 23 January 2027</div>
+   <h1 style="margin:14px 0 18px">The room<br>is the <span>graph</span>.</h1>
+   <p class="lead j">Every teacher plays on their own phone or laptop. Answers, votes and scores appear on everyone’s screen live, and anyone who drops out rejoins exactly where they were.</p></div>
+   <div class="card glass"><h3 style="font-size:24px">Start the room</h3>
+   <button class="b-coral big" id="live">Start the live room</button>
+   <div class="or">or</div>
+   <button class="big" id="demo">Practise on this laptop only</button>
+   <div class="err" id="err"></div><p style="color:var(--mute);font-size:14px;margin:0">Room code ${room}. Your laptop remembers this room, so closing the tab loses nothing.</p></div></div></div>`;
+  $('#demo').onclick=()=>start('demo');
+  $('#live').onclick=async()=>{const b=$('#live');b.disabled=true;b.textContent='Connecting…';$('#err').textContent='';
+   for(const k of ['h','e']){try{await NET.init({url:BROKERS[k]});LS.set('dl.broker',k);return start(k,true)}catch(e){}}
+   b.disabled=false;b.textContent='Start the live room';$('#err').textContent='Could not reach the live service. Check the internet connection and try again.'};
+ }
+ let T={},ST={a:'lobby',r:0,ph:'open'},mounted='',cur=null,raf=0,joinURL='';
+ const R=()=>`dl/${room}`;
+ const TY=()=>AN[ST.a]?(AN[ST.a].type||ST.a):'lobby';
+ async function start(c,ready){
+  if(!ready){try{await NET.init(c==='demo'?'demo':{url:BROKERS[c]})}catch(e){$('#err').textContent='Could not connect: '+e.message;return}}
+  joinURL=`${location.origin}${location.pathname}#play.${room}.${c}`;
+  app.innerHTML=`<div class="stage"><header class="hbar"><div class="brand"><b>Δ</b>Live</div><div class="actname" id="an"></div>
+   <div class="roomchip"><span class="pill"><span class="dot" id="cd" style="background:var(--mint)"></span><span id="pc">0 joined</span></span><span class="code">${room}</span></div></header>
+   <section class="act" id="act"></section><footer class="ctrl" id="ctrl"></footer></div>`;
+  NET.onConn(ok=>{$('#cd').style.background=ok?'var(--mint)':'var(--coral)';netBanner(ok)});
+  NET.on(R(),v=>{T=v||{};ST=T.stage||ST;if(!AN[ST.a])ST={a:'lobby',r:0,ph:'open'};if(!T.stage)NET.set(R()+'/stage',{a:'lobby',r:0,ph:'open',t:Date.now()});cancelAnimationFrame(raf);raf=requestAnimationFrame(render)});
+  addEventListener('keydown',key);addEventListener('resize',()=>cur&&cur.resize&&cur.resize());
+ }
+ const players=()=>Object.entries(T.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.j||0)-(b.j||0));
+ const pname=id=>(T.players&&T.players[id]&&T.players[id].n)||'Someone';
+ const pcol=id=>TEAMS[((T.players&&T.players[id]&&T.players[id].tm)||0)%3].c;
+ const total=id=>sum(Object.values((T.pts&&T.pts[id])||{}).map(Number));
+ const setStage=o=>NET.set(R()+'/stage',{...ST,...o,t:Date.now()});
+ function ctrl(){const a=AN[ST.a];
+  $('#ctrl').innerHTML=ACTS.map((x,i)=>`${i&&ACTS[i-1].s!==x.s?`<span class="sep"></span><span class="rnd" style="color:var(--mute)">${SESS[x.s]}</span>`:''}<button data-a="${x.id}" class="${x.id===ST.a?'on':''}">${x.n}</button>`).join('')+`<span class="sep"></span>`+
+   (a.r?`<button id="pr" aria-label="Previous round">‹</button><span class="rnd">Round ${ST.r+1}/${a.r}</span><button id="nr" aria-label="Next round">›</button>`:'')+
+   (['swarm','ghost','mark','proof','ia','mig','quiz','wall','spot'].includes(TY())?`<button id="rv" class="${ST.ph==='reveal'?'b-gold':'b-coral'}">${ST.ph==='reveal'?'Hide reveal':'Reveal'}</button>`:'')+
+   (ST.a==='finale'?`<button id="nx" class="b-gold">Next award</button>`:'')+
+   `<span class="sep"></span><button id="tp">Open a test phone</button><button id="cl">Clear this activity</button><button id="fs">Full screen</button><button id="nw">New room</button>`;
+  $$('#ctrl [data-a]').forEach(b=>b.onclick=()=>setStage({a:b.dataset.a,r:0,ph:'open',aw:0}));
+  const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+  on('pr',()=>ST.r>0&&setStage({r:ST.r-1,ph:'open'}));on('nr',()=>ST.r<a.r-1&&setStage({r:ST.r+1,ph:'open'}));
+  on('rv',()=>{if(ST.ph!=='reveal'){score();setStage({ph:'reveal'});tone(660,.2,3)}else setStage({ph:'open'})});
+  on('nx',()=>setStage({aw:(ST.aw||0)+1}));
+  on('tp',()=>window.open(joinURL,'_blank'));
+  let armed=false;on('cl',e=>{if(!armed){armed=true;e.target.textContent='Tap again to clear';setTimeout(()=>{armed=false;ctrl()},2500);return}
+   const k={quiz:'qa/'+ST.a+'/'+ST.r,wall:'wl/'+ST.a+'/'+ST.r,spot:'sp/'+ST.r,swarm:'swarm/'+ST.r,ghost:'ghost/'+ST.r,mark:'mark/'+ST.r,proof:'proof/'+ST.r,ia:'ia/'+ST.r,mig:'mig',conf:'conf/'+ST.r,qs:'qs',board:'pts',finale:'cert'}[TY()];if(k){NET.set(R()+'/'+k,null);if(ST.a==='proof')NET.set(R()+'/prk/'+ST.r,null);if(ST.a==='qs'){NET.set(R()+'/qv',null);NET.set(R()+'/qd',null)}if(TY()==='wall')NET.set(R()+'/wv/'+ST.a+'/'+ST.r,null)}toast('Cleared');setStage({ph:'open'})});
+  on('fs',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+  let arm2=false;on('nw',e=>{if(!arm2){arm2=true;e.target.textContent='Tap again for a new room';setTimeout(()=>{arm2=false;ctrl()},2500);return}LS.set('dl.room',rid(4).toUpperCase());location.reload()});
+ }
+ function key(e){if(e.target.closest('input,textarea'))return;const a=AN[ST.a];
+  if(e.key==='ArrowRight'&&a.r&&ST.r<a.r-1)setStage({r:ST.r+1,ph:'open'});if(e.key==='ArrowLeft'&&a.r&&ST.r>0)setStage({r:ST.r-1,ph:'open'});
+  if(e.key===' '){e.preventDefault();const b=$('#rv')||$('#nx');b&&b.click()}}
+ function render(){
+  const ps=players();$('#pc').textContent=`${ps.length} joined`;$('#an').textContent=AN[ST.a].k+' · '+AN[ST.a].n;
+  const key=ST.a+':'+ST.r+':'+ST.ph+':'+(ST.aw||0);
+  if(key!==mounted){mounted=key;cur&&cur.stop&&cur.stop();ctrl();$('#act').innerHTML='';cur=HA[TY()]($('#act'))||{}}
+  cur.update&&cur.update();
+  if(ST.a==='proof')trackProof();
+ }
+ function trackProof(){const r=ST.r,P=PROOF[r],sub=(T.proof&&T.proof[r])||{},rk=(T.prk&&T.prk[r])||{};
+  Object.entries(sub).forEach(([id,v])=>{if(v&&v.ok&&!rk[id])NET.set(`${R()}/prk/${r}/${id}`,Date.now())})}
+ const fb=(id,m)=>NET.set(`${R()}/fb/${ST.a}_${ST.r}/${id}`,m);
+ const award=(id,n)=>NET.set(`${R()}/pts/${id}/${ST.a}_${ST.r}`,n);
+
+ /* ---------- scoring on reveal ---------- */
+ function score(){const r=ST.r,A=AN[ST.a];
+  if(TY()==='quiz'){const Q=A.data[r],sub=(T.qa&&T.qa[ST.a]&&T.qa[ST.a][r])||{};Object.entries(sub).forEach(([id,v])=>{const ok=+v===Q.a;award(id,ok?2:0);fb(id,ok?'Correct. +2 points.':'Not this time. The answer was '+Q.o[Q.a]+'.')})}
+  if(TY()==='spot'){const C=AUT[r],sub=(T.sp&&T.sp[r])||{};Object.entries(sub).forEach(([id,v])=>{const ok=+v===C.d;award(id,ok?2:0);fb(id,ok?'Correct diagnosis. +2 points.':'The first wrong line was line '+(C.d+1)+'.')})}
+  if(TY()==='wall'){const sub=(T.wl&&T.wl[ST.a]&&T.wl[ST.a][r])||{},V=(T.wv&&T.wv[ST.a]&&T.wv[ST.a][r])||{};const L=Object.keys(sub).map(id=>({id,v:Object.keys(V[id]||{}).length})).sort((a,b)=>b.v-a.v);L.forEach((x,i)=>{const bonus=x.v&&i<3?[3,2,1][i]:0;award(x.id,1+bonus);fb(x.id,bonus?`Your answer was in the room’s top ${i+1}. +${1+bonus} points.`:`Thanks for posting. +1 point. Your answer got ${x.v} vote${x.v===1?'':'s'}.`)})}
+  if(ST.a==='ghost'){const g=GHOST[r],sub=(T.ghost&&T.ghost[r])||{},span=g.dy[1]-g.dy[0];
+   const res=Object.entries(sub).map(([id,s])=>{const v=decG(s);let e=[];v.forEach((y,i)=>{if(y!=null)e.push((y-g.d(gx(g,i)))**2)});const cov=e.length/NB;return{id,err:cov<.5?Infinity:Math.sqrt(mean(e))/span*100}}).sort((a,b)=>a.err-b.err);
+   res.forEach((x,i)=>{award(x.id,isFinite(x.err)?[5,3,2][i]||1:0);fb(x.id,isFinite(x.err)?`Your sketch was ${x.err.toFixed(1)}% off the true derivative. Rank ${i+1} of ${res.length}.`:'Your sketch covered less than half the graph, so it could not be scored.')})}
+  if(ST.a==='swarm'){const S=SWARM[r],sub=(T.swarm&&T.swarm[r])||{};
+   players().forEach((p,i)=>{const v=sub[p.id];if(!v)return;const x0=SWX[i%SWX.length],[tx,ty]=S.m([x0,SWB(x0)]),d=Math.hypot(v.x-tx,v.y-ty);award(p.id,d<.05?3:d<=.75?1:0);fb(p.id,d<.05?`Perfect. Your point belongs at (${+tx.toFixed(2)}, ${+ty.toFixed(2)}).`:`You were ${d.toFixed(2)} units away. The point belongs at (${+tx.toFixed(2)}, ${+ty.toFixed(2)}).`)})}
+  if(ST.a==='mark'){const M=MARK[r],ex=M.L.flatMap(l=>l.s.map(s=>s[1])),E=sum(ex),sub=(T.mark&&T.mark[r])||{};
+   Object.entries(sub).forEach(([id,s])=>{const v=[...String(s)].map(Number),ag=v.filter((b,i)=>b===ex[i]).length,t=sum(v);award(id,ag);fb(id,`You agreed with the examiner on ${ag} of ${ex.length} marks. Your total ${t}, examiner ${E}.`)})}
+  if(ST.a==='proof'){const rk=Object.entries((T.prk&&T.prk[r])||{}).sort((a,b)=>a[1]-b[1]);rk.forEach(([id],i)=>{award(id,[5,4,3,2][i]||1);fb(id,`Valid proof. You finished ${['first','second','third'][i]||'#'+(i+1)}.`)})}
+  if(ST.a==='mig'){const sub=T.mig||{};Object.entries(sub).forEach(([id,s])=>{const ok=MIG.filter((m,i)=>String(s)[i]===m[1]).length;award(id,Math.round(ok/MIG.length*6));fb(id,`You placed ${ok} of ${MIG.length} topics correctly.`)})}
+  if(ST.a==='ia'){const sub=(T.ia&&T.ia[r])||{},tots=Object.values(sub).map(s=>sum(String(s).split(',').map(Number))),md=median(tots);Object.entries(sub).forEach(([id,s])=>{const t=sum(String(s).split(',').map(Number));award(id,1);fb(id,`Your total ${t}/20. Room median ${md}/20. You were ${t>md?'more generous than':t<md?'stricter than':'exactly at'} the room.`)})}
+ }
+
+ /* ---------- host acts ---------- */
+ const head=(t,sub,right='')=>`<div class="ahead"><div><div class="kick">${AN[ST.a].k}${AN[ST.a].r?' · Round '+(ST.r+1):''}</div><h2>${t}</h2>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`;
+ const HA={};
+ HA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.qz{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}.qo{display:grid;gap:14px;align-content:start;overflow:auto}
+  .qr{position:relative;display:flex;align-items:center;gap:22px;padding:34px 32px;border-radius:22px;background:var(--glass);border:1px solid var(--line);overflow:hidden;font-size:clamp(24px,2.6vw,40px);font-weight:600}
+  .qr i{position:absolute;left:0;top:0;bottom:0;background:rgba(91,140,255,.22);transition:width .6s}.qr b,.qr span{position:relative}.qr b{font:700 22px 'JetBrains Mono';color:var(--gold);width:36px;flex:none}.qr .ct{margin-left:auto;font:700 28px 'JetBrains Mono'}
+  .qr.ok{border-color:var(--mint);box-shadow:0 0 0 3px var(--mint)}.qr.ok i{background:rgba(53,214,160,.32)}.qr.no{opacity:.4}.qe{padding:18px 22px;border-radius:18px;background:rgba(255,197,66,.1);border:1px solid rgba(255,197,66,.45);font-size:21px}</style>
+  <div class="qz">${head(esc(Q.q),'',`<div class="count" id="qc">0<small>answered</small></div>`)}<div class="qo">${Q.o.map((o,i)=>`<div class="qr ${rev?(i===Q.a?'ok':'no'):''}" data-i="${i}"><i style="width:0"></i><b>${'ABCD'[i]}</b><span>${esc(o)}</span><span class="ct"></span></div>`).join('')}${rev?`<div class="qe">${esc(Q.e)}</div>`:''}</div></div>`;
+  return{update:()=>{const sub=Object.values((T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r])||{}).map(Number),n=sub.length;$('#qc').firstChild.nodeValue=n;
+   $$('.qr',el).forEach(r=>{const i=+r.dataset.i,c=sub.filter(x=>x===i).length;r.querySelector('i').style.width=(n?c/n*100:0)+'%';r.querySelector('.ct').textContent=n?c:''})}};
+ };
+ HA.wall=el=>{const A=AN[ST.a],W=A.data[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.wl{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}.wcs{columns:3 300px;column-gap:16px;overflow:auto}
+  .wi{break-inside:avoid;margin-bottom:16px;padding:18px 20px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}.wi p{margin:0;font-size:20px;line-height:1.45}
+  .wi .by{display:flex;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--mute)}.wi .by b{color:var(--gold);font-family:'JetBrains Mono'}.wi.top{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,197,66,.55)}
+  .wm{padding:16px 20px;border-radius:16px;background:rgba(53,214,160,.1);border:1px solid rgba(53,214,160,.45);font-size:20px}</style>
+  <div class="wl">${head(esc(W.p),'Everyone posts one answer from their phone and votes for others. The most-voted rise to the top.',`<div class="count" id="wcn">0<small>answers</small></div>`)}<div class="wcs" id="wcs"></div>${rev&&W.m?`<div class="wm"><b>One possible answer:</b> ${esc(W.m)}</div>`:''}</div>`;
+  return{update:()=>{const sub=(T.wl&&T.wl[ST.a]&&T.wl[ST.a][ST.r])||{},V=(T.wv&&T.wv[ST.a]&&T.wv[ST.a][ST.r])||{};
+   const L=Object.entries(sub).map(([id,x])=>({id,t:(x&&x.t)||'',v:Object.keys(V[id]||{}).length})).sort((a,b)=>b.v-a.v);$('#wcn').firstChild.nodeValue=L.length;
+   $('#wcs').innerHTML=L.map((x,i)=>`<div class="wi ${rev&&i<3&&x.v?'top':''}"><p>${esc(x.t)}</p><div class="by"><span><span class="dot" style="display:inline-block;background:${pcol(x.id)};margin-right:6px"></span>${esc(pname(x.id))}</span><b>♥ ${x.v}</b></div></div>`).join('')||'<p style="color:var(--mute);font-size:20px">Answers appear here as they arrive.</p>'}};
+ };
+ HA.spot=el=>{const C=AUT[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.spw{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}.spg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;min-height:0}
+  .spb{background:#fbf8ef;color:#16171b;border-radius:22px;padding:22px 26px;overflow:auto}.spb .q{font-weight:600;font-size:19px;margin-bottom:10px}
+  .sl{position:relative;display:flex;gap:14px;align-items:center;min-height:70px;padding:8px 14px;border-radius:14px;margin-bottom:6px;overflow:hidden}.sl i{position:absolute;left:0;top:0;bottom:0;background:rgba(91,140,255,.2);transition:width .6s}.sl span{position:relative}
+  .sl .no{font:700 18px 'JetBrains Mono';color:#9a9384;width:26px;flex:none}.sl .m{font-size:22px;color:#1c3a8f}.sl .ct{margin-left:auto;font:700 22px 'JetBrains Mono';color:#16171b}.sl.dead{outline:3px solid #e23d28;background:#ffe5e0}.sprep{padding:22px;font-size:20px}</style>
+  <div class="spw">${head(esc(C.t)+': find the first wrong line','Each teacher taps the line on their phone where the solution first goes wrong. The bars show where the room is pointing.',`<div class="count" id="spc">0<small>verdicts</small></div>`)}
+  <div class="spg"><div class="spb"><div class="q">${mixed(C.q)}</div>${C.l.map((l,i)=>`<div class="sl ${rev&&i===C.d?'dead':''}" data-i="${i}"><i style="width:0"></i><span class="no">${i+1}</span><span class="m">${tex(l)}</span><span class="ct"></span></div>`).join('')}</div>
+  <div class="glass sprep">${rev?`<div class="kick">Cause of death · line ${C.d+1}</div><p class="j" style="margin-top:10px">${esc(C.c)}</p>`:'<div class="kick">Waiting for the room’s verdicts</div>'}</div></div></div>`;
+  return{update:()=>{const sub=Object.values((T.sp&&T.sp[ST.r])||{}).map(Number),n=sub.length;$('#spc').firstChild.nodeValue=n;
+   $$('.sl',el).forEach(r=>{const i=+r.dataset.i,c=sub.filter(x=>x===i).length;r.querySelector('i').style.width=(n?c/n*100:0)+'%';r.querySelector('.ct').textContent=n?c:''})}};
+ };
+
+ HA.lobby=el=>{
+  el.innerHTML=`<style>.lob{position:absolute;inset:0 28px 14px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
+  .lob h1{font-size:clamp(52px,7.2vw,118px)}.lob h1 span{background:linear-gradient(90deg,var(--coral),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .qrw{justify-self:center;display:grid;gap:16px;justify-items:center;text-align:center}.qr{background:#fff;padding:18px;border-radius:26px;box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 6px rgba(255,197,66,.25)}.qr img,.qr canvas{display:block;width:min(34vh,340px)!important;height:auto!important}
+  #rose{position:absolute;inset:0;pointer-events:none}</style>
+  <canvas id="rose" class="full"></canvas><div class="lob"><div style="position:relative">
+  <div class="kick">Maths AA · DP Job Alike · ${esc(new Date().toDateString()==='Sat Jan 23 2027'?'Today':'23 January 2027')}</div>
+  <h1 style="margin:16px 0 20px">Scan.<br>You are now<br>a <span>point</span>.</h1>
+  <p style="color:var(--mute);font-size:20px;max-width:560px" class="j">No app, no login. Point your camera at the code. Your phone joins the graph behind this text and stays connected for the whole day.</p></div>
+  <div class="qrw"><div class="qr" id="qr"></div><div class="row" style="justify-content:center"><button id="cp">Copy join link</button></div><div style="color:var(--mute);font-size:14px;max-width:340px">Share the same link in your WhatsApp group if a camera will not scan.</div></div></div>`;
+  try{new QRCode($('#qr'),{text:joinURL,width:340,height:340,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){$('#qr').textContent='QR unavailable'}
+  $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL).then(()=>toast('Join link copied'),()=>toast(joinURL))};
+  const cv=$('#rose');let g=fit(cv),t0=performance.now(),af,seen=new Set();
+  function draw(now){const{c,w,h}=g,t=(now-t0)/1000;c.clearRect(0,0,w,h);const cx=w*.33,cy=h*.52,R=Math.min(w*.3,h*.46);
+   c.save();c.globalAlpha=.16;c.strokeStyle='#ffc542';c.lineWidth=1.5;c.beginPath();for(let i=0;i<=720;i++){const th=i/720*Math.PI*2,r=R*Math.cos(3*th);const x=cx+r*Math.cos(th),y=cy+r*Math.sin(th);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.restore();
+   const ps=players();ps.forEach((p,i)=>{const th=(i/Math.max(ps.length,1))*Math.PI+t*.05,r=R*Math.cos(3*th),x=cx+r*Math.cos(th),y=cy+r*Math.sin(th),col=TEAMS[(p.tm||0)%3].c;const born=!seen.has(p.id);if(born){seen.add(p.id);tone(520+i*40,.12)}
+    c.save();c.shadowColor=col;c.shadowBlur=24;c.fillStyle=col;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.restore();c.fillStyle='rgba(243,241,234,.85)';c.font='600 14px Inter';c.fillText(p.n,x+12,y+5)});
+   af=requestAnimationFrame(draw)}
+  af=requestAnimationFrame(draw);
+  return{stop:()=>cancelAnimationFrame(af),resize:()=>{g=fit(cv)}};
+ };
+
+ HA.ghost=el=>{const g=GHOST[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.gh{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);}.gw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;min-height:0}.side{padding:18px;display:grid;align-content:start;gap:10px}.side .it{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--glass)}.side .it b{font-family:'JetBrains Mono'}</style>
+  <div class="gh">${head(`Sketch the derivative of ${tex(g.t)}`,esc(g.tip),`<div class="count" id="gc">0<small>sketches in</small></div>`)}
+  <div class="gw"><div class="glass" style="position:relative;overflow:hidden"><canvas id="gcv" class="full"></canvas></div><div class="side glass" id="gs"></div></div></div>`;
+  const cv=$('#gcv');let G=fit(cv),af,t0=performance.now();
+  function frame(now){const{c,w,h}=G;c.clearRect(0,0,w,h);const top={x:54,y:18,w:w-72,h:h*.27},bot={x:54,y:h*.27+40,w:w-72,h:h*.73-64};
+   const mt=mapr(top,g.xr,g.fy),mb=mapr(bot,g.xr,g.dy);grid(c,mt,{pi:g.pi});grid(c,mb,{pi:g.pi});
+   c.fillStyle='rgba(255,255,255,.55)';c.font='600 13px Inter';c.fillText('f(x)',top.x+8,top.y+16);c.fillText('the room’s f′(x)',bot.x+8,bot.y+16);
+   curve(c,mt,g.f,{col:'#ff5c4d',lw:3,glow:14});
+   const sub=(T.ghost&&T.ghost[ST.r])||{},arr=Object.entries(sub).map(([id,s])=>({id,v:decG(s)}));
+   if(rev&&arr.length>1){const band=[...Array(NB)].map((_,i)=>{const ys=arr.map(a=>a.v[i]).filter(y=>y!=null);return ys.length>1?[mean(ys),sd(ys)]:null});
+    c.save();c.fillStyle='rgba(255,255,255,.07)';c.beginPath();let st=false;band.forEach((b,i)=>{if(!b)return;const X=mb.X(gx(g,i)),Y=mb.Y(b[0]+b[1]);st?c.lineTo(X,Y):c.moveTo(X,Y);st=true});for(let i=NB-1;i>=0;i--){const b=band[i];if(b)c.lineTo(mb.X(gx(g,i)),mb.Y(b[0]-b[1]))}c.fill();c.restore();
+    let mi=-1,mv=0;band.forEach((b,i)=>{if(b&&b[1]>mv){mv=b[1];mi=i}});if(mi>=0){const X=mb.X(gx(g,mi));const gr=c.createLinearGradient(X-30,0,X+30,0);gr.addColorStop(0,'rgba(255,92,77,0)');gr.addColorStop(.5,'rgba(255,92,77,.28)');gr.addColorStop(1,'rgba(255,92,77,0)');c.fillStyle=gr;c.fillRect(X-30,bot.y,60,bot.h);c.fillStyle='#ff5c4d';c.font='700 15px Inter';c.textAlign=X>w*.7?'right':'left';c.fillText(`Most disagreement near x ≈ ${gx(g,mi).toFixed(2)}`,X+(X>w*.7?-36:36),bot.y+38);c.textAlign='left'}}
+   arr.forEach(a=>poly(c,mb,a.v.map((y,i)=>y==null?null:[gx(g,i),y]),{col:pcol(a.id),a:.5,lw:3,glow:10}));
+   if(rev){const p=Math.min(1,(now-t0)/1400);curve(c,mb,g.d,{col:'#ffc542',lw:6,glow:26,upto:p});if(p<1)af=requestAnimationFrame(frame)}
+  }
+  function update(){const sub=(T.ghost&&T.ghost[ST.r])||{};$('#gc').firstChild.nodeValue=Object.keys(sub).length;
+   if(rev){const res=Object.entries(sub).map(([id,s])=>{const v=decG(s);const e=[];v.forEach((y,i)=>{if(y!=null)e.push((y-g.d(gx(g,i)))**2)});return{id,e:e.length/NB<.5?Infinity:Math.sqrt(mean(e))/(g.dy[1]-g.dy[0])*100}}).sort((a,b)=>a.e-b.e);
+    $('#gs').innerHTML=`<div class="kick">Sharpest eyes</div>`+res.slice(0,8).map((x,i)=>`<div class="it"><span><span class="dot" style="display:inline-block;background:${pcol(x.id)};margin-right:8px"></span>${i+1}. ${esc(pname(x.id))}</span><b>${isFinite(x.e)?x.e.toFixed(1)+'%':'—'}</b></div>`).join('')}
+   else $('#gs').innerHTML=`<div class="kick">On their phones</div><p class="j" style="margin:0;color:var(--mute)">Each teacher sees f(x) and draws f′(x) with a finger. Ghosts appear here as they send.</p>`+Object.keys(sub).map(id=>`<div class="it"><span>${esc(pname(id))}</span><b style="color:var(--mint)">✓</b></div>`).join('');
+   cancelAnimationFrame(af);t0=performance.now();af=requestAnimationFrame(frame)}
+  return{update,stop:()=>cancelAnimationFrame(af),resize:()=>{G=fit(cv);frame(performance.now()+9e3)}};
+ };
+
+ HA.swarm=el=>{const S=SWARM[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.sw{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}</style><div class="sw">${head(`Where does your point go? ${tex(S.t)}`,`${tex('f(x)=\\tfrac12x^2-2')}. Every phone holds one point of f. Drag it to where it lands on g.${S.tip?' '+esc(S.tip):''}`,`<div class="count" id="sc">0<small>locked in</small></div>`)}<div class="glass" style="position:relative;overflow:hidden"><canvas id="scv" class="full"></canvas><div id="mse" style="position:absolute;right:22px;top:18px;text-align:right"></div></div></div>`;
+  const cv=$('#scv');let G=fit(cv),af,t0=performance.now();
+  function frame(now){const{c,w,h}=G;c.clearRect(0,0,w,h);const rr={x:40,y:20,w:w-60,h:h-44};const sc=Math.min(rr.w/12,rr.h/13),W=sc*12,Hh=sc*13;const m=mapr({x:rr.x+(rr.w-W)/2,y:rr.y+(rr.h-Hh)/2,w:W,h:Hh},SWR.xr,SWR.yr);
+   grid(c,m,{sx:1,sy:1});curve(c,m,SWB,{col:'rgba(255,255,255,.5)',lw:2.5,dash:[8,8]});
+   const p=rev?Math.min(1,(now-t0)/1000):0;if(rev)curve(c,m,S.g,{col:'#ffc542',lw:5,glow:24,upto:p});
+   const sub=(T.swarm&&T.swarm[ST.r])||{};const ds=[];
+   players().forEach((pl,i)=>{const x0=SWX[i%SWX.length],y0=SWB(x0),col=TEAMS[(pl.tm||0)%3].c,v=sub[pl.id],[tx,ty]=S.m([x0,y0]);
+    c.save();c.globalAlpha=.35;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(m.X(x0),m.Y(y0),7,0,7);c.stroke();c.restore();
+    if(!v)return;const X=m.X(v.x),Y=m.Y(v.y);
+    if(rev){const d=Math.hypot(v.x-tx,v.y-ty);ds.push(d*d);c.save();c.globalAlpha=p;c.strokeStyle=d<.05?'#35d6a0':'#ff5c4d';c.setLineDash([4,5]);c.lineWidth=2;c.beginPath();c.moveTo(X,Y);c.lineTo(m.X(tx),m.Y(ty));c.stroke();c.setLineDash([]);c.fillStyle='#ffc542';c.beginPath();c.arc(m.X(tx),m.Y(ty),5,0,7);c.fill();c.restore()}
+    c.save();c.shadowColor=col;c.shadowBlur=22;c.fillStyle=col;c.beginPath();c.arc(X,Y,v.done?10:8,0,7);c.fill();if(v.done){c.shadowBlur=0;c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke()}c.restore();
+    c.fillStyle='rgba(243,241,234,.9)';c.font='600 13px Inter';c.fillText(pl.n,X+13,Y-10)});
+   $('#mse').innerHTML=rev&&ds.length?`<div class="kick">Room mean squared error</div><div class="mono" style="font-size:44px;font-weight:700;color:var(--gold)">${mean(ds).toFixed(2)}</div>`:'';
+   af=requestAnimationFrame(frame)}
+  af=requestAnimationFrame(frame);
+  return{update:()=>{const sub=(T.swarm&&T.swarm[ST.r])||{};$('#sc').firstChild.nodeValue=Object.values(sub).filter(v=>v&&v.done).length},stop:()=>cancelAnimationFrame(af),resize:()=>{G=fit(cv)}};
+ };
+
+ HA.mark=el=>{const M=MARK[ST.r],rev=ST.ph==='reveal';const ex=M.L.flatMap(l=>l.s.map(s=>s[1])),E=sum(ex),mx=ex.length;
+  el.innerHTML=`<style>.mk{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.mg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;min-height:0}
+  .scr{background:#fbf8ef;color:#16171b;border-radius:22px;padding:22px 26px;overflow:auto;background-image:linear-gradient(#e6ecf8 1px,transparent 1px);background-size:100% 44px}
+  .scr .q{font-weight:600;font-size:18px;margin-bottom:10px}.ln{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:64px;border-bottom:1px dashed #d9d3c3}.ln .m{font-size:21px;color:#1c3a8f}
+  .slots{display:flex;gap:8px;flex:none}.slot{position:relative;width:96px;height:46px;border-radius:12px;background:#ebe6d8;overflow:hidden;display:grid;place-items:center;font:700 15px 'JetBrains Mono'}
+  .slot i{position:absolute;left:0;top:0;bottom:0;background:rgba(53,214,160,.45);transition:width .5s}.slot span{position:relative}.slot.split{box-shadow:0 0 0 3px #ff5c4d}.slot.cons{box-shadow:0 0 0 3px #35d6a0}
+  .slot .ex{position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px}
+  .st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.st b{display:block;font:700 40px 'JetBrains Mono';color:var(--gold)}.st span{color:var(--mute);font-size:13px}
+  #hist{width:100%;height:46%;display:block}</style>
+  <div class="mk">${head(`${esc(M.t)}`,`${esc(M.p)}. Every teacher awards or withholds each mark on their phone. Red rings show where the room is split.`,`<div class="count" id="mc">0<small>markers</small></div>`)}
+  <div class="mg"><div class="scr"><div class="q">${mixed(M.q)}</div>${M.L.map((l,li)=>`<div class="ln"><span class="m">${tex(l.x)}</span><span class="slots">${l.s.map((s,si)=>`<span class="slot" data-k="${M.L.slice(0,li).reduce((a,b)=>a+b.s.length,0)+si}"><i style="width:0"></i><span>${s[0]}</span>${rev?`<b class="ex" style="background:${s[1]?'#11804f':'#e23d28'}">${s[1]?'✓':'✗'}</b>`:''}</span>`).join('')}</span></div>`).join('')}
+  ${rev?`<div style="margin-top:16px;padding:14px 16px;border-radius:14px;background:#fff;border:2px solid #e23d28"><div style="font:700 22px 'Space Grotesk';color:#e23d28">Examiner: ${E} / ${mx}</div><div class="j" style="margin-top:6px">${esc(M.note)}</div></div>`:''}</div>
+  <div class="glass" style="padding:18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px"><div class="kick">The room’s totals</div><canvas id="hist"></canvas><div class="st"><div><b id="mm">–</b><span>mean</span></div><div><b id="ms">–</b><span>std dev</span></div><div><b id="mr">–</b><span>range</span></div></div></div></div></div>`;
+  const cv=$('#hist');let G=fit(cv);
+  function update(){const sub=Object.values((T.mark&&T.mark[ST.r])||{}).map(s=>[...String(s)].map(Number));$('#mc').firstChild.nodeValue=sub.length;
+   $$('.slot',el).forEach(s=>{const k=+s.dataset.k,n=sub.length,a=sub.filter(v=>v[k]===1).length,f=n?a/n:0;s.querySelector('i').style.width=(f*100)+'%';s.classList.toggle('split',n>1&&f>.2&&f<.8);s.classList.toggle('cons',n>1&&(f>=.8||f<=.2))});
+   const tots=sub.map(v=>sum(v));$('#mm').textContent=tots.length?mean(tots).toFixed(2):'–';$('#ms').textContent=tots.length?sd(tots).toFixed(2):'–';$('#mr').textContent=tots.length?Math.max(...tots)-Math.min(...tots):'–';
+   G=fit(cv);const{c,w,h}=G;c.clearRect(0,0,w,h);const cnt=[...Array(mx+1)].map((_,i)=>tots.filter(t=>t===i).length),top=Math.max(1,...cnt),bw=w/(mx+1);
+   cnt.forEach((v,i)=>{const bh=v/top*(h-46),x=i*bw+10,col=rev&&i===E?'#ffc542':'#5b8cff';c.save();c.shadowColor=col;c.shadowBlur=18;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(x,h-26-bh,bw-20,bh,10):c.rect(x,h-26-bh,bw-20,bh);c.fill();c.restore();c.fillStyle='#f3f1ea';c.font='700 16px "JetBrains Mono"';c.textAlign='center';c.fillText(i,x+(bw-20)/2,h-6);if(v)c.fillText(v,x+(bw-20)/2,h-32-bh)})}
+  return{update,resize:update};
+ };
+
+ HA.proof=el=>{const P=PROOF[ST.r],rev=ST.ph==='reveal',n=P.L.length;
+  el.innerHTML=`<style>.pf{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.lanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;align-content:start;overflow:auto}
+  .lane{padding:12px;display:grid;gap:5px;position:relative}.lane .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lane .bar{height:22px;border-radius:7px;background:rgba(255,255,255,.08);transition:background .3s}.lane .bar.ok{background:var(--mint);box-shadow:0 0 12px rgba(53,214,160,.5)}
+  .lane .rk{position:absolute;right:10px;top:8px;font:700 22px 'JetBrains Mono';color:var(--gold)}.lane.done{border-color:var(--gold)}.sol{display:grid;gap:6px;padding:16px 18px;font-size:19px}.sol div{padding:6px 10px;border-radius:10px;background:var(--glass)}</style>
+  <div class="pf">${head(mixed(P.t),'Scrambled lines arrive on every phone, plus one trap. Each green bar is a line in the right place. First valid proof wins.',`<div class="count" id="pc2">0<small>valid proofs</small></div>`)}
+  ${rev?`<div class="glass sol">${P.L.map((l,i)=>`<div><span class="mono" style="color:var(--gold);margin-right:12px">${i+1}</span>${tex(l)}</div>`).join('')}<div style="background:rgba(255,92,77,.14)"><span style="color:var(--coral);font-weight:700;margin-right:12px">Trap</span>${tex(P.trap)}</div></div>`:'<div class="lanes" id="lanes"></div>'}</div>`;
+  function update(){const sub=(T.proof&&T.proof[ST.r])||{},rk=Object.entries((T.prk&&T.prk[ST.r])||{}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);$('#pc2').firstChild.nodeValue=rk.length;if(rev)return;
+   $('#lanes').innerHTML=players().map(p=>{const v=sub[p.id],o=v?String(v.o).split(',').filter(Boolean).map(Number):[];const r=rk.indexOf(p.id);
+    return`<div class="lane glass ${r>=0?'done':''}"><div class="nm"><span class="dot" style="display:inline-block;background:${TEAMS[(p.tm||0)%3].c};margin-right:6px"></span>${esc(p.n)}</div>${[...Array(n)].map((_,i)=>`<div class="bar ${o[i]===i?'ok':''}"></div>`).join('')}${r>=0?`<span class="rk">#${r+1}</span>`:''}</div>`}).join('')}
+  return{update};
+ };
+
+ HA.mig=el=>{const rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.mgw{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;min-height:0}
+  .col{padding:12px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:hidden}.col h3{font-size:17px;display:flex;gap:8px;align-items:center}.col h3 b{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#0b0c10;font-size:15px}
+  .cards{display:grid;gap:7px;align-content:start;overflow:auto}.cd{padding:8px 10px;border-radius:11px;background:var(--glass2);font-size:13.5px;font-weight:500;position:relative;overflow:hidden;animation:tin2 .5s}.cd i{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
+  .cd.bad{outline:2px solid var(--coral)}.cd.good{outline:2px solid var(--mint)}.col.X{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0 10px,transparent 10px 20px),var(--glass)}</style>
+  <div class="mgw">${head('Where does each topic live from 2029?','Teams send every current topic into the new structure: A–E, or the graveyard. Cards land where the room’s majority sends them. The bar shows how sure the room is.',`<div class="count" id="vc">0<small>voters</small></div>`)}
+  <div class="cols">${MCOL.map(m=>`<div class="col glass ${m[0]}"><h3><b style="background:${m[2]}">${m[0]==='X'?'✝':m[0]}</b>${m[1]}</h3><div class="cards" id="c${m[0]}"></div></div>`).join('')}</div></div>`;
+  function update(){const sub=Object.values(T.mig||{}).map(String);$('#vc').firstChild.nodeValue=sub.length;const B={};MCOL.forEach(m=>B[m[0]]=[]);
+   MIG.forEach((m,i)=>{const v=sub.map(s=>s[i]).filter(ch=>ch&&ch!=='.');if(!v.length&&!rev)return;const cnt={};v.forEach(ch=>cnt[ch]=(cnt[ch]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];const room=top?top[0]:null,conf=top?top[1]/v.length:0;
+    const col=rev?m[1]:room;B[col].push(`<div class="cd ${rev?(room===m[1]?'good':'bad'):''}">${esc(m[0])}${rev&&room&&room!==m[1]?`<div style="font-size:11.5px;color:var(--coral);margin-top:2px">Room said ${room==='X'?'removed':room}</div>`:''}<i style="width:${conf*100}%"></i></div>`)});
+   MCOL.forEach(m=>$('#c'+m[0]).innerHTML=B[m[0]].join(''))}
+  return{update};
+ };
+
+ HA.ia=el=>{const S=IAS[ST.r],rev=ST.ph==='reveal';
+  el.innerHTML=`<style>.iaw{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.ig{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:18px;min-height:0}.ig .glass{padding:20px}
+  .crow{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:14px}.crow .tr{position:relative;height:54px;border-radius:12px;background:rgba(255,255,255,.04)}
+  .crow .tk{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.12)}.crow .tl{position:absolute;bottom:-18px;font:500 11px 'JetBrains Mono';color:var(--mute);transform:translateX(-50%)}
+  .crow .pt{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);transition:left .5s,top .5s;box-shadow:0 0 14px currentColor}.crow .md{position:absolute;top:-6px;bottom:-6px;width:4px;border-radius:3px;background:var(--gold);transform:translateX(-50%);box-shadow:0 0 16px var(--gold)}</style>
+  <div class="iaw">${head(`Calibrate: ${esc(S.t)}`,'A fictional exploration summary. Every teacher scores it on the new 2029 criteria. There is no answer key: the spread is the finding.',`<div class="count" id="ic">0<small>scores in</small></div>`)}
+  <div class="ig"><div class="glass"><div class="kick">The exploration</div><p class="j" style="font-size:18px;line-height:1.6">${esc(S.s)}</p></div><div class="glass" id="ib"></div></div></div>`;
+  function update(){const sub=Object.entries((T.ia&&T.ia[ST.r])||{}).map(([id,s])=>({id,v:String(s).split(',').map(Number)}));$('#ic').firstChild.nodeValue=sub.length;
+   $('#ib').innerHTML=`<div class="kick" style="margin-bottom:16px">Where the room landed${rev?' · gold bar = room median':''}</div>`+IAC.map((c,k)=>{const vals=sub.map(s=>s.v[k]);const md=median(vals);
+    return`<div class="crow"><div><b style="color:var(--gold);font-family:'JetBrains Mono'">${c[0]}</b> ${c[1]}<div style="color:var(--mute);font-size:13px">spread ${vals.length?Math.max(...vals)-Math.min(...vals):0} · sd ${sd(vals).toFixed(2)}</div></div><div class="tr">${[...Array(c[2]+1)].map((_,i)=>`<span class="tk" style="left:${i/c[2]*100}%"></span><span class="tl" style="left:${i/c[2]*100}%">${i}</span>`).join('')}
+    ${sub.map((s,j)=>`<span class="pt" style="left:${s.v[k]/c[2]*100}%;top:${20+((j*37)%60)*.5}px;color:${pcol(s.id)};background:${pcol(s.id)}"></span>`).join('')}${rev&&vals.length?`<span class="md" style="left:${md/c[2]*100}%"></span>`:''}</div></div>`}).join('')+
+    (rev&&sub.length?`<div style="margin-top:22px;font:700 22px 'Space Grotesk'">Room total: median ${median(sub.map(s=>sum(s.v)))} / 20 · range ${Math.min(...sub.map(s=>sum(s.v)))}–${Math.max(...sub.map(s=>sum(s.v)))}</div>`:'')}
+  return{update};
+ };
+
+ HA.conf=el=>{
+  el.innerHTML=`<style>.cf{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.cfg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;min-height:0}.cfs{padding:20px;display:grid;gap:18px;align-content:start}.cfs b{display:block;font:700 46px 'JetBrains Mono';color:var(--gold);line-height:1.1}.cfs span{color:var(--mute);font-size:14px}</style>
+  <div class="cf">${head(`Checkpoint ${CP[ST.r]}: how confident do you feel teaching AA right now?`,'Every phone has a slider. Each teacher’s answers across the day trace their own curve; the gold curve is the room, with its tangent at the latest checkpoint.',`<div class="count" id="cc">0<small>answers</small></div>`)}
+  <div class="cfg"><div class="glass" style="position:relative;overflow:hidden"><canvas id="ccv" class="full"></canvas></div><div class="glass cfs"><div><span>Room confidence now</span><b id="c1">–</b></div><div><span>Room derivative dC/dt</span><b id="c2">–</b></div><div><span>∫ C dt so far</span><b id="c3">–</b></div><div><span>Steepest personal gradient</span><b id="c4" style="font-size:24px">–</b></div></div></div></div>`;
+  const cv=$('#ccv');let G=fit(cv);
+  function update(){$('#cc').firstChild.nodeValue=Object.keys((T.conf&&T.conf[ST.r])||{}).length;const{c,w,h}=G;c.clearRect(0,0,w,h);const m=mapr({x:50,y:24,w:w-80,h:h-60},[10.2,16.7],[0,10]);grid(c,m,{labels:false,sx:1,sy:2});
+   c.fillStyle='rgba(255,255,255,.5)';c.font='500 12px "JetBrains Mono"';c.textAlign='center';CP.forEach((l,i)=>c.fillText(l,m.X(CPH[i]),h-14));c.textAlign='right';for(let v=0;v<=10;v+=2)c.fillText(v,42,m.Y(v)+4);c.textAlign='left';
+   const C=T.conf||{},ps=players();let best=null;
+   ps.forEach(p=>{const pts=CPH.map((t,i)=>C[i]&&C[i][p.id]!=null?[t,+C[i][p.id]]:null);const def=pts.filter(Boolean);if(def.length>1){poly(c,m,def,{col:TEAMS[(p.tm||0)%3].c,a:.45,lw:2.5});const g=(def[def.length-1][1]-def[0][1])/(def[def.length-1][0]-def[0][0]);if(!best||g>best.g)best={g,n:p.n}}def.forEach(q=>{c.fillStyle=TEAMS[(p.tm||0)%3].c;c.globalAlpha=.7;c.beginPath();c.arc(m.X(q[0]),m.Y(q[1]),4,0,7);c.fill();c.globalAlpha=1})});
+   const avg=CPH.map((t,i)=>{const v=Object.values(C[i]||{}).map(Number);return v.length?[t,mean(v)]:null}).filter(Boolean);
+   if(avg.length){poly(c,m,avg,{col:'#ffc542',lw:6,glow:24});avg.forEach(q=>{c.fillStyle='#ffc542';c.beginPath();c.arc(m.X(q[0]),m.Y(q[1]),7,0,7);c.fill()});
+    c.save();c.globalAlpha=.12;c.fillStyle='#ffc542';c.beginPath();c.moveTo(m.X(avg[0][0]),m.Y(0));avg.forEach(q=>c.lineTo(m.X(q[0]),m.Y(q[1])));c.lineTo(m.X(avg[avg.length-1][0]),m.Y(0));c.fill();c.restore();
+    const L=avg[avg.length-1];$('#c1').textContent=L[1].toFixed(1);let area=0;for(let i=1;i<avg.length;i++)area+=(avg[i][0]-avg[i-1][0])*(avg[i][1]+avg[i-1][1])/2;$('#c3').textContent=area.toFixed(1);
+    if(avg.length>1){const P2=avg[avg.length-2],g=(L[1]-P2[1])/(L[0]-P2[0]);$('#c2').textContent=(g>=0?'+':'')+g.toFixed(2)+'/h';c.save();c.strokeStyle='#ff5c4d';c.lineWidth=2.5;c.setLineDash([10,8]);c.beginPath();c.moveTo(m.X(L[0]-1.4),m.Y(L[1]-1.4*g));c.lineTo(m.X(Math.min(16.7,L[0]+1)),m.Y(L[1]+(Math.min(16.7,L[0]+1)-L[0])*g));c.stroke();c.restore()}}
+   $('#c4').textContent=best?`${best.n} ${best.g>=0?'+':''}${best.g.toFixed(2)}/h`:'–'}
+  return{update,resize:()=>{G=fit(cv);update()}};
+ };
+
+ HA.qs=el=>{
+  el.innerHTML=`<style>.qw{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.fls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-content:start;overflow:auto;padding-bottom:10px}
+  .fl{padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;cursor:pointer}.fl svg{width:var(--s);height:auto;transform-origin:50% 100%;animation:flick 1.5s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,92,77,.6))}
+  @keyframes flick{50%{transform:scaleY(1.07) skewX(2deg)}}.fl.out{opacity:.35}.fl.out svg{animation:none;filter:grayscale(1)}.fl p{margin:0;font-size:17px;font-weight:500}.fl .v{font:700 13px 'JetBrains Mono';color:var(--gold)}</style>
+  <div class="qw">${head('The Bonfire','Questions arrive anonymously from phones all day. Every vote feeds a flame. Click a flame when it has been answered.',`<div class="count" id="qc">0<small>questions</small></div>`)}<div class="fls" id="fls"></div></div>`;
+  const flame=`<svg viewBox="0 0 100 130" aria-hidden="true"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5c4d"/><stop offset="1" stop-color="#ffc542"/></linearGradient></defs><path d="M50 4C62 30 92 48 88 86 85 112 66 126 50 126 34 126 15 112 12 86 9 60 30 50 38 30 44 48 52 52 56 46 60 34 54 20 50 4Z" fill="url(#fg)"/><path d="M50 60C57 72 70 82 67 100 65 113 58 119 50 119 42 119 34 113 33 100 31 86 42 80 45 70 48 78 53 76 50 60Z" fill="#fff4d6" opacity=".85"/></svg>`;
+  $('#fls').onclick=e=>{const f=e.target.closest('.fl');if(!f)return;const q=T.qs[f.dataset.id];NET.set(`${R()}/qd/${f.dataset.id}`,(T.qd&&T.qd[f.dataset.id])?null:1)};
+  return{update:()=>{const Q=Object.entries(T.qs||{}).map(([id,q])=>({id,...q,done:!!(T.qd&&T.qd[id]),v:Object.keys((T.qv&&T.qv[id])||{}).length})).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.v-a.v);$('#qc').firstChild.nodeValue=Q.length;
+   $('#fls').innerHTML=Q.map(q=>`<div class="fl glass ${q.done?'out':''}" data-id="${esc(q.id)}" style="--s:${Math.min(110,40+q.v*12)}px">${flame}<div><p>${esc(q.q)}</p><div class="v">${q.v} vote${q.v===1?'':'s'}${q.done?' · answered':''}</div></div></div>`).join('')||'<p style="color:var(--mute);font-size:20px">The first question is always about Paper 3.</p>'}};
+ };
+
+ HA.board=el=>{
+  el.innerHTML=`<style>.bd{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr)}.bg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;min-height:0}
+  .lb{padding:18px;display:grid;gap:8px;align-content:start;overflow:auto}.lr{display:grid;grid-template-columns:40px minmax(0,1fr) 70px;gap:12px;align-items:center}.lr .br{height:34px;border-radius:10px;display:flex;align-items:center;padding:0 12px;font-weight:600;transition:width .8s cubic-bezier(.2,1.2,.4,1);white-space:nowrap;color:#0b0c10}.lr .n{font:700 20px 'JetBrains Mono';text-align:right}
+  .tg{padding:22px;display:grid;gap:18px;align-content:center}.tt{display:grid;gap:6px}.tt .tb{height:54px;border-radius:14px;transition:width .8s;box-shadow:0 0 30px currentColor}</style>
+  <div class="bd">${head('Standings','Every point earned today, by person and by team.')}<div class="bg"><div class="glass lb" id="lb"></div><div class="glass tg" id="tg"></div></div></div>`;
+  return{update:()=>{const ps=players().map(p=>({...p,t:total(p.id)})).sort((a,b)=>b.t-a.t),mx=Math.max(1,...ps.map(p=>p.t));
+   $('#lb').innerHTML=ps.map((p,i)=>`<div class="lr"><span class="mono" style="color:var(--mute)">${i+1}</span><div><div class="br" style="width:${Math.max(18,p.t/mx*100)}%;background:${TEAMS[(p.tm||0)%3].c}">${esc(p.n)}</div></div><span class="n">${p.t}</span></div>`).join('');
+   const tt=TEAMS.map((t,i)=>({...t,s:sum(ps.filter(p=>(p.tm||0)%3===i).map(p=>p.t))})),tm=Math.max(1,...tt.map(t=>t.s));
+   $('#tg').innerHTML=tt.map(t=>`<div class="tt"><div style="display:flex;justify-content:space-between;font:700 22px 'Space Grotesk'"><span>Team ${t.n}</span><span class="mono">${t.s}</span></div><div class="tb" style="width:${Math.max(6,t.s/tm*100)}%;background:${t.c};color:${t.c}"></div></div>`).join('')}};
+ };
+
+ HA.finale=el=>{
+  const ps=players(),C=T.conf||{};
+  const stat=ps.map(p=>{const mods=MARK.map((M,r)=>{const s=T.mark&&T.mark[r]&&T.mark[r][p.id];if(s==null)return null;return Math.abs(sum([...String(s)].map(Number))-sum(M.L.flatMap(l=>l.s.map(x=>x[1]))))}).filter(v=>v!=null);
+   const gh=GHOST.map((g,r)=>{const s=T.ghost&&T.ghost[r]&&T.ghost[r][p.id];if(!s)return null;const e=[];decG(s).forEach((y,i)=>{if(y!=null)e.push((y-g.d(gx(g,i)))**2)});return e.length/NB<.5?null:Math.sqrt(mean(e))/(g.dy[1]-g.dy[0])*100}).filter(v=>v!=null);
+   const sw=SWARM.map((S,r)=>{const v=T.swarm&&T.swarm[r]&&T.swarm[r][p.id];if(!v)return null;const i=ps.indexOf(p),x0=SWX[i%SWX.length],[tx,ty]=S.m([x0,SWB(x0)]);return Math.hypot(v.x-tx,v.y-ty)}).filter(v=>v!=null);
+   const pr=PROOF.map((_,r)=>{const rk=Object.entries((T.prk&&T.prk[r])||{}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);const k=rk.indexOf(p.id);return k<0?null:k}).filter(v=>v!=null);
+   const cv=CPH.map((t,i)=>C[i]&&C[i][p.id]!=null?[t,+C[i][p.id]]:null).filter(Boolean);
+   return{p,t:total(p.id),mod:mods.length?mean(mods):null,gh:gh.length?mean(gh):null,sw:sw.length?mean(sw):null,pr:pr.length?mean(pr):null,dc:cv.length>1?(cv[cv.length-1][1]-cv[0][1])/(cv[cv.length-1][0]-cv[0][0]):null}});
+  const pick=(k,dir)=>{const v=stat.filter(s=>s[k]!=null).sort((a,b)=>dir*(a[k]-b[k]));return v[0]||null};
+  const AW=[['The Sharpest Eye','closest derivative sketches of the day',pick('gh',1),s=>s.gh.toFixed(1)+'% average error'],['Born Transformer','most accurate point in the Swarm',pick('sw',1),s=>s.sw.toFixed(2)+' units average'],['Senior Examiner Material','closest to the examiner’s marks',pick('mod',1),s=>'±'+s.mod.toFixed(2)+' marks'],['Q.E.D. Speedster','fastest valid proofs',pick('pr',1),s=>'average finish #'+(s.pr+1).toFixed(1)],['Steepest Gradient','biggest rise in confidence',pick('dc',-1),s=>'+'+s.dc.toFixed(2)+' per hour'],['Champion of the Day','most points overall',pick('t',-1),s=>s.t+' points']].filter(a=>a[2]);
+  if(!el.dataset.w){stat.forEach(s=>{const mine=AW.filter(a=>a[2].p.id===s.p.id).map(a=>a[0]);const tier=s.mod==null?'Honorary Moderator':s.mod<=.34?'Senior Examiner Material':s.mod<=1?'Trusted Moderator':'Generous Spirit';
+   NET.set(`${R()}/cert/${s.p.id}`,{title:mine[0]||tier,lines:[`${s.t} points · rank ${[...stat].sort((a,b)=>b.t-a.t).indexOf(s)+1} of ${stat.length}`,s.mod!=null?`Moderation factor ±${s.mod.toFixed(2)} marks`:'',s.gh!=null?`Derivative sketch error ${s.gh.toFixed(1)}%`:'',s.dc!=null?`Confidence gradient ${(s.dc>=0?'+':'')+s.dc.toFixed(2)} per hour`:''].filter(Boolean),also:mine.slice(1,3)})});el.dataset.w=1}
+  const k=(ST.aw||0)%(AW.length+1);
+  el.innerHTML=`<style>.fn{position:absolute;inset:0 28px 14px;display:grid;place-items:center;text-align:center}.fn h2{font-size:clamp(30px,4vw,58px);color:var(--gold)}.fn .who{font:700 clamp(56px,10vw,150px)/1 'Space Grotesk';margin:18px 0;background:linear-gradient(90deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}#cf{position:absolute;inset:0;pointer-events:none}</style>
+  <canvas id="cf" class="full"></canvas><div class="fn">${k<AW.length?`<div><div class="kick">Award ${k+1} of ${AW.length} · ${esc(AW[k][1])}</div><h2 style="margin-top:10px">${esc(AW[k][0])}</h2><div class="who">${esc(AW[k][2].p.n)}</div><div class="mono" style="font-size:24px;color:var(--mute)">${esc(AW[k][3](AW[k][2]))}</div></div>`:
+  `<div><div class="kick">That’s the day</div><h2 style="margin:10px 0 24px">Every phone now holds a personal certificate.</h2><p style="color:var(--mute);font-size:20px">Screenshot it, share it, and keep the derivative positive.</p></div>`}</div>`;
+  if(!AW.length)return{};tone(523,.15);setTimeout(()=>tone(659,.15),150);setTimeout(()=>tone(784,.45),300);
+  const cv=$('#cf'),{c,w,h}=fit(cv),sym=['Δ','π','∫','∑','e','√','∞','θ','∂','λ'],P=[...Array(160)].map(()=>({x:Math.random()*w,y:-Math.random()*h,v:1.5+Math.random()*3.5,r:Math.random()*6,s:sym[Math.random()*sym.length|0],c:['#ff5c4d','#5b8cff','#35d6a0','#ffc542'][Math.random()*4|0],z:16+Math.random()*26}));let f=0,af;
+  (function a(){c.clearRect(0,0,w,h);P.forEach(p=>{p.y+=p.v;p.r+=.03;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=.85;c.fillStyle=p.c;c.font=`700 ${p.z}px "Space Grotesk"`;c.fillText(p.s,0,0);c.restore()});if(++f<480&&!matchMedia('(prefers-reduced-motion:reduce)').matches)af=requestAnimationFrame(a)})();
+  return{stop:()=>cancelAnimationFrame(af)};
+ };
+}
+
+/* ================================================================
+   PHONE
+   ================================================================ */
+async function phone([,room,enc]){
+ const app=$('#app');
+ if(!enc||!(enc==='demo'||BROKERS[enc])){app.innerHTML='<div class="wait"><div><h2>This link is incomplete.</h2><p class="hint">Scan the QR code on the big screen again.</p></div></div>';return}
+ const cfg=enc==='demo'?'demo':{url:BROKERS[enc]};
+ app.innerHTML='<div class="wait"><div><div class="orb"></div><p class="hint" style="margin-top:20px" id="cn">Connecting to the room…</p></div></div>';
+ for(let k=0;;k++){try{await NET.init(cfg);break}catch(e){const c=$('#cn');if(c)c.textContent='Still trying to reach the room. Check your Wi-Fi or mobile data; this page keeps trying.';await new Promise(r=>setTimeout(r,3000))}}
+ NET.onConn(netBanner);
+ const R=`dl/${room}`;const SS=cfg==='demo'?{get(k,d){try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}}:LS;let pid=SS.get('dl.pid',null);if(!pid){pid=rid(8);SS.set('dl.pid',pid)}
+ let T={},ST={a:'lobby',r:0,ph:'open'},mounted='',cur=null,me=null;
+ NET.on(R,v=>{T=v||{};ST=T.stage||ST;me=T.players&&T.players[pid];render()});
+ function join(){app.innerHTML=`<div class="phone"><div class="pmain" style="min-height:100dvh;align-content:center;padding:28px 22px"><div class="brand"><b>Δ</b>Live</div>
+  <h2 style="font-size:40px;margin-top:20px">You’re about to become a point.</h2><p class="hint">Your first name is what the room will see on the big screen.</p>
+  <input id="nm" maxlength="18" placeholder="First name" autocomplete="given-name" value="${esc(SS.get('dl.name',''))}"><button class="b-coral big" id="go">Join the graph</button></div></div>`;
+  $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,18);if(!n){$('#nm').classList.add('shake');setTimeout(()=>$('#nm').classList.remove('shake'),500);return}SS.set('dl.name',n);
+   const cnt=[0,0,0];Object.values(T.players||{}).forEach(p=>cnt[(p.tm||0)%3]++);const tm=cnt.indexOf(Math.min(...cnt));NET.set(`${R}/players/${pid}`,{n,tm,j:Date.now()});tone(660,.12,2);buzz(30)}}
+ function render(){
+  if(!me){if(mounted!=='join'){mounted='join';join()}return}
+  if(!$('.phone .pbar')){app.innerHTML=`<div class="phone"><header class="pbar"><span class="dot" id="td"></span><span class="nm" id="pn"></span><span class="pill" id="pt" style="font-size:12px"></span><span class="pts" id="pp">0</span><button id="ask" style="min-height:38px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--bg);flex:none">Ask</button></header><main class="pmain" id="pm"></main></div><div id="sh"></div>`;$('#ask').onclick=ask;mounted=''}
+  const tm=TEAMS[(me.tm||0)%3];$('#td').style.background=tm.c;$('#pn').textContent=me.n;$('#pt').textContent='Team '+tm.n;$('#pp').textContent=sum(Object.values((T.pts&&T.pts[pid])||{}).map(Number));
+  if(!AN[ST.a])ST={a:'lobby',r:0,ph:'open'};const ty=AN[ST.a].type||ST.a;const key=ST.a+':'+ST.r;if(key!==mounted){mounted=key;cur&&cur.stop&&cur.stop();$('#pm').innerHTML='';cur=(PA[ty]||PA.lobby)($('#pm'))||{};buzz(20)}
+  cur.update&&cur.update();
+  const f=T.fb&&T.fb[ST.a+'_'+ST.r]&&T.fb[ST.a+'_'+ST.r][pid];let box=$('#fbx');
+  if(ST.ph==='reveal'&&f){if(!box){box=document.createElement('div');box.id='fbx';box.className='fb';$('#pm').prepend(box);buzz([30,40,30])}box.textContent=f}else if(box)box.remove();
+ }
+ function ask(){const mine=LS.get('dl.myq',[]);
+  const draw=()=>{const Q=Object.entries(T.qs||{}).filter(([id])=>!(T.qd&&T.qd[id])).map(([id,q])=>({id,...q,v:Object.keys((T.qv&&T.qv[id])||{}).length,me:!!(T.qv&&T.qv[id]&&T.qv[id][pid])})).sort((a,b)=>b.v-a.v);
+   $('#sh').innerHTML=`<div class="sheet" id="sb"><div class="in"><div class="row" style="justify-content:space-between"><h2 style="font-size:24px">Burning question</h2><button id="xq" aria-label="Close">✕</button></div><p class="hint" style="margin:0">Anonymous. It appears on the big screen as a flame.</p>
+   <textarea id="qq" rows="3" maxlength="200" placeholder="What do you want answered today?"></textarea><button class="b-coral big" id="sq">Add to the fire</button>
+   ${Q.length?'<div class="kick" style="margin-top:8px">Fan a flame you also want answered</div>':''}${Q.map(q=>`<button data-v="${esc(q.id)}" style="text-align:left;padding:12px 14px;min-height:56px;${q.me?'border-color:var(--gold)':''}"><span style="color:var(--gold);font-family:'JetBrains Mono';margin-right:10px">${q.v}</span>${esc(q.q)}</button>`).join('')}</div></div>`;
+   $('#xq').onclick=()=>$('#sh').innerHTML='';$('#sb').onclick=e=>{if(e.target.id==='sb')$('#sh').innerHTML=''};
+   $('#sq').onclick=()=>{const q=$('#qq').value.trim();if(!q)return;const id=rid(10);NET.set(`${R}/qs/${id}`,{q:q.slice(0,200),ts:Date.now()});NET.set(`${R}/qv/${id}/${pid}`,1);mine.push(id);LS.set('dl.myq',mine);tone(300,.25);buzz(40);toast('Added to the fire');$('#sh').innerHTML=''};
+   $$('#sh [data-v]').forEach(b=>b.onclick=()=>{const id=b.dataset.v,on=T.qv&&T.qv[id]&&T.qv[id][pid];NET.set(`${R}/qv/${id}/${pid}`,on?null:1);setTimeout(draw,120)})};
+  draw()}
+
+ /* ---------- phone acts ---------- */
+ const PA={};
+ PA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r];const mine=()=>{const v=T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r]&&T.qa[ST.a][ST.r][pid];return v==null?null:+v};
+  el.innerHTML=`<style>.po{display:grid;gap:10px}.po button{min-height:64px;text-align:left;display:flex;gap:12px;align-items:center;font-size:17px;padding:10px 16px}.po button b{font-family:'JetBrains Mono';color:var(--gold);width:22px;flex:none}.po button.on{border-color:var(--gold);background:rgba(255,197,66,.15)}.po button.ok{border-color:var(--mint);background:rgba(53,214,160,.2)}.po button.no{opacity:.45}</style>
+  <div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div><h2 style="font-size:23px;margin-top:6px">${esc(Q.q)}</h2></div><div class="po">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="hint" id="qh">Tap your answer. You can change it until the reveal.</p>`;
+  const paint=()=>{const v=mine(),rev=ST.ph==='reveal';$$('.po button',el).forEach(b=>{const i=+b.dataset.i;b.className=rev?(i===Q.a?'ok':(i===v?'no on':'no')):(i===v?'on':'')});if(rev)$('#qh').textContent=Q.e};
+  $$('.po button',el).forEach(b=>b.onclick=()=>{if(ST.ph==='reveal')return;NET.set(`${R}/qa/${ST.a}/${ST.r}/${pid}`,+b.dataset.i);buzz(15);tone(600,.08)});
+  paint();return{update:paint};
+ };
+ PA.wall=el=>{const A=AN[ST.a],W=A.data[ST.r];const mine=T.wl&&T.wl[ST.a]&&T.wl[ST.a][ST.r]&&T.wl[ST.a][ST.r][pid];
+  el.innerHTML=`<div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div><h2 style="font-size:23px;margin-top:6px">${esc(W.p)}</h2></div>
+  <textarea id="wt" rows="3" maxlength="220" placeholder="Your answer in one or two lines"></textarea><button class="b-coral big" id="ws">${mine?'Posted ✓ · update':'Post to the wall'}</button>
+  <div class="kick" style="margin-top:6px">Vote for answers you like</div><div id="wo" style="display:grid;gap:8px"></div>`;
+  if(mine)$('#wt').value=mine.t||'';
+  $('#ws').onclick=()=>{const t=$('#wt').value.trim();if(!t){toast('Write your answer first');return}NET.set(`${R}/wl/${ST.a}/${ST.r}/${pid}`,{t:t.slice(0,220)});$('#ws').textContent='Posted ✓ · update';tone(880,.1,2);buzz(30)};
+  const draw=()=>{const sub=(T.wl&&T.wl[ST.a]&&T.wl[ST.a][ST.r])||{},V=(T.wv&&T.wv[ST.a]&&T.wv[ST.a][ST.r])||{};
+   $('#wo').innerHTML=Object.entries(sub).filter(([id])=>id!==pid).map(([id,x])=>{const on=V[id]&&V[id][pid];return`<button data-id="${esc(id)}" style="text-align:left;padding:12px 14px;min-height:56px;${on?'border-color:var(--gold);background:rgba(255,197,66,.12)':''}"><span style="color:var(--gold);margin-right:8px;font-family:'JetBrains Mono'">${on?'♥':'♡'} ${Object.keys(V[id]||{}).length}</span>${esc(x&&x.t)}<span style="display:block;color:var(--mute);font-size:13px;margin-top:4px">${esc((T.players&&T.players[id]&&T.players[id].n)||'')}</span></button>`}).join('')||'<p class="hint">Other teachers’ answers appear here.</p>';
+   $$('#wo [data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,on=V[id]&&V[id][pid];NET.set(`${R}/wv/${ST.a}/${ST.r}/${id}/${pid}`,on?null:1);buzz(10)})};
+  draw();return{update:draw};
+ };
+ PA.spot=el=>{const C=AUT[ST.r];const mine=()=>{const v=T.sp&&T.sp[ST.r]&&T.sp[ST.r][pid];return v==null?null:+v};
+  el.innerHTML=`<style>.pss{background:#fbf8ef;color:#16171b;border-radius:18px;padding:14px}.pss .l{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;min-height:56px;overflow-x:auto;border:2px solid transparent;cursor:pointer}.pss .l.on{border-color:#2453d6;background:#e8eefc}.pss .l.dead{border-color:#e23d28;background:#ffe5e0}.pss .n{font:700 14px 'JetBrains Mono';color:#9a9384;width:20px;flex:none}</style>
+  <div><div class="kick">Spot the error · case ${ST.r+1} of ${AUT.length}</div><h2 style="font-size:23px;margin-top:6px">Tap the first line that is wrong</h2></div>
+  <div class="pss"><div style="font-weight:600;margin-bottom:6px">${mixed(C.q)}</div>${C.l.map((l,i)=>`<div class="l" data-i="${i}"><span class="n">${i+1}</span>${tex(l)}</div>`).join('')}</div><p class="hint" id="sph">You can change your verdict until the reveal.</p>`;
+  const paint=()=>{const v=mine(),rev=ST.ph==='reveal';$$('.pss .l',el).forEach(d=>{const i=+d.dataset.i;d.className='l'+(i===v?' on':'')+(rev&&i===C.d?' dead':'')});if(rev)$('#sph').textContent=C.c};
+  $$('.pss .l',el).forEach(d=>d.onclick=()=>{if(ST.ph==='reveal')return;NET.set(`${R}/sp/${ST.r}/${pid}`,+d.dataset.i);buzz(15)});
+  paint();return{update:paint};
+ };
+ const wait=(h,p)=>`<div class="wait"><div><div class="orb"></div><h2 style="margin-top:24px">${h}</h2><p class="hint">${p}</p></div></div>`;
+ PA.lobby=el=>{el.innerHTML=wait(`You’re on the graph, ${esc(me.n)}.`,'Look up: your point is orbiting the big screen. Everything happens there; your phone is the controller.')};
+ PA.board=el=>{el.innerHTML=wait('Standings are up.','Look at the big screen.')};
+
+ PA.ghost=el=>{const g=GHOST[ST.r];let v=Array(NB).fill(null),last=null,sent=false;const prev=T.ghost&&T.ghost[ST.r]&&T.ghost[ST.r][pid];if(prev){v=decG(prev);sent=true}
+  el.innerHTML=`<div><div class="kick">Ghost Curves · Round ${ST.r+1}</div><h2>Draw the derivative of ${tex(g.t)}</h2><p class="hint" style="margin:6px 0 0">Top: f(x). Draw f′(x) in the lower panel with one finger.</p></div><canvas class="pcan" id="pc"></canvas><div class="row" style="flex-wrap:nowrap"><button id="clr" style="flex:1" class="big">Clear</button><button id="snd" class="b-coral big" style="flex:2">${sent?'Send again':'Send my ghost'}</button></div>`;
+  const cv=$('#pc');let G,mt,mb;
+  const draw=()=>{G=fit(cv);const{c,w,h}=G;c.clearRect(0,0,w,h);mt=mapr({x:30,y:10,w:w-40,h:h*.3},g.xr,g.fy);mb=mapr({x:30,y:h*.3+30,w:w-40,h:h*.7-46},g.xr,g.dy);grid(c,mt,{pi:g.pi});grid(c,mb,{pi:g.pi});curve(c,mt,g.f,{col:'#ff5c4d',lw:2.5,glow:10});
+   c.fillStyle='rgba(255,255,255,.45)';c.font='600 12px Inter';c.fillText('f′(x): draw here',mb.rect.x+6,mb.rect.y+14);poly(c,mb,v.map((y,i)=>y==null?null:[gx(g,i),y]),{col:TEAMS[(me.tm||0)%3].c,lw:4,glow:12});
+   if(ST.ph==='reveal')curve(c,mb,g.d,{col:'#ffc542',lw:3,glow:14,a:.9})};
+  const at=e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const x=mb.iX(px),y=Math.max(g.dy[0],Math.min(g.dy[1],mb.iY(py)));const i=Math.floor((x-g.xr[0])/(g.xr[1]-g.xr[0])*NB);return[i,y]};
+  const paint=([i,y])=>{if(i<0||i>=NB)return;if(last&&last[0]!==i){const[a,ya]=last,st=Math.sign(i-a);for(let k=a+st;k!==i;k+=st)v[k]=ya+(y-ya)*(k-a)/(i-a)}v[i]=y;last=[i,y]};
+  cv.onpointerdown=e=>{if(ST.ph==='reveal')return;cv.setPointerCapture(e.pointerId);last=null;paint(at(e));draw()};
+  cv.onpointermove=e=>{if(!cv.hasPointerCapture(e.pointerId))return;paint(at(e));draw()};
+  cv.onpointerup=()=>{last=null};
+  $('#clr').onclick=()=>{v=Array(NB).fill(null);draw()};
+  $('#snd').onclick=()=>{const n=v.filter(y=>y!=null).length;if(n<NB*.5){toast('Draw across at least half the width first');cv.classList.add('shake');setTimeout(()=>cv.classList.remove('shake'),500);return}NET.set(`${R}/ghost/${ST.r}/${pid}`,v.map(y=>y==null?'':y.toFixed(3)).join(','));$('#snd').textContent='Sent ✓ · send again';tone(880,.12,2);buzz(30)};
+  requestAnimationFrame(draw);const ro=new ResizeObserver(()=>draw());ro.observe(cv);
+  return{update:()=>{if(ST.ph==='reveal'){draw();$('#snd').disabled=true;$('#clr').disabled=true}},stop:()=>ro.disconnect()};
+ };
+
+ PA.swarm=el=>{const S=SWARM[ST.r];const ps=Object.entries(T.players||{}).map(([id,p])=>({id,...p})).sort((a,b)=>(a.j||0)-(b.j||0));const idx=Math.max(0,ps.findIndex(p=>p.id===pid)),x0=SWX[idx%SWX.length],y0=SWB(x0);
+  const prev=T.swarm&&T.swarm[ST.r]&&T.swarm[ST.r][pid];let pos=prev?{x:prev.x,y:prev.y}:{x:x0,y:y0},done=!!(prev&&prev.done),lastSend=0;
+  el.innerHTML=`<div><div class="kick">Swarm · Round ${ST.r+1}</div><h2>${tex(S.t)}</h2><p class="hint" style="margin:6px 0 0">Your point on ${tex('f(x)=\\tfrac12x^2-2')} is <b class="mono">(${x0}, ${+y0.toFixed(2)})</b>. Drag it to where it lands on g.</p></div><canvas class="pcan" id="sc"></canvas><button class="b-coral big" id="lk">${done?'Locked ✓ · drag to change':'Lock in my point'}</button>`;
+  const cv=$('#sc');let m;
+  const draw=()=>{const{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const sc=Math.min((w-20)/12,(h-20)/13);m=mapr({x:(w-sc*12)/2,y:(h-sc*13)/2,w:sc*12,h:sc*13},SWR.xr,SWR.yr);grid(c,m,{sx:1,sy:1});curve(c,m,SWB,{col:'rgba(255,255,255,.45)',lw:2,dash:[6,6]});
+   if(ST.ph==='reveal')curve(c,m,S.g,{col:'#ffc542',lw:3.5,glow:16});const col=TEAMS[(me.tm||0)%3].c;
+   c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=2;c.beginPath();c.arc(m.X(x0),m.Y(y0),9,0,7);c.stroke();c.globalAlpha=1;
+   c.save();c.shadowColor=col;c.shadowBlur=20;c.fillStyle=col;c.beginPath();c.arc(m.X(pos.x),m.Y(pos.y),13,0,7);c.fill();c.restore();if(done){c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(m.X(pos.x),m.Y(pos.y),13,0,7);c.stroke()}
+   c.fillStyle='#fff';c.font='700 13px "JetBrains Mono"';c.fillText(`(${pos.x}, ${pos.y})`,Math.min(m.X(pos.x)+18,w-110),m.Y(pos.y)-16)};
+  const send=f=>{const now=Date.now();if(f||now-lastSend>150){lastSend=now;NET.set(`${R}/swarm/${ST.r}/${pid}`,{x:pos.x,y:pos.y,done:done?1:0})}};
+  const at=e=>{const r=cv.getBoundingClientRect();pos={x:Math.round(m.iX(e.clientX-r.left)*2)/2,y:Math.round(m.iY(e.clientY-r.top)*2)/2};pos.x=Math.max(-6,Math.min(6,pos.x));pos.y=Math.max(-6,Math.min(7,pos.y))};
+  cv.onpointerdown=e=>{if(ST.ph==='reveal')return;cv.setPointerCapture(e.pointerId);done=false;$('#lk').textContent='Lock in my point';at(e);draw();send()};
+  cv.onpointermove=e=>{if(!cv.hasPointerCapture(e.pointerId))return;const o=pos.x+','+pos.y;at(e);if(o!==pos.x+','+pos.y){draw();send();buzz(5)}};
+  cv.onpointerup=()=>send(true);
+  $('#lk').onclick=()=>{done=true;send(true);$('#lk').textContent='Locked ✓ · drag to change';draw();tone(880,.1,2);buzz(30)};
+  requestAnimationFrame(()=>{draw();if(!prev)send(true)});const ro=new ResizeObserver(draw);ro.observe(cv);
+  return{update:()=>{draw();if(ST.ph==='reveal')$('#lk').disabled=true},stop:()=>ro.disconnect()};
+ };
+
+ PA.mark=el=>{const M=MARK[ST.r],n=M.L.reduce((a,l)=>a+l.s.length,0);const prev=T.mark&&T.mark[ST.r]&&T.mark[ST.r][pid];let v=prev?[...String(prev)].map(Number):Array(n).fill(null);
+  el.innerHTML=`<style>.ps{background:#fbf8ef;color:#16171b;border-radius:18px;padding:16px}.ps .ln{padding:10px 0;border-bottom:1px dashed #d9d3c3}.ps .m{font-size:17px;color:#1c3a8f;overflow-x:auto;padding:4px 0}.ch{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ch button{min-height:46px;border-radius:12px;background:#ebe6d8;color:#16171b;border:0;font:700 15px 'JetBrains Mono';padding:0 14px}.ch button.y{background:#11804f;color:#fff}.ch button.n{background:#e23d28;color:#fff}</style>
+  <div><div class="kick">Moderation Mirror · ${esc(M.p)}</div><h2>Mark it like an examiner</h2><p class="hint" style="margin:6px 0 0">Tap each mark: once to award, twice to withhold.</p></div>
+  <div class="ps"><div style="font-weight:600;margin-bottom:6px">${mixed(M.q)}</div>${M.L.map((l,li)=>{const o=M.L.slice(0,li).reduce((a,b)=>a+b.s.length,0);return`<div class="ln"><div class="m">${tex(l.x)}</div><div class="ch">${l.s.map((s,si)=>`<button data-k="${o+si}">${s[0]}</button>`).join('')}</div></div>`}).join('')}</div>
+  <div class="row" style="justify-content:space-between"><span class="hint">Your total: <b class="mono" id="tt" style="color:var(--gold);font-size:20px">–</b></span></div><button class="b-coral big" id="sm">Submit my marks</button>`;
+  const paint=()=>{$$('.ch button',el).forEach(b=>{const k=+b.dataset.k,M2=MARK[ST.r].L.flatMap(l=>l.s)[k];b.className=v[k]===1?'y':v[k]===0?'n':'';b.textContent=v[k]===0?M2[0].replace('1','0'):M2[0]});$('#tt').textContent=v.every(x=>x!=null)?sum(v):'–'};
+  $$('.ch button',el).forEach(b=>b.onclick=()=>{if(ST.ph==='reveal')return;const k=+b.dataset.k;v[k]=v[k]===1?0:1;paint();buzz(10)});
+  $('#sm').onclick=()=>{if(v.some(x=>x==null)){toast('Decide every mark first');return}NET.set(`${R}/mark/${ST.r}/${pid}`,v.join(''));$('#sm').textContent='Submitted ✓ · submit again';tone(880,.1,2);buzz(30)};
+  paint();return{update:()=>{if(ST.ph==='reveal')$('#sm').disabled=true}};
+ };
+
+ PA.proof=el=>{const P=PROOF[ST.r],n=P.L.length;const all=[...P.L.map((l,i)=>({id:i,x:l})),{id:-1,x:P.trap}];
+  let order=all.map(a=>a.id);for(let i=order.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}let bin=[],sel=null,ok=false;
+  const prev=T.proof&&T.proof[ST.r]&&T.proof[ST.r][pid];if(prev&&prev.ok){ok=true;order=P.L.map((_,i)=>i);bin=[-1]}
+  el.innerHTML=`<style>.tiles{display:grid;gap:8px}.tile{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--glass2);border:1.5px solid var(--line);min-height:56px;overflow-x:auto;font-size:15px;transition:border-color .2s,background .2s}.tile .n{font:700 13px 'JetBrains Mono';color:var(--mute);flex:none;width:20px}.tile.sel{border-color:var(--gold);background:rgba(255,197,66,.12)}.tile.ok{border-color:var(--mint)}
+  .binz{padding:12px;border-radius:16px;border:1.5px dashed var(--coral);display:grid;gap:8px;min-height:64px}.binz .tile{opacity:.75}</style>
+  <div><div class="kick">Proof Assembly · Round ${ST.r+1}</div><h2 style="font-size:21px">${mixed(P.t)}</h2><p class="hint" style="margin:6px 0 0">Tap a line, then tap another to swap them. One line is a trap: tap it, then tap the bin.</p></div>
+  <div class="tiles" id="tl"></div><div class="binz" id="bz"><span class="hint" style="font-size:13px">Bin: tap here with a line selected</span></div><button class="b-coral big" id="qed">Q.E.D.</button>`;
+  const send=()=>NET.set(`${R}/proof/${ST.r}/${pid}`,{o:order.filter(i=>!bin.includes(i)).join(','),ok:ok?1:0});
+  const draw=()=>{$('#tl').innerHTML=order.filter(i=>!bin.includes(i)).map((id,k)=>`<div class="tile ${sel===id?'sel':''} ${ok?'ok':''}" data-id="${id}"><span class="n">${k+1}</span>${tex(all.find(a=>a.id===id).x)}</div>`).join('');
+   $('#bz').innerHTML=`<span class="hint" style="font-size:13px">Bin: tap here with a line selected</span>`+bin.map(id=>`<div class="tile" data-id="${id}" data-b="1">${tex(all.find(a=>a.id===id).x)}</div>`).join('');
+   $$('#tl .tile').forEach(t=>t.onclick=e=>{e.stopPropagation();if(ok||ST.ph==='reveal')return;const id=+t.dataset.id;if(sel==null){sel=id}else if(sel===id){sel=null}else{const a=order.indexOf(sel),b=order.indexOf(id);[order[a],order[b]]=[order[b],order[a]];sel=null;send();buzz(10)}draw()});
+   $$('#bz .tile').forEach(t=>t.onclick=e=>{e.stopPropagation();if(ok)return;const id=+t.dataset.id;bin=bin.filter(x=>x!==id);send();draw()})};
+  $('#bz').onclick=()=>{if(sel==null||ok)return;bin.push(sel);sel=null;send();draw();buzz(15)};
+  $('#qed').onclick=()=>{if(ok)return;const o=order.filter(i=>!bin.includes(i));const valid=bin.length===1&&bin[0]===-1&&o.length===n&&o.every((v,i)=>v===i);
+   if(valid){ok=true;send();draw();$('#qed').textContent='Valid proof ✓';tone(523,.12);setTimeout(()=>tone(784,.3),130);buzz([40,40,80])}else{$('#tl').classList.add('shake');setTimeout(()=>$('#tl').classList.remove('shake'),500);toast(bin.includes(-1)?'Not valid yet: check the order':'Not valid yet: something should be in the bin');buzz(120)}};
+  draw();if(!prev)send();if(ok)$('#qed').textContent='Valid proof ✓';return{};
+ };
+
+ PA.mig=el=>{let s=String((T.mig&&T.mig[pid])||'.'.repeat(MIG.length)).padEnd(MIG.length,'.').split(''),k=Math.max(0,s.indexOf('.'));if(k<0)k=0;
+  el.innerHTML=`<style>.mc{padding:26px 20px;border-radius:22px;min-height:150px;display:grid;place-items:center;text-align:center;font:700 24px/1.2 'Space Grotesk';background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line)}.dst{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dst button{min-height:64px;text-align:left;display:flex;gap:10px;align-items:center;font-size:15px}.dst b{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;color:#0b0c10;flex:none}.dst button.on{outline:2px solid var(--gold)}.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);transition:width .3s}</style>
+  <div><div class="kick">2029 Migration</div><h2>Where does this topic live in the new course?</h2></div><div class="prog"><i id="pg"></i></div><div class="mc" id="mc"></div><div class="dst">${MCOL.map(m=>`<button data-c="${m[0]}"><b style="background:${m[2]}">${m[0]==='X'?'✝':m[0]}</b>${m[1]}</button>`).join('')}</div>
+  <div class="row" style="flex-wrap:nowrap"><button id="pv" style="flex:1">Back</button><button id="nx" style="flex:1">Skip</button></div>`;
+  const draw=()=>{$('#mc').innerHTML=`<div><div class="hint mono" style="font-size:13px;margin-bottom:10px">${k+1} / ${MIG.length}</div>${esc(MIG[k][0])}</div>`;$$('.dst button',el).forEach(b=>b.classList.toggle('on',s[k]===b.dataset.c));$('#pg').style.width=(s.filter(c=>c!=='.').length/MIG.length*100)+'%'};
+  $$('.dst button',el).forEach(b=>b.onclick=()=>{if(ST.ph==='reveal')return;s[k]=b.dataset.c;NET.set(`${R}/mig/${pid}`,s.join(''));buzz(12);tone(400+'ABCDEX'.indexOf(b.dataset.c)*80,.08);if(k<MIG.length-1)k++;draw();if(s.every(c=>c!=='.'))toast('All sorted. You can still change any card.')});
+  $('#pv').onclick=()=>{k=(k+MIG.length-1)%MIG.length;draw()};$('#nx').onclick=()=>{k=(k+1)%MIG.length;draw()};draw();return{};
+ };
+
+ PA.ia=el=>{const S=IAS[ST.r];const prev=T.ia&&T.ia[ST.r]&&T.ia[ST.r][pid];let v=prev?String(prev).split(',').map(Number):IAC.map(c=>Math.round(c[2]/2));
+  el.innerHTML=`<style>.sl{display:grid;gap:6px;padding:14px;border-radius:16px;background:var(--glass)}.sl .h{display:flex;justify-content:space-between;align-items:center}.sl b{font:700 24px 'JetBrains Mono';color:var(--gold)}.sl input{accent-color:var(--coral);padding:0;min-height:36px;border:0;background:none}</style>
+  <div><div class="kick">IA Calibration Lab · ${esc(S.t)}</div><h2>Score it on the 2029 criteria</h2></div><details class="glass" style="padding:14px" open><summary style="font-weight:600;cursor:pointer">Read the exploration</summary><p class="j" style="margin:10px 0 0">${esc(S.s)}</p></details>
+  ${IAC.map((c,k)=>`<div class="sl"><div class="h"><span><b style="font-size:16px;margin-right:6px">${c[0]}</b>${c[1]}</span><b id="v${k}">${v[k]}/${c[2]}</b></div><input type="range" min="0" max="${c[2]}" step="1" value="${v[k]}" data-k="${k}" aria-label="${c[1]}"></div>`).join('')}
+  <div class="row" style="justify-content:space-between"><span class="hint">Total</span><b class="mono" id="it" style="font-size:28px;color:var(--gold)">${sum(v)}/20</b></div><button class="b-coral big" id="is">Submit my scores</button>`;
+  $$('input[type=range]',el).forEach(i=>i.oninput=()=>{v[+i.dataset.k]=+i.value;$('#v'+i.dataset.k).textContent=i.value+'/'+i.max;$('#it').textContent=sum(v)+'/20';buzz(5)});
+  $('#is').onclick=()=>{NET.set(`${R}/ia/${ST.r}/${pid}`,v.join(','));$('#is').textContent='Submitted ✓ · submit again';tone(880,.1,2);buzz(30)};return{};
+ };
+
+ PA.conf=el=>{const prev=T.conf&&T.conf[ST.r]&&T.conf[ST.r][pid];let val=prev!=null?+prev:5;
+  el.innerHTML=`<style>.cv{font:700 120px/1 'JetBrains Mono';text-align:center;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0}.cr{width:100%;accent-color:var(--gold);padding:0;min-height:44px;border:0;background:none}</style>
+  <div><div class="kick">The Real Derivative · Checkpoint ${CP[ST.r]}</div><h2>How confident do you feel teaching AA right now?</h2><p class="hint" style="margin:6px 0 0">0 means lost, 10 means you could run this workshop yourself.</p></div>
+  <div class="cv" id="cvv">${val}</div><input class="cr" id="cr" type="range" min="0" max="10" step="0.5" value="${val}" aria-label="Confidence"><div class="row" style="justify-content:space-between;color:var(--mute);font-size:13px"><span>0</span><span>10</span></div><button class="b-gold big" id="cs">${prev!=null?'Update my point':'Plot my point'}</button>`;
+  $('#cr').oninput=e=>{val=+e.target.value;$('#cvv').textContent=val;buzz(4)};$('#cs').onclick=()=>{NET.set(`${R}/conf/${ST.r}/${pid}`,val);$('#cs').textContent='Plotted ✓ · update';tone(880,.1,2);buzz(30)};return{};
+ };
+
+ PA.qs=el=>{el.innerHTML=wait('The Bonfire is lit.','Tap Ask at the bottom right to add a question or fan someone else’s flame.')};
+
+ PA.finale=el=>{const upd=()=>{const c=T.cert&&T.cert[pid];if(!c){el.innerHTML=wait('Awards are being announced…','Your certificate will appear here.');return}
+   el.innerHTML=`<style>.cert{position:relative;border-radius:26px;padding:28px 22px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(255,197,66,.25),transparent 60%),linear-gradient(160deg,#16131c,#0d0e13);border:1px solid rgba(255,197,66,.45);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 6px rgba(255,197,66,.07);overflow:hidden}
+   .cert:before{content:'Δ';position:absolute;right:-20px;bottom:-60px;font:700 260px/1 'Space Grotesk';color:rgba(255,197,66,.06)}.cert h3{font-size:34px;color:var(--gold);margin:14px 0}.cert .nm{font:700 44px/1.05 'Space Grotesk'}.cert ul{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}.cert li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-weight:500}</style>
+   <div class="cert"><div class="kick">SAIBSA DP Job Alike · Maths AA · 23 January 2027</div><div class="nm" style="margin-top:18px">${esc(me.n)}</div><h3>${esc(c.title)}</h3><ul>${(c.lines||[]).map(l=>`<li>${esc(l)}</li>`).join('')}${(c.also||[]).map(a=>`<li style="color:var(--gold)">Also: ${esc(a)}</li>`).join('')}</ul><p class="hint" style="margin-top:18px">Screenshot to keep.</p></div>`;buzz([60,60,120])};
+  upd();return{update:upd}};
+}
+}
+</script>
+</body>
+</html>
