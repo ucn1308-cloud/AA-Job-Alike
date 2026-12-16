@@ -121,9 +121,9 @@ let ac;const tone=(f=880,d=.16,n=1,g=.18)=>{try{ac=ac||new (window.AudioContext|
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ======================= network ======================= */
-const BROKERS={h:'wss://broker.hivemq.com:8884/mqtt',e:'wss://broker.emqx.io:8084/mqtt'};
+const BROKERS={s:{url:'wss://public.cloud.shiftr.io',u:'public',p:'public'},h:{url:'wss://broker.hivemq.com:8884/mqtt'},e:{url:'wss://broker.emqx.io:8084/mqtt'}};
 const NS='deltalive-aa27/';
-try{const tb=localStorage.getItem('dl.testbroker');if(tb){BROKERS.h=tb;BROKERS.e=tb}}catch(e){}
+try{const tb=localStorage.getItem('dl.testbroker');if(tb){BROKERS.s={url:tb};BROKERS.h={url:tb};BROKERS.e={url:tb}}}catch(e){}
 const NET=(()=>{
  let mode=null,cli=null,tree={},subs=[],bc=null,conn=[],hold=true,ft=0,quiet=0,first=true;
  const parts=p=>p.split('/').filter(Boolean);
@@ -144,7 +144,7 @@ const NET=(()=>{
     return}
    mode='mq';if(!window.mqtt)await load('lib/mqtt.min.js');
    await new Promise((res,rej)=>{let done=false;
-    cli=mqtt.connect(cfg.url,{clientId:'dl_'+rid(12),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20,resubscribe:true});
+    cli=mqtt.connect(cfg.url,{username:cfg.u,password:cfg.p,clientId:'dl_'+rid(12),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:20,resubscribe:true});
     const to=setTimeout(()=>{if(!done){done=true;try{cli.end(true)}catch(e){}rej(new Error('The live service did not answer.'))}},10000);
     cli.on('connect',()=>{conn.forEach(f=>f(true));if(!done){done=true;clearTimeout(to);res()}else if(!first){tree={};hold=true;setTimeout(()=>{hold=false;fire()},2500);settle()}first=false});
     cli.on('offline',()=>conn.forEach(f=>f(false)));cli.on('close',()=>conn.forEach(f=>f(false)));cli.on('error',()=>{});
@@ -333,14 +333,14 @@ function host(){
    <div class="err" id="err"></div><p style="color:var(--mute);font-size:14px;margin:0">Room code ${room}. Your laptop remembers this room, so closing the tab loses nothing.</p></div></div></div>`;
   $('#demo').onclick=()=>start('demo');
   $('#live').onclick=async()=>{const b=$('#live');b.disabled=true;b.textContent='Connecting…';$('#err').textContent='';
-   for(const k of ['h','e']){try{await NET.init({url:BROKERS[k]});LS.set('dl.broker',k);return start(k,true)}catch(e){}}
+   for(const k of ['s','h','e']){try{await NET.init(BROKERS[k]);LS.set('dl.broker',k);return start(k,true)}catch(e){}}
    b.disabled=false;b.textContent='Start the live room';$('#err').textContent='Could not reach the live service. Check the internet connection and try again.'};
  }
  let T={},ST={a:'lobby',r:0,ph:'open'},mounted='',cur=null,raf=0,joinURL='';
  const R=()=>`dl/${room}`;
  const TY=()=>AN[ST.a]?(AN[ST.a].type||ST.a):'lobby';
  async function start(c,ready){
-  if(!ready){try{await NET.init(c==='demo'?'demo':{url:BROKERS[c]})}catch(e){$('#err').textContent='Could not connect: '+e.message;return}}
+  if(!ready){try{await NET.init(c==='demo'?'demo':BROKERS[c])}catch(e){$('#err').textContent='Could not connect: '+e.message;return}}
   joinURL=`${location.origin}${location.pathname}#play.${room}.${c}`;
   app.innerHTML=`<div class="stage"><header class="hbar"><div class="brand"><b>Δ</b>Live</div><div class="actname" id="an"></div>
    <div class="roomchip"><span class="pill"><span class="dot" id="cd" style="background:var(--mint)"></span><span id="pc">0 joined</span></span><span class="code">${room}</span></div></header>
@@ -634,7 +634,7 @@ function host(){
 async function phone([,room,enc]){
  const app=$('#app');
  if(!enc||!(enc==='demo'||BROKERS[enc])){app.innerHTML='<div class="wait"><div><h2>This link is incomplete.</h2><p class="hint">Scan the QR code on the big screen again.</p></div></div>';return}
- const cfg=enc==='demo'?'demo':{url:BROKERS[enc]};
+ const cfg=enc==='demo'?'demo':BROKERS[enc];
  app.innerHTML='<div class="wait"><div><div class="orb"></div><p class="hint" style="margin-top:20px" id="cn">Connecting to the room…</p></div></div>';
  for(let k=0;;k++){try{await NET.init(cfg);break}catch(e){const c=$('#cn');if(c)c.textContent='Still trying to reach the room. Check your Wi-Fi or mobile data; this page keeps trying.';await new Promise(r=>setTimeout(r,3000))}}
  NET.onConn(netBanner);
