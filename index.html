@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="lib/tabler/tabler-icons.min.css">
 <style>
 :root{--bg:#08090d;--bg2:#0f1117;--ink:#f3f1ea;--mute:#959baa;--line:rgba(255,255,255,.08);--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.07);--coral:#ff5c4d;--blue:#5b8cff;--mint:#35d6a0;--gold:#ffc542;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -60,9 +61,12 @@ input,textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);border-ra
 .roomchip{margin-left:auto;display:flex;align-items:center;gap:14px}
 .roomchip .code{font:700 26px 'JetBrains Mono';letter-spacing:.12em;color:var(--gold)}
 .act{position:relative;padding:0 28px 14px;overflow:hidden}
-.ctrl{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:rgba(8,9,13,.75);backdrop-filter:blur(10px);overflow-x:auto;opacity:.55;transition:opacity .25s}
-.ctrl:hover,.ctrl:focus-within{opacity:1}
-.ctrl button{flex:none;min-height:40px;padding:0 13px;font-size:14px}
+.ctrl{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:#11131a;overflow-x:auto}
+.ctrl button{flex:none;min-height:48px;padding:0 16px;font-size:16px;display:inline-flex;gap:8px;align-items:center}.ctrl button i{font-size:20px}
+.ctrl .cur{flex:none;display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px;padding:0 6px}.ctrl .cur i{font-size:22px;color:var(--gold)}
+.how{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.how span{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:15px;font-weight:600}.how i{font-size:19px;color:var(--gold)}
+.ovl{position:fixed;inset:0;z-index:80;background:rgba(5,6,9,.88);backdrop-filter:blur(8px);overflow:auto;padding:26px}
+.hubg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.hubc h3{font-size:17px;margin-bottom:10px;color:var(--gold)}.hubb{width:100%;display:flex;gap:12px;align-items:center;text-align:left;min-height:64px;margin-bottom:8px;padding:10px 12px;font-size:15px}.hubb i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(255,197,66,.15);color:var(--gold);font-size:22px;flex:none}.hubb.on{outline:2px solid var(--gold)}
 .ctrl button.on{background:var(--ink);color:var(--bg)}
 .ctrl .sep{flex:none;width:1px;height:28px;background:var(--line);margin:0 6px}
 .ctrl .rnd{flex:none;font:700 14px 'JetBrains Mono';padding:0 6px;color:var(--gold)}
@@ -310,9 +314,200 @@ const decG=s=>String(s||'').split(',').map(v=>v===''?null:+v);
 
 /* ======================= connection banner ======================= */
 function netBanner(ok){let b=document.getElementById('netb');if(ok){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='netb';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;padding:10px 16px;border-radius:999px;background:#ffc542;color:#17140a;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)';b.textContent='Reconnecting… your place is saved';document.body.appendChild(b)}}
+/* ======================= LIGHT PAGES: landing, join, explore ======================= */
+const EXS=[
+ {id:'s1',t:'10:30',n:'Curriculum, unit planning, TOK and ATL',i:'books',c:'#E4572E',acts:[
+  {k:'quiz',id:'q2029',n:'What changes in 2029?',i:'sparkles',d:Q2029,b:'Six quick true-or-false questions about the new course.'},
+  {k:'swarm',id:'swarm',n:'Move the point',i:'arrows-move',b:'Drag a point to where a graph transformation sends it.'},
+  {k:'wall',id:'unit',n:'Plan a unit with ATL and TOK',i:'writing',d:WUNIT,b:'Write your idea, then compare it with a sample answer.'}]},
+ {id:'s2',t:'11:30',n:'Extended essay, resources and teaching ideas',i:'bulb',c:'#D18A0B',acts:[
+  {k:'wall',id:'ee',n:'Rescue an EE title',i:'pencil',d:WEE,b:'Turn a weak title into a focused research question.'},
+  {k:'ghost',id:'ghost',n:'Sketch the derivative',i:'math-function',b:'Draw f′(x) with your finger, then see how close you were.'}]},
+ {id:'s3',t:'12:30',n:'Papers 1 and 2',i:'clipboard-check',c:'#2F6FED',acts:[
+  {k:'quiz',id:'qp12',n:'What the May 2026 reports found',i:'zoom-question',d:QP12,b:'Six questions built on the examiners’ findings.'},
+  {k:'mark',id:'mark',n:'Mark like an examiner',i:'checkbox',b:'Award or withhold each mark, then compare with the examiner.'},
+  {k:'spot',id:'spot',n:'Spot the error',i:'target',b:'Find the first wrong line in a student’s solution.'}]},
+ {id:'s4',t:'2:25',n:'Paper 3',i:'puzzle',c:'#7A5AF8',acts:[
+  {k:'quiz',id:'qp3',n:'Paper 3 strategies',i:'zoom-question',d:QP3,b:'Four questions on how to approach Paper 3.'},
+  {k:'proof',id:'proof',n:'Put the proof in order',i:'puzzle',b:'Arrange the lines of a proof and bin the trap.'}]},
+ {id:'s5',t:'3:30',n:'Internal assessment',i:'certificate',c:'#169C72',acts:[
+  {k:'quiz',id:'qia',n:'IA: myth or fact',i:'scale',d:QIA,b:'Six things teachers tell students. Which are true?'},
+  {k:'ia',id:'ia',n:'Score a sample IA',i:'chart-line',b:'Score a short exploration, then read what a moderator would notice.'}]}];
+const IANOTE=[
+ {t:'Chai in three cups',n:[['A Problem specification','“Find the best cup” is too vague. A precise question, such as which material gives the smallest cooling constant k, would sharpen everything.'],['B Abstraction','A sensible exponential model, but the assumptions (constant room temperature) are listed and never tested.'],['C Computation','The regression is done correctly, but residuals are never examined, so the poor clay-cup fit goes unnoticed.'],['D Interpretation','The conclusion follows from k, but there is no refinement after the poor fit and no reflection on what it means.']]},
+ {t:'Is Ludo fair?',n:[['A Problem specification','A clear question, but “fair” is never defined mathematically.'],['B Abstraction','The simulation rules are not explained, so the model cannot be judged. The Markov model is dropped without reason.'],['C Computation','10 000 games is a reasonable sample, but there is no estimate of simulation error.'],['D Interpretation','“Ludo is unfair” overclaims from 54% with no interval and no reflection on the method.']]}];
+const LTCSS=`<style>
+body.lt{--bg:#FBF8F3;--ink:#1B1D27;--mute:#5A5F6E;--line:#E6E1D6;--glass:#FFFFFF;--glass2:#F3EFE6;color-scheme:light;background:#FBF8F3;color:#1B1D27}
+body.lt::before,body.lt::after{display:none}
+body.lt button{background:#fff;border:1.5px solid #E6E1D6;color:#1B1D27}body.lt button:hover{background:#F6F2EA}
+body.lt .b-coral{background:#E4572E;border-color:#E4572E;color:#fff}body.lt .b-coral:hover{background:#cf4a23}
+body.lt .b-ink{background:#1B1D27;border-color:#1B1D27;color:#fff}body.lt .b-ink:hover{background:#30333f}
+body.lt input,body.lt textarea{background:#fff;border:1.5px solid #E6E1D6;color:#1B1D27}
+.lw{max-width:1100px;margin:0 auto;padding:22px 20px 80px}
+.ltop{display:flex;align-items:center;gap:12px;margin-bottom:26px}.ltop .lg{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#E4572E;color:#fff;font:700 24px 'Space Grotesk'}.ltop b{font:700 20px 'Space Grotesk'}.ltop span{color:#5A5F6E;font-size:14px}.ltop a{margin-left:auto;color:#1B1D27;text-decoration:none;font-weight:600;display:flex;gap:6px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.04}.hero h1 span{color:#E4572E}.hero p{color:#5A5F6E;font-size:19px;max-width:640px;text-align:justify}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0}
+.bc{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:22px;background:#fff;border:1.5px solid #E6E1D6;text-decoration:none;color:#1B1D27;transition:transform .15s,box-shadow .2s;cursor:pointer}
+.bc:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(27,29,39,.1)}
+.ic{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;color:#fff;font-size:34px;flex:none}
+.bc h3{font-size:24px}.bc p{margin:0;color:#5A5F6E;font-size:16px}.bc .go{margin-top:auto;font-weight:700;display:flex;gap:6px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:6px 0 30px}.stp{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#F3EFE6}.stp i{font-size:28px;color:#E4572E}.stp b{display:block}.stp span{color:#5A5F6E;font-size:14px}
+.sess{display:grid;gap:12px}.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-radius:20px;background:#fff;border:1.5px solid #E6E1D6;text-decoration:none;color:#1B1D27}
+.sc:hover{box-shadow:0 10px 26px rgba(27,29,39,.08)}.sc .tm{font:700 15px 'JetBrains Mono';color:#5A5F6E}.sc h3{font-size:21px;margin-top:2px}.sc .ar{font-size:26px;color:#5A5F6E}
+.pill2{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:#E7F6EF;color:#0E6E4F;font-size:13px;font-weight:700}
+.pbar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pbar2 a{display:inline-flex;gap:6px;align-items:center;color:#1B1D27;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:12px;background:#F3EFE6}
+.ins{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#FFF4E5;border:1.5px solid #F5D9A8;margin:12px 0 16px;font-weight:600}.ins i{font-size:26px;color:#D18A0B;flex:none}
+.card2{background:#fff;border:1.5px solid #E6E1D6;border-radius:22px;padding:22px}
+.qq{font:700 clamp(22px,3vw,32px)/1.2 'Space Grotesk';margin:4px 0 16px}
+.opts{display:grid;gap:10px}.op{display:flex;gap:14px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;font-size:18px;border-radius:16px}.op b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#F3EFE6;font-family:'JetBrains Mono';flex:none}
+body.lt .op.ok{background:#E7F6EF;border-color:#169C72}body.lt .op.bad{background:#FDECE7;border-color:#E4572E}.op.ok b{background:#169C72;color:#fff}.op.bad b{background:#E4572E;color:#fff}
+.fbk{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;margin-top:14px;font-size:17px;animation:tin2 .3s}.fbk i{font-size:28px;flex:none}.fbk.g{background:#E7F6EF;color:#0E4F39}.fbk.g i{color:#169C72}.fbk.r{background:#FDECE7;color:#7A2A12}.fbk.r i{color:#E4572E}.fbk.n{background:#EEF3FE;color:#1B3A7A}.fbk.n i{color:#2F6FED}
+.navr{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}.navr button{min-height:52px;font-size:17px;display:inline-flex;gap:8px;align-items:center}
+.dots{display:flex;gap:6px}.dots span{width:28px;height:6px;border-radius:3px;background:#E6E1D6}.dots span.on{background:#E4572E}.dots span.dn{background:#169C72}
+.paper{background:#FFFDF6;border:1.5px solid #ECE4CF;border-radius:18px;padding:16px 18px;background-image:linear-gradient(#EEF2FB 1px,transparent 1px);background-size:100% 40px}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;min-height:56px;overflow-x:auto;cursor:pointer;border:2px solid transparent}.pl:hover{background:#F6F2EA}.pl .n{font:700 14px 'JetBrains Mono';color:#9A9384;width:20px;flex:none}
+.pl.sel{border-color:#2F6FED;background:#EEF3FE}.pl.ok{border-color:#169C72;background:#E7F6EF}.pl.bad{border-color:#E4572E;background:#FDECE7}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chip{min-height:46px;border-radius:12px;font:700 15px 'JetBrains Mono';padding:0 14px}
+body.lt .chip.y{background:#169C72;border-color:#169C72;color:#fff}body.lt .chip.x{background:#E4572E;border-color:#E4572E;color:#fff}
+.exb{display:inline-flex;gap:4px;align-items:center;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;margin-left:6px}.exb.g{background:#E7F6EF;color:#0E6E4F}.exb.r{background:#FDECE7;color:#9B3215}
+.gpanel{background:#10121A;border-radius:18px;padding:6px}.gpanel canvas{width:100%;height:min(60vh,520px);display:block;touch-action:none}
+.tile{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:#F6F2EA;border:2px solid transparent;min-height:54px;overflow-x:auto;cursor:pointer}.tile .n{font:700 13px 'JetBrains Mono';color:#9A9384;width:20px;flex:none}.tile.sel{border-color:#D18A0B;background:#FFF4E5}.tile.ok{border-color:#169C72;background:#E7F6EF}
+.binz{padding:12px;border-radius:16px;border:2px dashed #E4572E;display:grid;gap:8px;min-height:60px;margin-top:10px}
+.sl2{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:#F6F2EA;margin-bottom:8px}.sl2 .h{display:flex;justify-content:space-between;font-weight:600}.sl2 b{font-family:'JetBrains Mono';color:#E4572E}.sl2 input{accent-color:#E4572E;border:0;background:none;padding:0;min-height:34px}
+.end{text-align:center;padding:30px 10px}.end i{font-size:72px;color:#D18A0B}.end h2{font-size:36px;margin:10px 0}
+@media(max-width:600px){.sc{grid-template-columns:auto minmax(0,1fr)}.sc .ar{display:none}.ic{width:54px;height:54px;font-size:28px}}
+</style>`;
+const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · DP Job Alike · 23 January 2027</span></div>${right}</div>`;
+const go=h=>{location.hash=h};
+function lightPage(){document.body.classList.add('lt');addEventListener('hashchange',()=>location.reload())}
+
+function landing(){lightPage();
+ $('#app').innerHTML=LTCSS+`<div class="lw">${ltTop()}
+ <section class="hero"><h1>Learn, play and compare <span>together</span>.</h1>
+ <p>Five sessions from the SAIBSA DP Job Alike agenda, turned into activities you can try on your phone or laptop. Choose how you want to start.</p></section>
+ <div class="big3">
+  <a class="bc" href="#explore"><span class="ic" style="background:#169C72"><i class="ti ti-compass"></i></span><h3>Explore on my own</h3><p>Try every activity at your own pace, with instant feedback. No code needed.</p><span class="go">Start exploring <i class="ti ti-arrow-right"></i></span></a>
+  <a class="bc" href="#join"><span class="ic" style="background:#2F6FED"><i class="ti ti-device-mobile"></i></span><h3>Join a room</h3><p>In the workshop? Type the 4-letter code shown on the big screen, or scan its QR code.</p><span class="go">Enter the code <i class="ti ti-arrow-right"></i></span></a>
+  <a class="bc" href="#host"><span class="ic" style="background:#E4572E"><i class="ti ti-presentation"></i></span><h3>Run the workshop</h3><p>For the facilitator: open the room on the projector and lead each session.</p><span class="go">Start a room <i class="ti ti-arrow-right"></i></span></a>
+ </div>
+ <h2 style="font-size:26px;margin-bottom:12px">How a live session works</h2>
+ <div class="steps"><div class="stp"><i class="ti ti-qrcode"></i><div><b>1. Join</b><span>Scan the QR code or type the room code</span></div></div><div class="stp"><i class="ti ti-hand-finger"></i><div><b>2. Answer</b><span>Tap your answer on your own phone</span></div></div><div class="stp"><i class="ti ti-chart-bar"></i><div><b>3. Compare</b><span>See the whole room’s answers on the big screen</span></div></div><div class="stp"><i class="ti ti-trophy"></i><div><b>4. Score</b><span>Earn points; the leaderboard updates live</span></div></div></div>
+ <h2 style="font-size:26px;margin-bottom:12px">The five sessions</h2>
+ <div class="sess">${EXS.map(s=>`<a class="sc" href="#explore/${s.id}"><span class="ic" style="background:${s.c}"><i class="ti ti-${s.i}"></i></span><div><div class="tm">${s.t}</div><h3>${esc(s.n)}</h3></div><i class="ti ti-chevron-right ar"></i></a>`).join('')}</div></div>`;
+}
+
+function joinCode(){lightPage();
+ $('#app').innerHTML=LTCSS+`<div class="lw" style="max-width:520px">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}
+ <div class="card2" style="display:grid;gap:14px;text-align:center"><span class="ic" style="background:#2F6FED;margin:0 auto"><i class="ti ti-device-mobile"></i></span>
+ <h2 style="font-size:30px">Join the room</h2><p style="color:#5A5F6E;margin:0">Type the 4-letter code shown at the top of the big screen.</p>
+ <input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" style="text-align:center;font:700 40px 'JetBrains Mono';letter-spacing:.3em;text-transform:uppercase">
+ <button class="b-coral big" id="jg"><i class="ti ti-login"></i> Join</button><div id="je" style="color:#E4572E;font-weight:600;min-height:1.4em"></div></div></div>`;
+ const g=()=>{const c=$('#cd').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('#je').textContent='The code has 4 letters or numbers.';return}location.hash='play.'+c+'.s'};
+ $('#jg').onclick=g;$('#cd').onkeydown=e=>{if(e.key==='Enter')g()};$('#cd').focus();
+}
+
+function explore(){lightPage();
+ const [,sid,aid]=location.hash.slice(1).split('/');const S=EXS.find(s=>s.id===sid),A=S&&S.acts.find(a=>a.id===aid);
+ const done=LS.get('dl.done',{});const mark=id=>{done[id]=1;LS.set('dl.done',done)};
+ const app=$('#app');
+ if(!S){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}<section class="hero"><h1>Explore on <span>your own</span></h1><p>Pick a session. Each one has two or three short activities with instant feedback. Your progress is saved on this device.</p></section>
+  <div class="sess" style="margin-top:20px">${EXS.map(s=>{const n=s.acts.filter(a=>done[a.id]).length;return`<a class="sc" href="#explore/${s.id}"><span class="ic" style="background:${s.c}"><i class="ti ti-${s.i}"></i></span><div><div class="tm">${s.t} · ${s.acts.length} activities</div><h3>${esc(s.n)}</h3>${n?`<span class="pill2" style="margin-top:6px"><i class="ti ti-check"></i> ${n} of ${s.acts.length} done</span>`:''}</div><i class="ti ti-chevron-right ar"></i></a>`}).join('')}</div></div>`;return}
+ if(!A){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#explore"><i class="ti ti-arrow-left"></i> All sessions</a>')}
+  <div class="row" style="gap:16px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${S.c}"><i class="ti ti-${S.i}"></i></span><div><div class="tm" style="font:700 15px 'JetBrains Mono';color:#5A5F6E">${S.t}</div><h1 style="font-size:clamp(28px,4vw,42px)">${esc(S.n)}</h1></div></div>
+  <div class="ins"><i class="ti ti-hand-finger"></i>Choose an activity. Each takes about two minutes.</div>
+  <div class="big3" style="margin-top:6px">${S.acts.map(a=>`<a class="bc" href="#explore/${S.id}/${a.id}"><span class="ic" style="background:${S.c}"><i class="ti ti-${a.i}"></i></span><h3>${esc(a.n)}</h3><p>${esc(a.b)}</p>${done[a.id]?'<span class="pill2"><i class="ti ti-check"></i> Done</span>':''}<span class="go">Start <i class="ti ti-player-play"></i></span></a>`).join('')}</div></div>`;return}
+ const nextA=S.acts[S.acts.indexOf(A)+1];
+ app.innerHTML=LTCSS+`<div class="lw" style="max-width:860px"><div class="pbar2"><a href="#explore/${S.id}"><i class="ti ti-arrow-left"></i> ${esc(S.n)}</a></div>
+  <div class="row" style="gap:14px;align-items:center"><span class="ic" style="background:${S.c};width:52px;height:52px;font-size:28px"><i class="ti ti-${A.i}"></i></span><h1 style="font-size:clamp(26px,4vw,38px)">${esc(A.n)}</h1></div><div id="pl"></div></div>`;
+ const el=$('#pl');
+ const ins=(ic,t)=>`<div class="ins"><i class="ti ti-${ic}"></i><span>${t}</span></div>`;
+ const fbk=(k,t)=>`<div class="fbk ${k}"><i class="ti ti-${k==='g'?'circle-check':k==='r'?'circle-x':'info-circle'}"></i><div>${t}</div></div>`;
+ const dots=(n,i)=>`<div class="dots">${[...Array(n)].map((_,k)=>`<span class="${k<i?'dn':k===i?'on':''}"></span>`).join('')}</div>`;
+ const finish=(score,total)=>{mark(A.id);el.innerHTML=`<div class="card2 end"><i class="ti ti-trophy"></i><h2>${score!=null?`You scored ${score} of ${total}`:'Activity complete'}</h2><p style="color:#5A5F6E">Bring what you noticed to the live session.</p>
+  <div class="navr" style="justify-content:center"><button id="ag"><i class="ti ti-refresh"></i> Try again</button>${nextA?`<button class="b-coral" id="nx"><i class="ti ti-arrow-right"></i> Next: ${esc(nextA.n)}</button>`:`<button class="b-coral" id="bk"><i class="ti ti-layout-grid"></i> All sessions</button>`}</div></div>`;
+  $('#ag').onclick=()=>location.reload();const n=$('#nx');if(n)n.onclick=()=>go(`explore/${S.id}/${nextA.id}`);const b=$('#bk');if(b)b.onclick=()=>go('explore')};
+ const P={};
+ P.quiz=()=>{const D=A.d;let i=0,sc=0;
+  const show=()=>{const Q=D[i];el.innerHTML=ins('hand-finger','Tap the answer you think is right. You’ll see the explanation straight away.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Question ${i+1} of ${D.length}</span>${dots(D.length,i)}</div><div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+   $$('.op',el).forEach(b=>b.onclick=()=>{if($('#fb').innerHTML)return;const k=+b.dataset.k,ok=k===Q.a;if(ok)sc++;$$('.op',el).forEach(x=>{const j=+x.dataset.k;if(j===Q.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
+    $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct!':'Not quite.'}</b> ${esc(Q.e)}`);tone(ok?880:300,.15,ok?2:1);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next question <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(sc,D.length)}})};show()};
+ P.spot=()=>{let i=0,sc=0;
+  const show=()=>{const C=AUT[i];el.innerHTML=ins('target','Read the solution. Tap the first line where it goes wrong.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Case ${i+1} of ${AUT.length}: ${esc(C.t)}</span>${dots(AUT.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(C.q)}</p><div class="paper">${C.l.map((l,k)=>`<div class="pl" data-k="${k}"><span class="n">${k+1}</span>${tex(l)}</div>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+   $$('.pl',el).forEach(d=>d.onclick=()=>{if($('#fb').innerHTML)return;const k=+d.dataset.k,ok=k===C.d;if(ok)sc++;$$('.pl',el).forEach(x=>{const j=+x.dataset.k;if(j===C.d)x.classList.add(ok?'ok':'bad');else if(j===k)x.classList.add('sel')});
+    $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct diagnosis!':`It goes wrong at line ${C.d+1}.`}</b> ${esc(C.c)}`);tone(ok?880:300,.15,ok?2:1);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<AUT.length-1?'Next case <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<AUT.length?show():finish(sc,AUT.length)}})};show()};
+ P.mark=()=>{let i=0,tot=0,all=0;
+  const show=()=>{const M=MARK[i],S2=M.L.flatMap(l=>l.s);let v=Array(S2.length).fill(null),checked=false;
+   el.innerHTML=ins('checkbox','Tap each mark once to award it (green), twice to withhold it (red). Then compare with the examiner.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Script ${i+1} of ${MARK.length}: ${esc(M.t)} · ${esc(M.p)}</span>${dots(MARK.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(M.q)}</p>
+   <div class="paper">${M.L.map((l,li)=>{const o=M.L.slice(0,li).reduce((a,b)=>a+b.s.length,0);return`<div style="padding:8px 4px;border-bottom:1px dashed #E2D9C2"><div style="font-size:19px;color:#1C3A8F;overflow-x:auto">${tex(l.x)}</div><div class="chips">${l.s.map((s,si)=>`<button class="chip" data-k="${o+si}">${s[0]} ?</button><span id="ex${o+si}"></span>`).join('')}</div></div>`}).join('')}</div>
+   <div class="row" style="justify-content:space-between;margin-top:12px"><span style="font-weight:600">Your total: <b id="tt" style="font-family:'JetBrains Mono';color:#E4572E">–</b> / ${S2.length}</span></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-scale"></i> Compare with the examiner</button></div></div>`;
+   const paint=()=>{$$('.chip',el).forEach(b=>{const k=+b.dataset.k;b.className='chip'+(v[k]===1?' y':v[k]===0?' x':'');b.textContent=v[k]===1?S2[k][0]+' ✓':v[k]===0?S2[k][0].replace('1','0')+' ✗':S2[k][0]+' ?'});$('#tt').textContent=v.every(x=>x!=null)?sum(v):'–'};
+   $$('.chip',el).forEach(b=>b.onclick=()=>{if(checked)return;const k=+b.dataset.k;v[k]=v[k]===1?0:1;paint()});
+   $('#ck').onclick=()=>{if(v.some(x=>x==null)){$('#fb').innerHTML=fbk('n','Decide every mark first: tap each one until it is green or red.');return}checked=true;const ex=S2.map(s=>s[1]),ag=v.filter((b,k)=>b===ex[k]).length;tot+=ag;all+=ex.length;
+    S2.forEach((s,k)=>{$('#ex'+k).innerHTML=`<span class="exb ${s[1]?'g':'r'}">Examiner: ${s[1]?'awarded':'withheld'}</span>`});
+    $('#fb').innerHTML=fbk(ag===ex.length?'g':'n',`<b>You agreed with the examiner on ${ag} of ${ex.length} marks.</b> Examiner’s total: ${sum(ex)} / ${ex.length}. ${esc(M.note)}`);tone(ag===ex.length?880:500,.15,2);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<MARK.length-1?'Next script <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<MARK.length?show():finish(tot,all)}};paint()};show()};
+ P.wall=()=>{const D=A.d;let i=0;
+  const show=()=>{const W=D[i];el.innerHTML=ins('writing','Write your own answer first, then reveal a sample to compare.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Prompt ${i+1} of ${D.length}</span>${dots(D.length,i)}</div><div class="qq">${esc(W.p)}</div><textarea id="wt" rows="3" placeholder="Your answer in one or two lines"></textarea><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="rv"><i class="ti ti-eye"></i> Show a sample answer</button></div></div>`;
+   $('#rv').onclick=()=>{if(!$('#wt').value.trim()){$('#fb').innerHTML=fbk('n','Write your own answer first. It makes the comparison worth it.');return}
+    $('#fb').innerHTML=fbk('g',W.m?`<b>A sample answer:</b> ${esc(W.m)}`:'<b>There is no single right answer here.</b> Bring yours to the live session and compare it with the room.');
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next prompt <i class="ti ti-arrow-right"></i>':'Finish <i class="ti ti-check"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(null)}}};show()};
+ P.proof=()=>{let i=0,sc=0;
+  const show=()=>{const PR=PROOF[i],n=PR.L.length,all=[...PR.L.map((l,k)=>({id:k,x:l})),{id:-1,x:PR.trap}];let order=all.map(a=>a.id);for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}let bin=[],sel=null,tries=0,ok=false;
+   el.innerHTML=ins('puzzle','Tap a line, then tap another to swap them. One line is a trap: tap it, then tap the bin.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Proof ${i+1} of ${PROOF.length}</span>${dots(PROOF.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(PR.t)}</p><div id="tl" style="display:grid;gap:8px"></div><div class="binz" id="bz"></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my proof</button></div></div>`;
+   const draw=()=>{$('#tl').innerHTML=order.filter(x=>!bin.includes(x)).map((id,k)=>`<div class="tile ${sel===id?'sel':''} ${ok?'ok':''}" data-id="${id}"><span class="n">${k+1}</span>${tex(all.find(a=>a.id===id).x)}</div>`).join('');
+    $('#bz').innerHTML=`<span style="color:#9B3215;font-weight:600;font-size:14px"><i class="ti ti-trash"></i> Bin: select a line, then tap here</span>`+bin.map(id=>`<div class="tile" data-id="${id}" data-b="1">${tex(all.find(a=>a.id===id).x)}</div>`).join('');
+    $$('#tl .tile',el).forEach(t=>t.onclick=e=>{e.stopPropagation();if(ok)return;const id=+t.dataset.id;if(sel==null)sel=id;else if(sel===id)sel=null;else{const a=order.indexOf(sel),b=order.indexOf(id);[order[a],order[b]]=[order[b],order[a]];sel=null}draw()});
+    $$('#bz .tile',el).forEach(t=>t.onclick=e=>{e.stopPropagation();if(ok)return;bin=bin.filter(x=>x!==+t.dataset.id);draw()})};
+   $('#bz').onclick=()=>{if(sel==null||ok)return;bin.push(sel);sel=null;draw()};
+   $('#ck').onclick=()=>{if(ok)return;tries++;const o=order.filter(x=>!bin.includes(x));const valid=bin.length===1&&bin[0]===-1&&o.length===n&&o.every((x,k)=>x===k);
+    if(valid){ok=true;if(tries===1)sc++;draw();$('#fb').innerHTML=fbk('g',`<b>Valid proof!</b> ${tries===1?'First time.':`It took ${tries} tries.`}`);tone(880,.15,2);next()}
+    else{const right=o.filter((x,k)=>x===k).length;$('#fb').innerHTML=fbk('r',`<b>Not valid yet.</b> ${!bin.includes(-1)?'Something still belongs in the bin. ':''}${right} of ${n} lines are in the right place.${tries>=3?' <button id="sh" style="margin-top:8px">Show me the answer</button>':''}`);const s=$('#sh');if(s)s.onclick=()=>{order=PR.L.map((_,k)=>k);bin=[-1];ok=true;draw();$('#fb').innerHTML=fbk('n','Here is the valid proof. The trap line is in the bin.');next()}}};
+   const next=()=>{$('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<PROOF.length-1?'Next proof <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<PROOF.length?show():finish(sc,PROOF.length)}};draw()};show()};
+ P.ghost=()=>{let i=0,errs=[];
+  const show=()=>{const g=GHOST[i];let v=Array(NB).fill(null),last=null,checked=false,G,mt,mb;
+   el.innerHTML=ins('pencil','Top panel: f(x). With your finger or mouse, draw f′(x) in the lower panel, then check.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Function ${i+1} of ${GHOST.length}</span>${dots(GHOST.length,i)}</div><div class="qq">Sketch the derivative of ${tex(g.t)}</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><button id="cl"><i class="ti ti-eraser"></i> Clear</button><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my sketch</button></div></div>`;
+   const cv=$('#cv');
+   const draw=()=>{G=fit(cv);const{c,w,h}=G;c.clearRect(0,0,w,h);mt=mapr({x:34,y:12,w:w-46,h:h*.3},g.xr,g.fy);mb=mapr({x:34,y:h*.3+34,w:w-46,h:h*.7-50},g.xr,g.dy);grid(c,mt,{pi:g.pi});grid(c,mb,{pi:g.pi});curve(c,mt,g.f,{col:'#ff5c4d',lw:2.5,glow:10});
+    c.fillStyle='rgba(255,255,255,.55)';c.font='600 12px Inter';c.fillText('f(x)',mt.rect.x+6,mt.rect.y+14);c.fillText('draw f′(x) here',mb.rect.x+6,mb.rect.y+14);
+    poly(c,mb,v.map((y,k)=>y==null?null:[gx(g,k),y]),{col:'#5b8cff',lw:4,glow:12});if(checked)curve(c,mb,g.d,{col:'#ffc542',lw:3.5,glow:16})};
+   const at=e=>{const r=cv.getBoundingClientRect(),x=mb.iX(e.clientX-r.left),y=Math.max(g.dy[0],Math.min(g.dy[1],mb.iY(e.clientY-r.top)));return[Math.floor((x-g.xr[0])/(g.xr[1]-g.xr[0])*NB),y]};
+   const paint=([k,y])=>{if(k<0||k>=NB)return;if(last&&last[0]!==k){const[a,ya]=last,s=Math.sign(k-a);for(let j=a+s;j!==k;j+=s)v[j]=ya+(y-ya)*(j-a)/(k-a)}v[k]=y;last=[k,y]};
+   cv.onpointerdown=e=>{if(checked)return;cv.setPointerCapture(e.pointerId);last=null;paint(at(e));draw()};cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){paint(at(e));draw()}};cv.onpointerup=()=>last=null;
+   $('#cl').onclick=()=>{if(checked)return;v=Array(NB).fill(null);draw()};
+   $('#ck').onclick=()=>{if(checked)return;const n=v.filter(y=>y!=null).length;if(n<NB*.5){$('#fb').innerHTML=fbk('n','Draw across at least half of the panel first.');return}checked=true;const e=[];v.forEach((y,k)=>{if(y!=null)e.push((y-g.d(gx(g,k)))**2)});const er=Math.sqrt(mean(e))/(g.dy[1]-g.dy[0])*100;errs.push(er);draw();
+    $('#fb').innerHTML=fbk(er<8?'g':'n',`<b>Gold is the true derivative.</b> Your sketch was ${er.toFixed(1)}% off. ${er<8?'Excellent eye.':er<15?'Close: check the stationary points and the shape near them.':'Look again at where f is increasing, decreasing and turning.'} ${esc(g.tip)}`);tone(er<8?880:500,.15,2);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<GHOST.length-1?'Next function <i class="ti ti-arrow-right"></i>':'Finish <i class="ti ti-check"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<GHOST.length?show():finish(null)}};
+   requestAnimationFrame(draw);new ResizeObserver(draw).observe(cv)};show()};
+ P.swarm=()=>{let i=0,sc=0;
+  const show=()=>{const S=SWARM[i],x0=SWX[(i*3)%7],y0=SWB(x0);let pos={x:x0,y:y0},checked=false,m;const[tx,ty]=S.m([x0,y0]);
+   el.innerHTML=ins('arrows-move',`Your point is at (${x0}, ${+y0.toFixed(2)}) on f(x) = ½x² − 2. Drag it to where it lands on the new graph, then check.`)+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Transformation ${i+1} of ${SWARM.length}</span>${dots(SWARM.length,i)}</div><div class="qq">Where does your point go under ${tex(S.t)}?</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><span style="font:700 18px 'JetBrains Mono'" id="ps"></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my point</button></div></div>`;
+   const cv=$('#cv');
+   const draw=()=>{const{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const sc2=Math.min((w-20)/12,(h-20)/13);m=mapr({x:(w-sc2*12)/2,y:(h-sc2*13)/2,w:sc2*12,h:sc2*13},SWR.xr,SWR.yr);grid(c,m,{sx:1,sy:1});curve(c,m,SWB,{col:'rgba(255,255,255,.5)',lw:2,dash:[6,6]});
+    if(checked){curve(c,m,S.g,{col:'#ffc542',lw:3.5,glow:16});c.fillStyle='#ffc542';c.beginPath();c.arc(m.X(tx),m.Y(ty),9,0,7);c.fill()}
+    c.strokeStyle='#ff5c4d';c.lineWidth=2;c.beginPath();c.arc(m.X(x0),m.Y(y0),9,0,7);c.stroke();c.save();c.shadowColor='#5b8cff';c.shadowBlur=18;c.fillStyle='#5b8cff';c.beginPath();c.arc(m.X(pos.x),m.Y(pos.y),12,0,7);c.fill();c.restore();$('#ps').textContent=`(${pos.x}, ${pos.y})`};
+   const at=e=>{const r=cv.getBoundingClientRect();pos={x:Math.max(-6,Math.min(6,Math.round(m.iX(e.clientX-r.left)*2)/2)),y:Math.max(-6,Math.min(7,Math.round(m.iY(e.clientY-r.top)*2)/2))}};
+   cv.onpointerdown=e=>{if(checked)return;cv.setPointerCapture(e.pointerId);at(e);draw()};cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){at(e);draw()}};
+   $('#ck').onclick=()=>{if(checked)return;checked=true;const d=Math.hypot(pos.x-tx,pos.y-ty),ok=d<.05;if(ok)sc++;draw();
+    $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Exactly right!':`You were ${d.toFixed(2)} units away.`}</b> The point moves to (${+tx.toFixed(2)}, ${+ty.toFixed(2)}), shown in gold on the new curve.${S.tip?' '+esc(S.tip):''}`);tone(ok?880:300,.15,ok?2:1);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<SWARM.length-1?'Next transformation <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<SWARM.length?show():finish(sc,SWARM.length)}};
+   requestAnimationFrame(draw);new ResizeObserver(draw).observe(cv)};show()};
+ P.ia=()=>{let i=0;
+  const show=()=>{const S=IAS[i],N=IANOTE[i];let v=IAC.map(c=>Math.round(c[2]/2));
+   el.innerHTML=ins('chart-line','Read the summary, set a mark for each criterion with the sliders, then compare with a moderator’s view.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Exploration ${i+1} of ${IAS.length}: ${esc(S.t)}</span>${dots(IAS.length,i)}</div>
+   <p class="j" style="font-size:17px;line-height:1.6;background:#F6F2EA;padding:14px 16px;border-radius:14px">${esc(S.s)}</p>
+   ${IAC.map((c,k)=>`<div class="sl2"><div class="h"><span>${c[0]} · ${c[1]}</span><b id="v${k}">${v[k]} / ${c[2]}</b></div><input type="range" min="0" max="${c[2]}" step="1" value="${v[k]}" data-k="${k}" aria-label="${c[1]}"></div>`).join('')}
+   <div style="font-weight:700;font-size:18px">Your total: <span id="it" style="font-family:'JetBrains Mono';color:#E4572E">${sum(v)} / 20</span></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-eye"></i> What would a moderator notice?</button></div></div>`;
+   $$('input[type=range]',el).forEach(r=>r.oninput=()=>{v[+r.dataset.k]=+r.value;$('#v'+r.dataset.k).textContent=r.value+' / '+r.max;$('#it').textContent=sum(v)+' / 20'});
+   $('#ck').onclick=()=>{$('#fb').innerHTML=fbk('n',`<b>A moderator’s view</b> (written for this workshop; there is no official mark):<ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px">${N.n.map(x=>`<li><b>${esc(x[0])}:</b> ${esc(x[1])}</li>`).join('')}</ul><div style="margin-top:8px">Did your marks reflect these points? In the live session, the room compares its spread.</div>`);
+    $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<IAS.length-1?'Next exploration <i class="ti ti-arrow-right"></i>':'Finish <i class="ti ti-check"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<IAS.length?show():finish(null)}}};show()};
+ (P[A.k]||P.quiz)();
+}
+
 /* ======================= routing ======================= */
 const H=location.hash.slice(1);
-if(H.startsWith('play.'))phone(H.split('.'));else host();
+if(H.startsWith('play.'))phone(H.split('.'));else if(H==='host')host();else if(H.startsWith('explore'))explore();else if(H==='join')joinCode();else landing();
 
 /* ================================================================
    HOST
@@ -330,7 +525,7 @@ function host(){
    <button class="b-coral big" id="live">Start the live room</button>
    <div class="or">or</div>
    <button class="big" id="demo">Practise on this laptop only</button>
-   <div class="err" id="err"></div><p style="color:var(--mute);font-size:14px;margin:0">Room code ${room}. Your laptop remembers this room, so closing the tab loses nothing.</p></div></div></div>`;
+   <div class="err" id="err"></div><a href="#" onclick="location.hash='';location.reload();return false" style="color:var(--mute)">← Back to the start page</a><p style="color:var(--mute);font-size:14px;margin:0">Room code ${room}. Your laptop remembers this room, so closing the tab loses nothing.</p></div></div></div>`;
   $('#demo').onclick=()=>start('demo');
   $('#live').onclick=async()=>{const b=$('#live');b.disabled=true;b.textContent='Connecting…';$('#err').textContent='';
    for(const k of ['s','h','e']){try{await NET.init(BROKERS[k]);LS.set('dl.broker',k);return start(k,true)}catch(e){}}
@@ -354,22 +549,37 @@ function host(){
  const pcol=id=>TEAMS[((T.players&&T.players[id]&&T.players[id].tm)||0)%3].c;
  const total=id=>sum(Object.values((T.pts&&T.pts[id])||{}).map(Number));
  const setStage=o=>NET.set(R()+'/stage',{...ST,...o,t:Date.now()});
- function ctrl(){const a=AN[ST.a];
-  $('#ctrl').innerHTML=ACTS.map((x,i)=>`${i&&ACTS[i-1].s!==x.s?`<span class="sep"></span><span class="rnd" style="color:var(--mute)">${SESS[x.s]}</span>`:''}<button data-a="${x.id}" class="${x.id===ST.a?'on':''}">${x.n}</button>`).join('')+`<span class="sep"></span>`+
-   (a.r?`<button id="pr" aria-label="Previous round">‹</button><span class="rnd">Round ${ST.r+1}/${a.r}</span><button id="nr" aria-label="Next round">›</button>`:'')+
-   (['swarm','ghost','mark','proof','ia','mig','quiz','wall','spot'].includes(TY())?`<button id="rv" class="${ST.ph==='reveal'?'b-gold':'b-coral'}">${ST.ph==='reveal'?'Hide reveal':'Reveal'}</button>`:'')+
-   (ST.a==='finale'?`<button id="nx" class="b-gold">Next award</button>`:'')+
-   `<span class="sep"></span><button id="tp">Open a test phone</button><button id="cl">Clear this activity</button><button id="fs">Full screen</button><button id="nw">New room</button>`;
-  $$('#ctrl [data-a]').forEach(b=>b.onclick=()=>setStage({a:b.dataset.a,r:0,ph:'open',aw:0}));
+ const ICON={lobby:'qrcode',conf:'chart-line',swarm:'arrows-move',q2029:'sparkles',unit:'writing',ee:'pencil',ghost:'math-function',ideas:'bulb',qp12:'zoom-question',mark:'checkbox',spot:'target',qp3:'zoom-question',proof:'puzzle',qia:'scale',ia:'certificate',qs:'flame',board:'trophy',finale:'award'};
+ const GRP=x=>['lobby','conf','qs','board','finale'].includes(x.id)?0:x.s;
+ const GN=['Start and all day','10:30 · Curriculum, unit planning, TOK, ATL','11:30 · EE, resources, teaching ideas','12:30 · Papers 1 and 2','2:25 · Paper 3','3:30 · Internal assessment'];
+ function closeOv(){const o=$('#ov');if(o)o.remove()}
+ function overlay(html){closeOv();const d=document.createElement('div');d.className='ovl';d.id='ov';d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:18px">${html[0]}<button id="ovx"><i class="ti ti-x"></i> Close</button></div>`+html[1];document.body.appendChild(d);$('#ovx').onclick=closeOv;d.onclick=e=>{if(e.target===d)closeOv()};return d}
+ function hub(){const d=overlay([`<h2 style="font-size:30px">Choose an activity</h2>`,`<div class="hubg">${GN.map((g,gi)=>`<div class="hubc"><h3>${g}</h3>${ACTS.filter(x=>GRP(x)===gi).map(x=>`<button class="hubb ${x.id===ST.a?'on':''}" data-a="${x.id}"><i class="ti ti-${ICON[x.id]||'point'}"></i><span>${esc(x.n)}${x.r?`<br><small style="color:var(--mute)">${x.r} ${x.type==='quiz'?'questions':'rounds'}</small>`:''}</span></button>`).join('')}</div>`).join('')}</div>`]);
+  $$('[data-a]',d).forEach(b=>b.onclick=()=>{setStage({a:b.dataset.a,r:0,ph:'open',aw:0});closeOv()})}
+ function joinOv(){const d=overlay([`<h2 style="font-size:30px">Join this room</h2>`,`<div style="display:grid;place-items:center;gap:18px;text-align:center"><div id="qr2" style="background:#fff;padding:18px;border-radius:24px"></div><div style="font-size:22px">Or open <b>${esc(location.origin+location.pathname)}</b>, tap <b>Join a room</b> and type</div><div style="font:700 80px 'JetBrains Mono';letter-spacing:.2em;color:var(--gold)">${room}</div></div>`]);
+  try{new QRCode($('#qr2'),{text:joinURL,width:300,height:300,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){}}
+ function moreOv(){const d=overlay([`<h2 style="font-size:30px">More</h2>`,`<div class="hubg" style="max-width:900px">
+  <button class="hubb" id="m1"><i class="ti ti-device-mobile"></i><span>Open a test phone<br><small style="color:var(--mute)">See what teachers see</small></span></button>
+  <button class="hubb" id="m2"><i class="ti ti-maximize"></i><span>Full screen</span></button>
+  <button class="hubb" id="m3"><i class="ti ti-eraser"></i><span>Clear this activity’s answers<br><small style="color:var(--mute)">Tap twice to confirm</small></span></button>
+  <button class="hubb" id="m4"><i class="ti ti-refresh"></i><span>Start a new room<br><small style="color:var(--mute)">New code; tap twice to confirm</small></span></button>
+  <button class="hubb" id="m5"><i class="ti ti-home"></i><span>Back to the start page</span></button></div>`]);
+  $('#m1').onclick=()=>window.open(joinURL,'_blank');$('#m2').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}closeOv()};
+  let a1=false;$('#m3').onclick=e=>{if(!a1){a1=true;$('#m3 small').textContent='Tap again to clear';return}
+   const k={quiz:'qa/'+ST.a+'/'+ST.r,wall:'wl/'+ST.a+'/'+ST.r,spot:'sp/'+ST.r,swarm:'swarm/'+ST.r,ghost:'ghost/'+ST.r,mark:'mark/'+ST.r,proof:'proof/'+ST.r,ia:'ia/'+ST.r,mig:'mig',conf:'conf/'+ST.r,qs:'qs',board:'pts',finale:'cert'}[TY()];if(k){NET.set(R()+'/'+k,null);if(ST.a==='proof')NET.set(R()+'/prk/'+ST.r,null);if(ST.a==='qs'){NET.set(R()+'/qv',null);NET.set(R()+'/qd',null)}if(TY()==='wall')NET.set(R()+'/wv/'+ST.a+'/'+ST.r,null)}toast('Cleared');setStage({ph:'open'});closeOv()};
+  let a2=false;$('#m4').onclick=()=>{if(!a2){a2=true;$('#m4 small').textContent='Tap again for a new room';return}LS.set('dl.room',rid(4).toUpperCase());location.reload()};
+  $('#m5').onclick=()=>{location.hash='';location.reload()}}
+ function ctrl(){const a=AN[ST.a],ty=TY(),rv=['swarm','ghost','mark','proof','ia','mig','quiz','wall','spot'].includes(ty);
+  $('#ctrl').innerHTML=`<button id="hb" class="b-gold"><i class="ti ti-layout-grid"></i> Sessions</button><span class="cur"><i class="ti ti-${ICON[ST.a]||'point'}"></i>${esc(a.n)}</span><span class="sep"></span>`+
+   (a.r?`<button id="pr"><i class="ti ti-arrow-left"></i> Previous</button><span class="rnd">${a.type==='quiz'?'Question':'Round'} ${ST.r+1} of ${a.r}</span><button id="nr">Next <i class="ti ti-arrow-right"></i></button>`:'')+
+   (rv?`<button id="rv" class="${ST.ph==='reveal'?'b-gold':'b-coral'}"><i class="ti ti-eye"></i> ${ST.ph==='reveal'?'Hide answer':'Show answer'}</button>`:'')+
+   (ST.a==='finale'?`<button id="nx" class="b-gold"><i class="ti ti-trophy"></i> Next award</button>`:'')+
+   `<span style="flex:1"></span><button id="jn"><i class="ti ti-qrcode"></i> Join code</button><button id="mo"><i class="ti ti-dots"></i> More</button>`;
   const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+  on('hb',hub);on('jn',joinOv);on('mo',moreOv);
   on('pr',()=>ST.r>0&&setStage({r:ST.r-1,ph:'open'}));on('nr',()=>ST.r<a.r-1&&setStage({r:ST.r+1,ph:'open'}));
   on('rv',()=>{if(ST.ph!=='reveal'){score();setStage({ph:'reveal'});tone(660,.2,3)}else setStage({ph:'open'})});
   on('nx',()=>setStage({aw:(ST.aw||0)+1}));
-  on('tp',()=>window.open(joinURL,'_blank'));
-  let armed=false;on('cl',e=>{if(!armed){armed=true;e.target.textContent='Tap again to clear';setTimeout(()=>{armed=false;ctrl()},2500);return}
-   const k={quiz:'qa/'+ST.a+'/'+ST.r,wall:'wl/'+ST.a+'/'+ST.r,spot:'sp/'+ST.r,swarm:'swarm/'+ST.r,ghost:'ghost/'+ST.r,mark:'mark/'+ST.r,proof:'proof/'+ST.r,ia:'ia/'+ST.r,mig:'mig',conf:'conf/'+ST.r,qs:'qs',board:'pts',finale:'cert'}[TY()];if(k){NET.set(R()+'/'+k,null);if(ST.a==='proof')NET.set(R()+'/prk/'+ST.r,null);if(ST.a==='qs'){NET.set(R()+'/qv',null);NET.set(R()+'/qd',null)}if(TY()==='wall')NET.set(R()+'/wv/'+ST.a+'/'+ST.r,null)}toast('Cleared');setStage({ph:'open'})});
-  on('fs',()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
-  let arm2=false;on('nw',e=>{if(!arm2){arm2=true;e.target.textContent='Tap again for a new room';setTimeout(()=>{arm2=false;ctrl()},2500);return}LS.set('dl.room',rid(4).toUpperCase());location.reload()});
  }
  function key(e){if(e.target.closest('input,textarea'))return;const a=AN[ST.a];
   if(e.key==='ArrowRight'&&a.r&&ST.r<a.r-1)setStage({r:ST.r+1,ph:'open'});if(e.key==='ArrowLeft'&&a.r&&ST.r>0)setStage({r:ST.r-1,ph:'open'});
@@ -404,7 +614,8 @@ function host(){
  }
 
  /* ---------- host acts ---------- */
- const head=(t,sub,right='')=>`<div class="ahead"><div><div class="kick">${AN[ST.a].k}${AN[ST.a].r?' · Round '+(ST.r+1):''}</div><h2>${t}</h2>${sub?`<div class="sub">${sub}</div>`:''}</div>${right}</div>`;
+ const HOW={quiz:[['device-mobile','Teachers tap an answer on their phones'],['chart-bar','Bars fill as answers arrive'],['eye','Show answer reveals it and scores']],wall:[['writing','Teachers type one answer on their phones'],['heart','They vote for the best answers'],['eye','Show answer highlights the top three']],spot:[['target','Teachers tap the first wrong line'],['chart-bar','Bars show where the room points'],['eye','Show answer reveals the error']],mark:[['checkbox','Teachers award or withhold each mark'],['alert-triangle','Red rings show where the room splits'],['eye','Show answer gives the examiner’s marks']],swarm:[['arrows-move','Each teacher drags their own point'],['users','Watch the whole room move'],['eye','Show answer draws the true graph']],ghost:[['pencil','Teachers sketch f′(x) with a finger'],['ghost','Sketches appear here as ghosts'],['eye','Show answer draws the true derivative']],proof:[['puzzle','Teachers put the proof lines in order'],['chart-bar','Green bars are lines in the right place'],['trophy','First valid proof wins']],ia:[['adjustments','Teachers score each criterion'],['chart-dots','Dots show the room’s spread'],['eye','Show answer marks the median']],conf:[['adjustments-horizontal','Teachers move a slider from 0 to 10'],['chart-line','Each person gets a curve across the day']],qs:[['flame','Teachers tap Ask to send a question'],['heart','Votes make a flame grow'],['click','Click a flame when it is answered']]};
+ const head=(t,sub,right='')=>{const h=HOW[TY()];return`<div class="ahead"><div><div class="kick">${AN[ST.a].k}${AN[ST.a].r?' · '+(AN[ST.a].type==='quiz'?'Question ':'Round ')+(ST.r+1):''}</div><h2>${t}</h2>${sub?`<div class="sub">${sub}</div>`:''}${h?`<div class="how">${h.map(x=>`<span><i class="ti ti-${x[0]}"></i>${x[1]}</span>`).join('')}</div>`:''}</div>${right}</div>`};
  const HA={};
  HA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r],rev=ST.ph==='reveal';
   el.innerHTML=`<style>.qz{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}.qo{display:grid;gap:14px;align-content:start;overflow:auto}
@@ -446,7 +657,7 @@ function host(){
   <div class="kick">Maths AA · DP Job Alike · ${esc(new Date().toDateString()==='Sat Jan 23 2027'?'Today':'23 January 2027')}</div>
   <h1 style="margin:16px 0 20px">Scan.<br>You are now<br>a <span>point</span>.</h1>
   <p style="color:var(--mute);font-size:20px;max-width:560px" class="j">No app, no login. Point your camera at the code. Your phone joins the graph behind this text and stays connected for the whole day.</p></div>
-  <div class="qrw"><div class="qr" id="qr"></div><div class="row" style="justify-content:center"><button id="cp">Copy join link</button></div><div style="color:var(--mute);font-size:14px;max-width:340px">Share the same link in your WhatsApp group if a camera will not scan.</div></div></div>`;
+  <div class="qrw"><div class="qr" id="qr"></div><div class="row" style="justify-content:center"><button id="cp">Copy join link</button></div><div style="color:var(--mute);font-size:16px;max-width:360px">No camera? Open the same website, tap <b style="color:var(--ink)">Join a room</b> and type <b style="color:var(--gold);font-family:'JetBrains Mono'">${room}</b></div></div></div>`;
   try{new QRCode($('#qr'),{text:joinURL,width:340,height:340,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){$('#qr').textContent='QR unavailable'}
   $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL).then(()=>toast('Join link copied'),()=>toast(joinURL))};
   const cv=$('#rose');let g=fit(cv),t0=performance.now(),af,seen=new Set();
