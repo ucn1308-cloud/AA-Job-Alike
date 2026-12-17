@@ -80,6 +80,16 @@ h1.t2{font-size:clamp(22px,3vw,34px)!important;line-height:1.15!important;margin
 .live .ti{font-size:18px;animation:bc 1.6s ease-in-out infinite}
 .ld{position:relative;width:10px;height:10px;border-radius:50%;background:#F2643D}.ld i{position:absolute;inset:0;border-radius:50%;background:#F2643D;animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
 @keyframes ping{75%,100%{transform:scale(2.8);opacity:0}}@keyframes bc{50%{opacity:.45}}
+
+.ltop .venue{margin-left:auto}
+.venue.vs{padding:6px 16px 6px 6px;border-radius:16px;gap:10px;box-shadow:0 10px 26px rgba(242,100,61,.22)}.venue.vs .vi{width:38px;height:38px;border-radius:12px;font-size:21px}.venue.vs b{font-size:15px}.venue.vs span:not(.vi){font-size:12px}
+.lp{padding-top:18px;padding-bottom:30px}.lp .ltop{margin-bottom:22px}
+.big3.cmp{margin:0 0 26px;gap:14px}.big3.cmp .bc{flex-direction:row;align-items:center;gap:16px;padding:18px 20px}.big3.cmp .bc .sm{margin-top:2px}.big3.cmp .go{margin:0 0 0 auto}.big3.cmp h3{font-size:24px}
+.lp .tline{margin:0 0 18px}
+@media(max-width:640px){.ltop .venue{margin-left:0}.lp .ltop{flex-wrap:wrap}}
+
+body,body.lt{background:transparent!important}html{background:var(--bg)}
+.ltop .venue,.ltop .venue *{color:#fff!important}
 </style>
 </head>
 <body>
@@ -566,6 +576,7 @@ body.lt .op.ok,.qr.ok,.po button.ok{background:#E6F7F0!important;border-color:#1
 .ctrl{background:rgba(255,255,255,.9)!important;backdrop-filter:blur(10px)}
 .hero h1 span,.shine{background-image:linear-gradient(100deg,#F2643D,#E0A21B 40%,#F2643D 70%,#E0A21B)!important}
 .kick{color:#C7860A}
+.ltop .venue,.ltop .venue *{color:#fff!important}body.lt{background:transparent!important}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
@@ -574,10 +585,11 @@ const confetti=()=>{const C=['#ffc542','#ff5c4d','#35d6a0','#5b8cff','#fff'];for
 function lightPage(){document.body.classList.add('lt');addEventListener('hashchange',()=>location.reload())}
 
 function landing(){lightPage();
- const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><h3>${t}</h3><div class="sm">${sm}</div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
- $('#app').innerHTML=LTCSS+`<div class="lw">${ltTop()}
- <section class="hero"><div class="venue"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · Saturday 23 January 2027</span></div></div><div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div></section>
- <div class="big3">${T('#explore','compass','linear-gradient(135deg,#1fb985,#0d6e51)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#ff6a4d,#c93d22)','Host','For the facilitator')}</div>
+ const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><div><h3>${t}</h3><div class="sm">${sm}</div></div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
+ const V=`<div class="venue vs"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · 23 Jan 2027</span></div></div>`;
+ $('#app').innerHTML=LTCSS+`<div class="lw lp">${ltTop(V)}
+ <div class="big3 cmp">${T('#explore','compass','linear-gradient(135deg,#1fb985,#0d6e51)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#ff6a4d,#c93d22)','Host','For the facilitator')}</div>
+ <div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div>
  <div class="strip">${EXS.map((x,k)=>`<a href="#explore/${x.id}" style="animation-delay:${.3+k*.06}s"><span class="ic" style="background:${x.c}"><i class="ti ti-${x.i}"></i></span><b>${x.t}</b><span>${esc(x.n)}</span></a>`).join('')}</div></div>`;
 }
 
