@@ -160,6 +160,8 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 .ld,.ld i{background:#EF4444!important}.live{color:#1D4ED8}
 :root{--ink:#14213D}
 .wc{gap:8px}.wv{font-size:13px;padding:7px 14px}.ww{font-size:clamp(16px,2vw,24px)}.ws{font-size:clamp(15px,1.7vw,20px)}
+
+body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
 </style>
 </head>
 <body>
@@ -722,6 +724,8 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 .ld,.ld i{background:#EF4444!important}.live{color:#1D4ED8}
 :root{--ink:#14213D}
 .wc{gap:8px}.wv{font-size:13px;padding:7px 14px}.ww{font-size:clamp(16px,2vw,24px)}.ws{font-size:clamp(15px,1.7vw,20px)}
+
+body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
@@ -880,7 +884,7 @@ const LIVE=`<span class="live"><span class="ld"><i></i></span><i class="ti ti-br
 const confetti=()=>{const C=['#ffc542','#ff5c4d','#35d6a0','#5b8cff','#fff'];for(let k=0;k<70;k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[k%5];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}};
 function lightPage(){document.body.classList.add('lt');addEventListener('hashchange',()=>location.reload())}
 
-function landing(){lightPage();
+function landing(){lightPage();document.body.classList.add('home');
  const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><div><h3>${t}</h3><div class="sm">${sm}</div></div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
  const V=`<div class="venue vs"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · 23 Jan 2027</span></div></div>`;
  $('#app').innerHTML=LTCSS+`<div class="lw lp">${ltTop(V)}
