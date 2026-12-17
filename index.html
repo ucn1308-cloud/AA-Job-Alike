@@ -194,11 +194,18 @@ const QP12=[
  {q:'A student uses tan 40° ≈ 0.84 early in a Paper 2 answer. What do the reports say?',o:['Fine: two decimal places is enough','Premature rounding: store full values and round once at the end'],a:1,e:'Premature rounding cost accuracy marks in every variant.'},
  {q:'v(t) = t² − 4 m/s for 0 ≤ t ≤ 3. Total distance travelled?',o:['3 m','≈ 7.67 m, from the integral of |v|','−3 m','9 m'],a:1,e:'Distance needs |v|: the particle turns at t = 2. Distance and displacement were confused across the variants.'}];
 const QP3=[
+ {q:'May 2026 HL Paper 3, Q2(a)(i): |z| = 4 and z is purely real. How many values of z?',o:['One: 4','Two: 4 and −4'],a:1,e:'Many students gave only one answer. In (a)(ii), purely imaginary, the answers are 4i and −4i.'},
+ {q:'Q2(f): sketch r = 4 sin θ for 0 ≤ θ ≤ π. Where is the centre of the circle?',o:['The origin','2i, the point (0, 2)','4i','−2i'],a:1,e:'Part (d) gives x² + (y − 2)² = 4. Only a few students drew it correctly; many centred it on the origin.'},
+ {q:'Q2(d): show that r = 4 sin θ lies on x² + (y − 2)² = 4. What did most students do?',o:['Started from r = 4 sin θ and worked forwards','Worked backwards from the answer given'],a:1,e:'Most worked backwards from the answer given, which is not valid reasoning. Multiplying by r gives x² + y² = 4y in one step.'},
+ {q:'Q1(d)(ii): show that S₂(n) > n³/3 using rectangles. What did a full answer need?',o:['The rectangles’ area compared with the integral of x² from 0 to n, with limits','Checking n = 1, 2 and 3','The arithmetic series formula'],a:0,e:'Numerical checks earned little, and the series is not arithmetic.'},
+ {q:'Q2(g): the gradient of r = 4 + 4 sin θ. What was the most common error?',o:['Reusing dy/dx from part (e), although the curve had changed','Working in degrees','Leaving out the chain rule'],a:0,e:'The report asks for careful reading: conditions change as a Paper 3 question goes on.'},
+ {q:'HL Paper 3, Variant 1 (the paper you have): marks out of 55 needed for a 7?',o:['30','36','42','46'],a:1,e:'36. Variants 2 and 3 needed 42.'},
  {q:'Best preparation for Paper 3, according to the reports?',o:['Predict the likely topics','Practise unfamiliar problems that build across parts','Memorise past Paper 3 solutions','Avoid the GDC to save time'],a:1,e:'Paper 3 uses syllabus mathematics in unfamiliar settings; the reports advise against predicting topics.'},
  {q:'A part begins “Hence”. What should the student do first?',o:['Start a fresh method','Use the result just found'],a:1,e:'Later parts almost always build on earlier ones. The reports stress looking for these links.'},
  {q:'HL Paper 3, Variants 2 and 3: marks out of 55 needed for a 7?',o:['36','42','46','50'],a:1,e:'42 in Variants 2 and 3, and 36 in Variant 1.'},
  {q:'A part says “Write down”. How much working is expected?',o:['Full working','Little or none: the answer follows from earlier work'],a:1,e:'“Write down” signals a short answer. Long working there wastes time.'}];
 const QIA=[
+ {q:'May 2026, Variant 1: exploration marks out of 20 needed for a 7 at SL?',o:['15','17','18','20'],a:2,e:'18 at SL, and 17 at HL.'},
  {q:'A high Criterion E at HL needs AHL topics.',o:['Myth','Fact'],a:0,e:'Myth. Any syllabus mathematics counts, used beyond what is expected at SL.'},
  {q:'Collecting your own data shows personal engagement.',o:['Myth','Fact'],a:0,e:'Myth. Only when the data drives the mathematical decisions.'},
  {q:'A “limitations” section at the end covers reflection.',o:['Myth','Fact'],a:0,e:'Myth. Reflection should run through the whole exploration.'},
@@ -217,16 +224,47 @@ const WEE=[
 const WIDEAS=[
  {p:'Share one resource or teaching idea that works in your AA classroom, in one line.',m:''},
  {p:'One thing you will do differently on Monday after today.',m:''}];
+const QREAL=[
+ {q:'SL Paper 1, Q4: you are given u₆ and u₈ of a geometric sequence. What was the most common error?',o:['Writing u₈ ÷ u₆ = 2r instead of r²','Taking r as negative','Using the sum formula','Getting standard form wrong'],a:0,e:'From u₆ to u₈ is two steps, so the ratio is r². Part (b), in standard form, was generally done well.'},
+ {q:'SL Paper 1, Q2: the vertex is (4, −12). Which answer earns the mark for the range?',o:['f(x) ≥ −12','range ≥ −12','x ≥ −12','(4, −12)'],a:0,e:'Writing only “range =” lost the mark. The range must be stated in terms of f(x) or y.'},
+ {q:'SL Paper 1, Q7(c)(i): describe how the graph of y = f(x) becomes y = f(x) + 4.',o:['A vertical translation','A translation of 4 units up, by the vector (0, 4)','A transformation by 4','A shift of 4'],a:1,e:'“Vertical translation” does not say up or down. The report says the words “transformation” and “shift”, and missing directions, lost marks.'},
+ {q:'SL Paper 1 (Variant 3), Q2: in triangle ABC, cos B = 1/5. What is sin B?',o:['2√6 / 5','4 / 5','√24 / 25','1 / √5'],a:0,e:'sin B = √(1 − 1/25) = √24 / 5 = 2√6 / 5. The report says many students did not know how to find a sine from a cosine.'},
+ {q:'Same question: a student gives the area of the triangle as 30√6 / 5. Is the final mark awarded?',o:['Yes, it is correct','No: it must be simplified to 6√6'],a:1,e:'The report says answers that were not simplified, like this one, lost the final mark.'},
+ {q:'SL Paper 1 (Variant 3), Q1(d): the lower outlier boundary is $30. What is the smallest allowance that is not an outlier?',o:['$28','$30','$31','$66'],a:1,e:'An outlier is less than 30, so 30 itself is not an outlier. Some students went on to call 30 an outlier.'},
+ {q:'HL Paper 2, Q1: 52 students on a cumulative frequency graph. Which cumulative frequency gives the median?',o:['26','26.5','27.5','27.5, half of the 55 at the top of the scale'],a:0,e:'Height is continuous, so use 52 ÷ 2 = 26. Some used 26.5, treating the data as discrete, and a few read 55 from the scale.'},
+ {q:'Ferris wheel (HL Paper 2 Q3, SL Paper 2 Q4): one turn takes 4 minutes, and h = a − b cos(ct)°. What is c?',o:['90','π / 2','4','1 / 4'],a:0,e:'The function is in degrees: 360 ÷ 4 = 90. Missing the degree sign and giving π/2 was the common error.'},
+ {q:'Boat (HL Paper 2 Q10(c)): the price falls from $28 000 to $26 222 in a year. Which answer for r% earned the final mark?',o:['6.35','0.0635','−6.35','0.9365'],a:0,e:'r was defined as a percentage, so 6.35. The other three answers all appear in the reports as lost marks.'},
+ {q:'HL Paper 2, Q7: a triangular probability density on [0, 5] with height b. What is the quickest way to show that b = 0.4?',o:['Triangle area: ½ × 5 × b = 1','Integrate both pieces by hand','Differentiate f(x)'],a:0,e:'The report says students who integrated by hand often lost their way. The triangle gives b = 0.4 in one line.'}];
+const QATL=[
+ {q:'HL Paper 1, Q11(d): few students noticed the link to part (c). Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: seeing connections and transferring a result. The report asks teachers to train students to look for links between parts.'},
+ {q:'SL Paper 2, Q9(b): a correct GDC answer with no working scored no marks. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:1,e:'Communication: say what you are doing, for example “X ~ B(20, 0.826), P(X ≥ 13)”, before giving the number.'},
+ {q:'HL Paper 2, Q4: the calculator was left in degree mode for a calculus question. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:2,e:'Self-management: a routine check of settings before each question. The report says this cost 2 marks.'},
+ {q:'HL Paper 2, Q11(c): many seemed unaware that the cone and sphere formulae are in the formula booklet. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:3,e:'Research, in the sense of information literacy: knowing what the booklet holds and finding it under pressure.'},
+ {q:'HL Paper 2, Q4(a): students solved g′(x) = 0 by hand instead of using the graphing feature. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: choosing the best tool. The report asks teachers to show when the GDC is the efficient route.'},
+ {q:'All papers: premature rounding of values used later. Which ATL skill would fix it?',o:['Thinking','Communication','Self-management','Research'],a:2,e:'Self-management: a habit of storing full values in the GDC and rounding once at the end.'}];
+const WTOK=[
+ {p:'HL Paper 1, Q7: a fox test is positive 90% of the time when the fox is pregnant, and 20% of the time when she is not. Write one TOK question it raises.',m:'With 40% pregnant, only 0.36 ÷ 0.48 = 75% of positive results are right. How far should we trust a test called “90% accurate”?'},
+ {p:'HL Paper 1, Q12: an infection among rabbits is modelled by a differential equation with a long-term limit. Write one TOK question about models.',m:'When a model’s prediction can only be checked in the long run, what makes it reasonable to act on it now?'},
+ {p:'HL Paper 3, Q1 finds the sum of squares in two ways: rectangles and cancelling terms. Write one TOK question about proof.',m:'Does a second proof make a result more certain, or only better understood?'}];
+const WSEED=[
+ {p:'HL Paper 3, Q1 (sums of powers 1ᵏ + 2ᵏ + … + nᵏ). Write a focused EE research question.',m:'How can Bernoulli numbers give a general formula for the sum of the kth powers of the first n positive integers?'},
+ {p:'HL Paper 3, Q2 (curves r = a + b sin θ). Write an EE or IA research question.',m:'How does the ratio a : b change the shape and the enclosed area of the curve r = a + b sin θ?'},
+ {p:'HL Paper 2, Q9 (a circle rotated about the y-axis). Write an IA idea a student could make their own.',m:'How closely does the volume of a torus predict the volume of a real bangle or bagel, measured by water displacement?'},
+ {p:'SL Paper 2 (Variant 3), Q8: clinic waiting times and missed appointments. Write an IA question using local data.',m:'Can a normal model of waiting times and a binomial model of no-shows decide how many appointments a clinic should book each day?'}];
 const SESS=['Start','10:30','11:30','12:30','2:25','3:30'];
 const ACTS=[
  {id:'lobby',n:'Lobby',k:'Join',s:0},
  {id:'conf',n:'Confidence',k:'All day · The Real Derivative',r:6,s:0},
  {id:'swarm',n:'Swarm',k:'10:30 · Curriculum · Icebreaker',r:6,s:1},
  {id:'q2029',type:'quiz',n:'2029: true or false',k:'10:30 · Curriculum',s:1,data:Q2029},
+ {id:'atl',type:'quiz',n:'Which ATL skill saves the mark?',k:'10:30 · ATL',s:1,data:QATL},
+ {id:'tok',type:'wall',n:'TOK from a 2026 question',k:'10:30 · TOK',s:1,data:WTOK},
  {id:'unit',type:'wall',n:'Unit, ATL and TOK wall',k:'10:30 · Unit planning, TOK and ATL',s:1,data:WUNIT},
  {id:'ee',type:'wall',n:'EE title rescue',k:'11:30 · Extended essay',s:2,data:WEE},
+ {id:'seed',type:'wall',n:'From a 2026 question to an EE idea',k:'11:30 · Extended essay',s:2,data:WSEED},
  {id:'ghost',n:'Ghost Curves',k:'11:30 · Teaching ideas',r:4,s:2},
  {id:'ideas',type:'wall',n:'Ideas wall',k:'11:30 · Sharing resources',s:2,data:WIDEAS},
+ {id:'real',type:'quiz',n:'Predict the May 2026 report',k:'12:30 · Papers 1 and 2',s:3,data:QREAL},
  {id:'qp12',type:'quiz',n:'Report quiz',k:'12:30 · Papers 1 and 2',s:3,data:QP12},
  {id:'mark',n:'Mark it like an examiner',k:'12:30 · Papers 1 and 2',r:3,s:3},
  {id:'spot',n:'Spot the error',k:'12:30 · Papers 1 and 2',r:4,s:3},
@@ -261,6 +299,20 @@ const SWARM=[
 const SWR={xr:[-6,6],yr:[-6,7]};
 
 const MARK=[
+ {t:'Tangent at x = π',p:'May 2026 SL Paper 1, Q1(b) · 4 marks',q:String.raw`$f(x)=2x+\sin x$. Find the equation of the tangent to the graph of $f$ at $x=\pi$.`,
+  L:[{x:String.raw`f(\pi)=2\pi+\sin\pi=2\pi`,s:[['A1',1,'Correct point (π, 2π).']]},
+     {x:String.raw`f'(\pi)=2+\cos\pi=2+1=3`,s:[['M1',1,'Substitutes π into f′(x).'],['A1',0,'cos π = −1, so the gradient is 1. The report says marks were lost here on sin π and cos π.']]},
+     {x:String.raw`y-2\pi=3(x-\pi)\ \Rightarrow\ y=3x-\pi`,s:[['A1',1,'Follow-through: a correct tangent from their gradient.']]}],
+  note:'One slip, one mark: 3 out of 4. The correct answer is y = x + π. These marks are our reconstruction using the usual IB conventions; the official markscheme decides.'},
+ {t:'Justify the minimum',p:'May 2026 Paper 1 (SL Q8, HL Q10), part (b)(iii)',q:String.raw`$f'(x)=3x^2+12x+9$. The tangents at $x=-3$ and $x=k$ are horizontal. State whether $f$ has a local maximum or minimum at $x=k$, justifying your answer.`,
+  L:[{x:String.raw`3(x+1)(x+3)=0\ \Rightarrow\ k=-1`,s:[['A1',1,'k = −1 found.']]},
+     {x:String.raw`f''(x)=6x+12`,s:[['M1',1,'Finds the second derivative.']]},
+     {x:String.raw`\therefore\ \text{local minimum at } x=-1`,s:[['R1',0,'f″(−1) = 6 > 0 is never stated, so there is no reason.'],['A1',0,'Usually written R1A1: the conclusion cannot score without its reason.']]}],
+  note:'The reports say many students found f″ and then gave no value or sign for f″(−1). Knowing is not the same as justifying.'},
+ {t:'To the nearest dollar',p:'May 2026 HL Paper 2, Q10(a) · GDC paper',q:String.raw`An amount of 15 000 dollars is invested at a nominal annual rate of 4.8%, compounded quarterly. Find the amount after 5 years, to the nearest dollar.`,
+  L:[{x:String.raw`15000\left(1+\tfrac{4.8}{100\times4}\right)^{4\times5}`,s:[['M1',1,'Correct substitution: quarterly, 20 periods.']]},
+     {x:String.raw`=19041.5`,s:[['A1',0,'Not to the nearest dollar: the answer is $19 042.']]}],
+  note:'The report says this was the most common lost mark in Q10(a), along with using 1 or 3 periods a year instead of 4.'},
  {t:'Integration by parts',p:'Paper 1 style · 4 marks',q:String.raw`Find $\displaystyle\int x\,e^{2x}\,dx$.`,
   L:[{x:String.raw`u=x,\ \ \dfrac{dv}{dx}=e^{2x}`,s:[['M1',1,'Valid choice of u and dv/dx, with an attempt at parts.']]},
      {x:String.raw`=\dfrac{x}{2}e^{2x}-\displaystyle\int\tfrac12 e^{2x}\,dx`,s:[['A1',1,'Correct first stage.']]},
@@ -280,11 +332,22 @@ const MARK=[
 ];
 
 const AUT=[
+ {t:'The 2r ratio',q:String.raw`In the style of SL Paper 1, Q4: a geometric sequence has $u_3=5$ and $u_5=45$, with all terms positive. Find $r$.`,l:[String.raw`\dfrac{u_5}{u_3}=\dfrac{45}{5}=9`,String.raw`2r=9`,String.raw`r=4.5`],d:1,c:'From u₃ to u₅ is two steps, so the ratio is r²: r² = 9 and r = 3. The May 2026 SL Paper 1 report names u₈ ÷ u₆ = 2r as the most common error.'},
+ {t:'The missing bracket',q:String.raw`May 2026 SL Paper 1 (Variant 3), Q3: find the term in $x^3$ in $(1+mx)^8$.`,l:[String.raw`\binom{8}{3}(mx)^3`,String.raw`=56mx^3`,String.raw`\text{coefficient}=56m`],d:1,c:'(mx)³ = m³x³, so the coefficient is 56m³. The report gives 56mx³ as the most common error and blames missing brackets.'},
+ {t:'Multiply or divide by i?',q:String.raw`May 2026 HL Paper 2, Q8(c): the roots of $z^3=64$ are $4$ and $-2\pm2\sqrt3\,i$. Solve $(iz)^3=64$.`,l:[String.raw`\text{Let } w=iz,\ \ w^3=64`,String.raw`w=4,\ -2\pm2\sqrt3\,i`,String.raw`z=iw`,String.raw`z=4i,\ \dots`],d:2,c:'If w = iz then z = w ÷ i = −iw. The solutions are −4i and ±2√3 + 2i. The report says many students multiplied by i instead of dividing.'},
+ {t:'The boat in the wrong year',q:String.raw`May 2026 HL Paper 2, Q10(d): from 1 January 2026, Lavinia's money and the falling price of the boat meet. In which year does she buy it?`,l:[String.raw`15000(1.012)^{4n}=28000(0.9365)^n`,String.raw`n=5.507\ldots\ \text{(GDC)}`,String.raw`n\approx6`,String.raw`2026+6=2032`],d:2,c:'5.5 years after 1 January 2026 is in the middle of 2031, so the answer is 2031. Both Paper 2 reports single out rounding n to 6 and answering 2032.'},
+ {t:'Working backwards',q:String.raw`In the style of SL Paper 1 (Variant 3), Q4(a): given $\log_3 p=3+\log_3 r$, show that $p=27r$.`,l:[String.raw`\text{Let } p=27r`,String.raw`\log_3 p=\log_3 27+\log_3 r`,String.raw`=3+\log_3 r\ \ \checkmark`],d:0,c:'The first line assumes the result. Start from what is given: log₃ p − log₃ r = 3, so p ÷ r = 3³ = 27. The report says many lost marks by working backwards like this.'},
  {t:'The missing three',q:String.raw`Differentiate $y = \sin^2(3x)$.`,l:[String.raw`y = (\sin 3x)^2`,String.raw`\dfrac{dy}{dx} = 2\sin 3x\cos 3x`,String.raw`= \sin 6x`],d:1,c:'The chain rule stopped one layer too early: the 3 from the inner function is missing. The answer is 3 sin 6x. Dropping this factor was reported in the May 2026 SL Paper 1 report.'},
  {t:'The independence impostor',q:String.raw`$P(A)=0.4,\ P(B)=0.5$, and $A$, $B$ are mutually exclusive. Find $P(A\cup B)$.`,l:[String.raw`P(A\cap B) = 0.4 \times 0.5 = 0.2`,String.raw`P(A\cup B) = 0.4 + 0.5 - 0.2`,String.raw`= 0.7`],d:0,c:'Mutually exclusive was treated as independent. For mutually exclusive events P(A ∩ B) = 0, so the answer is 0.9. This confusion appears in the May 2026 SL Paper 2 report.'},
  {t:'The negative distance',q:String.raw`$v(t) = t^2 - 4$ m/s for $0 \le t \le 3$. Find the total distance travelled.`,l:[String.raw`\text{distance} = \int_0^3 (t^2 - 4)\,dt`,String.raw`= \Big[\tfrac{t^3}{3} - 4t\Big]_0^3 = 9 - 12`,String.raw`= -3,\ \text{so distance} = 3\text{ m}`],d:0,c:'Displacement was used instead of distance. The particle turns at t = 2, so integrate |v|: the distance is 23/3 ≈ 7.67 m.'},
  {t:'The phantom solution',q:String.raw`Solve $\log_2 x + \log_2(x-2) = 3$.`,l:[String.raw`\log_2\big(x(x-2)\big) = 3`,String.raw`x(x-2) = 8`,String.raw`x^2 - 2x - 8 = 0`,String.raw`(x-4)(x+2) = 0`,String.raw`x = 4 \text{ or } x = -2`],d:4,c:'The domain was never checked. log₂(−2) does not exist, so x = −2 must be rejected; only x = 4 survives.'}];
 const PROOF=[
+ {t:String.raw`May 2026 HL Paper 3, Q1(f): $u_n=n^3-(n-1)^3$. Prove that $\sum_{r=1}^{n}u_r=n^3$.`,
+  L:[String.raw`\sum_{r=1}^{n}u_r=\sum_{r=1}^{n}\big(r^3-(r-1)^3\big)`,String.raw`=(1^3-0^3)+(2^3-1^3)+\dots+\big(n^3-(n-1)^3\big)`,String.raw`\text{Each } r^3 \text{ cancels with } -r^3 \text{ in the next bracket}`,String.raw`=n^3-0^3`,String.raw`=n^3`],
+  trap:String.raw`\text{Check } n=1,2,3:\ 1,\,8,\,27,\ \text{so it is true}`},
+ {t:String.raw`May 2026 HL Paper 3, Q2(d): show that the points of $r=4\sin\theta$ lie on $x^2+(y-2)^2=4$.`,
+  L:[String.raw`r=4\sin\theta`,String.raw`r^2=4r\sin\theta`,String.raw`x^2+y^2=4y`,String.raw`x^2+y^2-4y+4=4`,String.raw`x^2+(y-2)^2=4`],
+  trap:String.raw`x^2+(y-2)^2=4\ \Rightarrow\ r^2-4r\sin\theta=0`},
  {t:String.raw`Prove by induction that $4^n-1$ is divisible by $3$ for all $n\in\mathbb{Z}^+$.`,
   L:[String.raw`\text{Let } P(n):\ 4^n-1=3m \text{ for some } m\in\mathbb{Z}`,String.raw`n=1:\ 4-1=3,\ \text{so } P(1) \text{ is true}`,String.raw`\text{Assume } P(k):\ 4^k-1=3m`,String.raw`4^{k+1}-1=4\cdot4^k-1`,String.raw`=4(3m+1)-1`,String.raw`=12m+3=3(4m+1)`,String.raw`\text{So } P(k)\Rightarrow P(k+1)`,String.raw`P(1) \text{ true and } P(k)\Rightarrow P(k+1),\ \text{so } P(n) \text{ is true for all } n\in\mathbb{Z}^+`],
   trap:String.raw`\text{Assume } P(n) \text{ is true for all } n`},
@@ -293,6 +356,7 @@ const PROOF=[
   trap:String.raw`\text{So } p^2 \text{ is even, hence } p=2`}
 ];
 
+AN.mark.r=MARK.length;AN.spot.r=AUT.length;AN.proof.r=PROOF.length;
 const MCOL=[['A','Number & algebra','#ff5c4d'],['B','Functions','#ffc542'],['C','Geometry','#35d6a0'],['D','Probability & statistics','#5b8cff'],['E','Calculus','#c08cff'],['X','Removed','#6b7080']];
 const MIG=[['Arithmetic & geometric sequences','A'],['Laws of logarithms','A'],['Counting principles & binomial theorem','A'],['Complex numbers (HL)','A'],['Proof by induction (HL)','A'],['Proof by counterexample (HL)','X'],['Financial applications','X'],['Factor & remainder theorems (HL)','B'],['Rational functions & asymptotes','B'],['Graphs of trigonometric functions','B'],['Transformations of graphs','B'],['Sine and cosine rules','C'],['Volumes & surface areas of solids','C'],['Vector equations of lines & planes (HL)','C'],['Bivariate data & regression','X'],['Box plots & standard deviation','D'],['Conditional probability','D'],['Binomial & normal distributions','D'],['Product & chain rules','E'],['Integration by parts (HL)','E'],['Kinematics','E'],['Euler’s method (HL)','X'],['Separable differential equations (HL)','E'],['Maclaurin series (HL)','E']];
 
@@ -329,19 +393,23 @@ const EXS=[
  {id:'s1',t:'10:30',n:'Curriculum, unit planning, TOK and ATL',i:'books',c:'#E4572E',acts:[
   {k:'quiz',id:'q2029',n:'What changes in 2029?',i:'sparkles',d:Q2029,b:'Six quick true-or-false questions about the new course.'},
   {k:'swarm',id:'swarm',n:'Move the point',i:'arrows-move',b:'Drag a point to where a graph transformation sends it.'},
+  {k:'quiz',id:'atl',n:'Which ATL skill saves the mark?',i:'brain',d:QATL,b:'Real mistakes from May 2026. Pick the skill that would have prevented each one.'},
+  {k:'wall',id:'tok',n:'TOK from a 2026 question',i:'bulb',d:WTOK,b:'Write a TOK question raised by a real exam question.'},
   {k:'wall',id:'unit',n:'Plan a unit with ATL and TOK',i:'writing',d:WUNIT,b:'Write your idea, then compare it with a sample answer.'}]},
  {id:'s2',t:'11:30',n:'Extended essay, resources and teaching ideas',i:'bulb',c:'#D18A0B',acts:[
   {k:'wall',id:'ee',n:'Rescue an EE title',i:'pencil',d:WEE,b:'Turn a weak title into a focused research question.'},
+  {k:'wall',id:'seed',n:'From a 2026 question to an EE idea',i:'seeding',d:WSEED,b:'Turn a May 2026 exam question into a research question.'},
   {k:'ghost',id:'ghost',n:'Sketch the derivative',i:'math-function',b:'Draw f′(x) with your finger, then see how close you were.'}]},
  {id:'s3',t:'12:30',n:'Papers 1 and 2',i:'clipboard-check',c:'#2F6FED',acts:[
+  {k:'quiz',id:'real',n:'Predict the May 2026 report',i:'report-search',d:QREAL,b:'Ten real questions from the May 2026 papers. Guess what the examiners saw.'},
   {k:'quiz',id:'qp12',n:'What the May 2026 reports found',i:'zoom-question',d:QP12,b:'Six questions built on the examiners’ findings.'},
-  {k:'mark',id:'mark',n:'Mark like an examiner',i:'checkbox',b:'Award or withhold each mark, then compare with the examiner.'},
-  {k:'spot',id:'spot',n:'Spot the error',i:'target',b:'Find the first wrong line in a student’s solution.'}]},
+  {k:'mark',id:'mark',n:'Mark like an examiner',i:'checkbox',b:'Award or withhold each mark on real May 2026 questions, then compare.'},
+  {k:'spot',id:'spot',n:'Spot the error',i:'target',b:'Find the first wrong line, in errors the May 2026 examiners saw.'}]},
  {id:'s4',t:'2:25',n:'Paper 3',i:'puzzle',c:'#7A5AF8',acts:[
-  {k:'quiz',id:'qp3',n:'Paper 3 strategies',i:'zoom-question',d:QP3,b:'Four questions on how to approach Paper 3.'},
-  {k:'proof',id:'proof',n:'Put the proof in order',i:'puzzle',b:'Arrange the lines of a proof and bin the trap.'}]},
+  {k:'quiz',id:'qp3',n:'Paper 3 strategies',i:'zoom-question',d:QP3,b:'Ten questions from the May 2026 Paper 3 and how to approach it.'},
+  {k:'proof',id:'proof',n:'Put the proof in order',i:'puzzle',b:'Order the lines of a proof, including two from Paper 3, and bin the trap.'}]},
  {id:'s5',t:'3:30',n:'Internal assessment',i:'certificate',c:'#169C72',acts:[
-  {k:'quiz',id:'qia',n:'IA: myth or fact',i:'scale',d:QIA,b:'Six things teachers tell students. Which are true?'},
+  {k:'quiz',id:'qia',n:'IA: myth or fact',i:'scale',d:QIA,b:'Seven quick questions. Which beliefs about the IA are true?'},
   {k:'ia',id:'ia',n:'Score a sample IA',i:'chart-line',b:'Score a short exploration, then read what a moderator would notice.'}]}];
 const IANOTE=[
  {t:'Chai in three cups',n:[['A Problem specification','“Find the best cup” is too vague. A precise question, such as which material gives the smallest cooling constant k, would sharpen everything.'],['B Abstraction','A sensible exponential model, but the assumptions (constant room temperature) are listed and never tested.'],['C Computation','The regression is done correctly, but residuals are never examined, so the poor clay-cup fit goes unnoticed.'],['D Interpretation','The conclusion follows from k, but there is no refinement after the poor fit and no reflection on what it means.']]},
@@ -560,7 +628,7 @@ function host(){
  const pcol=id=>TEAMS[((T.players&&T.players[id]&&T.players[id].tm)||0)%3].c;
  const total=id=>sum(Object.values((T.pts&&T.pts[id])||{}).map(Number));
  const setStage=o=>NET.set(R()+'/stage',{...ST,...o,t:Date.now()});
- const ICON={lobby:'qrcode',conf:'chart-line',swarm:'arrows-move',q2029:'sparkles',unit:'writing',ee:'pencil',ghost:'math-function',ideas:'bulb',qp12:'zoom-question',mark:'checkbox',spot:'target',qp3:'zoom-question',proof:'puzzle',qia:'scale',ia:'certificate',qs:'flame',board:'trophy',finale:'award'};
+ const ICON={lobby:'qrcode',conf:'chart-line',swarm:'arrows-move',q2029:'sparkles',unit:'writing',atl:'brain',tok:'bulb-filled',seed:'seeding',real:'report-search',ee:'pencil',ghost:'math-function',ideas:'bulb',qp12:'zoom-question',mark:'checkbox',spot:'target',qp3:'zoom-question',proof:'puzzle',qia:'scale',ia:'certificate',qs:'flame',board:'trophy',finale:'award'};
  const GRP=x=>['lobby','conf','qs','board','finale'].includes(x.id)?0:x.s;
  const GN=['Start and all day','10:30 · Curriculum, unit planning, TOK, ATL','11:30 · EE, resources, teaching ideas','12:30 · Papers 1 and 2','2:25 · Paper 3','3:30 · Internal assessment'];
  function closeOv(){const o=$('#ov');if(o)o.remove()}
