@@ -216,6 +216,11 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 
 .dlg{display:grid!important;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font:600 22px 'Manrope';box-shadow:0 10px 26px rgba(37,99,235,.3);flex:none;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 .brandmk:hover .dlg{transform:rotate(-8deg) scale(1.08)}.brand2 .dlg{width:38px;height:38px;font-size:20px}
+
+.rbn{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 0 12px;padding:5px 14px 5px 10px;border-radius:999px;background:linear-gradient(90deg,#EEF3FF,#F6F8FF);border:1px solid #DCE5FB;color:#1E3A8A;font:600 11.5px/1.3 'Manrope'!important;letter-spacing:.12em;text-transform:uppercase;white-space:normal}
+.rbn i{font-size:14px;color:#2563EB}
+.qst{display:block}
+.ahead h2 .rbn{font-size:13px!important;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -292,10 +297,18 @@ canvas.full{width:100%;height:100%;display:block}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex=(s,d)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):esc(s)}catch(e){return esc(s)}};
+
+const qsplit=(q,aid)=>{const m=String(q).match(/^(.{2,80}?):\s(.+)$/s);let rb='',st=String(q);
+ if(m&&/(Paper|^Q\d|^Same question|^May 2026)/.test(m[1])){rb=m[1];st=m[2]}
+ if(rb){rb=rb.replace(/^May 2026\s*/,'');if(aid==='qp3'&&!/Paper/.test(rb)&&!/^Same/.test(rb))rb='HL Paper 3, '+rb;
+  rb=rb.replace(/\(([^()]*Paper[^()]*)\)/,'· $1').replace(/,\s*/g,' · ').replace(/\s+Q(\d)/g,' · Q$1').replace(/·\s*·/g,'·').replace(/\s+·/g,' ·').trim();
+  st=st.charAt(0).toUpperCase()+st.slice(1)}
+ return {rb,st}};
+const qhtml=(q,aid)=>{const {rb,st}=qsplit(q,aid);return (rb?`<span class="rbn"><i class="ti ti-file-text"></i>${esc(rb)}</span>`:'')+`<span class="qst">${esc(st)}</span>`};
 const qparts=t=>{const segs=String(t).split(/(\$[^$]+\$)/g).map(x=>x.startsWith('$')?x:x.replace(/\s\(([a-h])\)\s/g,'\u0001($1) '));const parts=segs.join('').replace(/^\(([a-h])\)\s/,'\u0001($1) ').split('\u0001').filter(x=>x.trim());
  return parts.map(x=>{const m=x.match(/^\(([a-h])\)\s([\s\S]*)$/);return m?`<div class="qp"><span class="ql">(${m[1]})</span><div>${mixed(m[2])}</div></div>`:`<div class="qp0">${mixed(x)}</div>`}).join('')};
 const qbox=Q=>Q&&Q.s?`<div class="qbox"><i class="ti ti-file-text"></i><div class="qbt"><b>The question</b>${qparts(Q.s)}</div></div>`:'';
-const mixed=s=>String(s).split(/(\$[^$]+\$)/g).map(p=>p.startsWith('$')&&p.endsWith('$')&&p.length>1?tex(p.slice(1,-1)):esc(p)).join('');
+const mixed=s=>String(s).split(/(\$[^$]+\$[.,;:?)]?)/g).map(p=>{const m=p.match(/^\$([^$]+)\$([.,;:?)]?)$/);return m?'<span style="white-space:nowrap">'+tex(m[1])+esc(m[2])+'</span>':esc(p)}).join('');
 const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -410,8 +423,8 @@ const QREAL=[
  {s:String.raw`$f(x)=3(x-2)(x-q)$, $x\in\mathbb{R}$, where $q$ is a real constant. The axis of symmetry of the graph of $f$ is $x=4$. (a) Show that $q=6$. (b) Find the coordinates of the vertex. (c) Hence write down the range of $f$.`,q:'SL Paper 1, Q2: the vertex is (4, −12). Which answer earns the mark for the range?',o:['f(x) ≥ −12','range ≥ −12','x ≥ −12','(4, −12)'],a:0,e:'Writing only “range =” lost the mark. The range must be stated in terms of f(x) or y.'},
  {s:String.raw`In triangle ABC, $AB=5$ cm, $BC=6$ cm and $\cos A\hat{B}C=\frac15$, where $A\hat{B}C$ is acute. (a) Find AC. (b)(i) Show that $\sin A\hat{B}C=\frac{2\sqrt6}{5}$. (ii) Hence find the area of triangle ABC.`,q:'SL Paper 1 (Variant 3), Q2: in triangle ABC, cos B = 1/5. What is sin B?',o:['2√6 / 5','4 / 5','√24 / 25','1 / √5'],a:0,e:'sin B = √(1 − 1/25) = √24 / 5 = 2√6 / 5. The report says many students did not know how to find a sine from a cosine.'},
  {s:String.raw`The heights of 52 students are shown on a cumulative frequency graph; it reads 25 students below 170 cm, 42 below 175 cm and all 52 below 180 cm. (a) Use the graph to estimate the median height. (b) The frequency table for $155\le h<160$, $160\le h<165$, $165\le h<170$, $170\le h<175$, $175\le h<180$ has frequencies 3, 8, 14, $p$, $q$. (i) Find $p$ and $q$. (ii) Estimate the mean height to four significant figures.`,q:'HL Paper 2, Q1: 52 students on a cumulative frequency graph. Which cumulative frequency gives the median?',o:['26','26.5','27.5','27.5, half of the 55 at the top of the scale'],a:0,e:'Height is continuous, so use 52 ÷ 2 = 26. Some used 26.5, treating the data as discrete, and a few read 55 from the scale.'},
- {s:String.raw`A Ferris wheel of radius 20 m has its centre 23 m above the ground. It turns at constant speed, once every 4 minutes, and P starts at the lowest point. The height of P after $t$ minutes is $h=a-b\cos(ct)^\circ$, where $a,b,c\in\mathbb{Z}^+$. (a) Find $a$, $b$ and $c$. (b) The height can also be written $h=a-b\sin\big(c(t+d)\big)^\circ$, $d\in\mathbb{Z}^+$. Find the smallest positive $d$.`,q:'Ferris wheel (HL Paper 2 Q3, SL Paper 2 Q4): one turn takes 4 minutes, and h = a − b cos(ct)°. What is c?',o:['90','π / 2','4','1 / 4'],a:0,e:'The function is in degrees: 360 ÷ 4 = 90. Missing the degree sign and giving π/2 was the common error.'},
- {s:String.raw`On 1 January 2026 Lavinia invests 15 000 dollars at a nominal annual rate of 4.8%, compounded quarterly, with no further deposits or withdrawals. (a) Find the amount on 1 January 2031, to the nearest dollar. (b) Show that she first has more than 28 000 dollars during 2039. A boat cost 28 000 dollars at the start of 2026 and loses value at a constant $r\%$ a year; after one year it costs 26 222 dollars. (c) Find $r$. (d) She buys the boat as soon as she can afford it. Find the year in which she buys it.`,q:'Boat (HL Paper 2 Q10(c)): the price falls from $28 000 to $26 222 in a year. Which answer for r% earned the final mark?',o:['6.35','0.0635','−6.35','0.9365'],a:0,e:'r was defined as a percentage, so 6.35. The other three answers all appear in the reports as lost marks.'},
+ {s:String.raw`A Ferris wheel of radius 20 m has its centre 23 m above the ground. It turns at constant speed, once every 4 minutes, and P starts at the lowest point. The height of P after $t$ minutes is $h=a-b\cos(ct)^\circ$, where $a,b,c\in\mathbb{Z}^+$. (a) Find $a$, $b$ and $c$. (b) The height can also be written $h=a-b\sin\big(c(t+d)\big)^\circ$, $d\in\mathbb{Z}^+$. Find the smallest positive $d$.`,q:'HL Paper 2 Q3, SL Paper 2 Q4: a Ferris wheel turns once every 4 minutes, and h = a − b cos(ct)°. What is c?',o:['90','π / 2','4','1 / 4'],a:0,e:'The function is in degrees: 360 ÷ 4 = 90. Missing the degree sign and giving π/2 was the common error.'},
+ {s:String.raw`Lavinia invests 15 000 dollars on 1 Jan 2026 at 4.8% a year, compounded quarterly. (a) Find the amount on 1 Jan 2031. (b) Show she first has over 28 000 dollars in 2039. A boat costs 28 000 dollars in 2026 and loses $r\%$ of its value each year; a year later it costs 26 222 dollars. (c) Find $r$. (d) In which year can she first afford the boat?`,q:'HL Paper 2, Q10(c): a boat’s price falls from $28 000 to $26 222 in a year. Which answer for r% earned the final mark?',o:['6.35','0.0635','−6.35','0.9365'],a:0,e:'r was defined as a percentage, so 6.35. The other three answers all appear in the reports as lost marks.'},
  {s:String.raw`Reyn studies a group of adult female foxes, of which 40% are pregnant. His test is positive for 90% of pregnant foxes and for 20% of foxes that are not pregnant. (a) Find the probability that a randomly chosen fox tests positive. (b) Find the probability that a fox is pregnant, given that it tested positive.`,q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
  {s:String.raw`$N$ is the number of infected rabbits, in thousands, at time $t$ days, and $\frac{dN}{dt}=k(-3+4N-N^2)$, $t\ge0$, $k\in\mathbb{R}^+$. Initially 1500 rabbits are infected. (a) Write $\frac{1}{-3+4x-x^2}$ as $\frac{A}{x-1}+\frac{B}{3-x}$. (b) Hence show that $\ln\left(\frac{N-1}{3-N}\right)=2kt-\ln p$, and find $p$. (c) Write $N=\frac{a+be^{-2kt}}{1+ce^{-2kt}}$, $a,b,c\in\mathbb{Z}$. (d) The number infected approaches a limit $L$. Find $L$.`,q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'},
  {s:String.raw`Two circles share the centre O. A and B lie on the larger circle, radius $OA=R$; C and D lie on the smaller circle, radius $OC=r$, with C on [OB] and D on [OA]. The acute angle $D\hat{O}C=A\hat{O}B=\theta$ radians. Sector OAB has area 50 cm² and perimeter 40 cm; sector ODC has area 18 cm². (a) Find $\theta$. (b) Hence find $r$.`,q:'SL Paper 2 (Variant 3), Q5: sector area 50 cm² and perimeter 40 cm lead to θ² − 12θ + 4 = 0. Which θ?',o:['0.343','11.7','Both'],a:0,e:'The angle is acute, so θ = 6 − √32 ≈ 0.343. Some gave 11.656. Another error: using only the arc, 40 = Rθ, for the perimeter.'},
@@ -847,6 +860,17 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 
 .dlg{display:grid!important;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#1E3A8A,#3B82F6);color:#fff;font:600 22px 'Manrope';box-shadow:0 10px 26px rgba(37,99,235,.3);flex:none;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 .brandmk:hover .dlg{transform:rotate(-8deg) scale(1.08)}.brand2 .dlg{width:38px;height:38px;font-size:20px}
+
+.rbn{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 0 12px;padding:5px 14px 5px 10px;border-radius:999px;background:linear-gradient(90deg,#EEF3FF,#F6F8FF);border:1px solid #DCE5FB;color:#1E3A8A;font:600 11.5px/1.3 'Manrope'!important;letter-spacing:.12em;text-transform:uppercase;white-space:normal}
+.rbn i{font-size:14px;color:#2563EB}
+.qst{display:block}
+.ahead h2 .rbn{font-size:13px!important;margin-bottom:14px}
+
+.pv .rbn{margin-bottom:8px;padding:3px 12px 3px 9px}
+@media(max-height:700px){.pv .rbn{margin-bottom:6px}.pv .qq{margin-bottom:12px!important}.pv .fbk{margin-top:10px!important;padding:10px 12px!important}.pv .navr{margin-top:8px!important}}
+@media(max-width:600px){.pv .rbn{font-size:9.5px!important;letter-spacing:.08em;margin-bottom:5px;padding:2px 9px 2px 7px}.pv .rbn i{font-size:12px}}
+
+@media(max-width:600px){.pv .rbn{margin-bottom:4px}.pv .qq{margin-bottom:10px!important}.pv .qbox{padding:10px 12px!important;margin-bottom:10px!important}.pv .opt{padding-top:9px!important;padding-bottom:9px!important}}
 </style>`;
 const GM='<span class="lg dlg">Δ</span>';
 const ltTop=(right='')=>`<div class="ltop"><a class="brandmk" href="#">${GM}<div><b>Job Alike</b><span class="lsub">MATHEMATICS · AA</span></div></a>${right}</div>`;
@@ -1057,7 +1081,7 @@ function explore(){lightPage();
   $('#ag').onclick=()=>location.reload();const n=$('#nx');if(n)n.onclick=()=>go(`explore/${S.id}/${nextA.id}`);const b=$('#bk');if(b)b.onclick=()=>go('explore')};
  const P={};
  P.quiz=()=>{const D=A.d;let i=0,sc=0;
-  const show=()=>{const Q=D[i];el.innerHTML=`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${D.length}</span>${dots(D.length,i)}</div>${qbox(Q)}<div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+  const show=()=>{const Q=D[i];el.innerHTML=`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${D.length}</span>${dots(D.length,i)}</div>${qbox(Q)}<div class="qq">${qhtml(Q.q,A.id)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
    $$('.op',el).forEach(b=>b.onclick=()=>{if($('#fb').innerHTML)return;const k=+b.dataset.k,ok=k===Q.a;if(ok)sc++;$$('.op',el).forEach(x=>{const j=+x.dataset.k;if(j===Q.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
     $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct!':'Not quite.'}</b> ${esc(Q.e)}`);tone(ok?880:300,.15,ok?2:1);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next question <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(sc,D.length)}})};show()};
@@ -1252,7 +1276,7 @@ function host(){
   .qr{position:relative;display:flex;align-items:center;gap:22px;padding:24px 30px;border-radius:22px;background:var(--glass);border:1px solid var(--line);overflow:hidden;font-size:clamp(24px,2.6vw,40px);font-weight:600}
   .qr i{position:absolute;left:0;top:0;bottom:0;background:rgba(91,140,255,.22);transition:width .6s}.qr b,.qr span{position:relative}.qr b{font:600 22px 'Manrope';color:var(--gold);width:36px;flex:none}.qr .ct{margin-left:auto;font:600 28px 'Manrope'}
   .qr.ok{border-color:var(--mint);box-shadow:0 0 0 3px var(--mint)}.qr.ok i{background:rgba(53,214,160,.32)}.qr.no{opacity:.4}.qe{padding:18px 22px;border-radius:18px;background:rgba(255,197,66,.1);border:1px solid rgba(255,197,66,.45);font-size:21px}</style>
-  <div class="qz">${head(esc(Q.q),'',`<div class="count" id="qc">0<small>answered</small></div>`)}<div class="qo">${qbox(Q)}${Q.o.map((o,i)=>`<div class="qr ${rev?(i===Q.a?'ok':'no'):''}" data-i="${i}"><i style="width:0"></i><b>${'ABCD'[i]}</b><span>${esc(o)}</span><span class="ct"></span></div>`).join('')}${rev?`<div class="qe">${esc(Q.e)}</div>`:''}</div></div>`;
+  <div class="qz">${head(qhtml(Q.q,ST.a),'',`<div class="count" id="qc">0<small>answered</small></div>`)}<div class="qo">${qbox(Q)}${Q.o.map((o,i)=>`<div class="qr ${rev?(i===Q.a?'ok':'no'):''}" data-i="${i}"><i style="width:0"></i><b>${'ABCD'[i]}</b><span>${esc(o)}</span><span class="ct"></span></div>`).join('')}${rev?`<div class="qe">${esc(Q.e)}</div>`:''}</div></div>`;
   return{update:()=>{const sub=Object.values((T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r])||{}).map(Number),n=sub.length;$('#qc').firstChild.nodeValue=n;
    $$('.qr',el).forEach(r=>{const i=+r.dataset.i,c=sub.filter(x=>x===i).length;r.querySelector('i').style.width=(n?c/n*100:0)+'%';r.querySelector('.ct').textContent=n?c:''})}};
  };
@@ -1515,7 +1539,7 @@ async function phone([,room,enc]){
  const PA={};
  PA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r];const mine=()=>{const v=T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r]&&T.qa[ST.a][ST.r][pid];return v==null?null:+v};
   el.innerHTML=`<style>.po{display:grid;gap:10px}.po button{min-height:64px;text-align:left;display:flex;gap:12px;align-items:center;font-size:17px;padding:10px 16px}.po button b{font-family:'Manrope';color:var(--gold);width:22px;flex:none}.po button.on{border-color:var(--gold);background:rgba(255,197,66,.15)}.po button.ok{border-color:var(--mint);background:rgba(53,214,160,.2)}.po button.no{opacity:.45}</style>
-  <div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div>${qbox(Q)}<h2 style="font-size:23px;margin-top:6px">${esc(Q.q)}</h2></div><div class="po">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="hint" id="qh">Tap an answer</p>`;
+  <div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div>${qbox(Q)}<h2 style="font-size:23px;margin-top:6px">${qhtml(Q.q,ST.a)}</h2></div><div class="po">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="hint" id="qh">Tap an answer</p>`;
   const paint=()=>{const v=mine(),rev=ST.ph==='reveal';$$('.po button',el).forEach(b=>{const i=+b.dataset.i;b.className=rev?(i===Q.a?'ok':(i===v?'no on':'no')):(i===v?'on':'')});if(rev)$('#qh').textContent=Q.e};
   $$('.po button',el).forEach(b=>b.onclick=()=>{if(ST.ph==='reveal')return;NET.set(`${R}/qa/${ST.a}/${ST.r}/${pid}`,+b.dataset.i);buzz(15);tone(600,.08)});
   paint();return{update:paint};
