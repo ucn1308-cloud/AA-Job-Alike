@@ -70,6 +70,16 @@ body.lt .op.ok,.qr.ok,.po button.ok{background:#E6F7F0!important;border-color:#1
 .bc:hover .ic i,.sc:hover .ic i,.strip a:hover .ic i{display:inline-block;animation:hop .7s .1s ease both}
 .ctrl button:hover i,.ltop a:hover i,.pbar2 a:hover i,.navr button:hover i,.ins:hover i{display:inline-block;animation:wig .6s both}
 .bc:hover .go i{display:inline-block;animation:hop .6s ease infinite}
+
+.venue{display:inline-flex;gap:14px;align-items:center;padding:12px 22px 12px 12px;border-radius:22px;background:linear-gradient(120deg,#F2643D,#E0A21B);color:#fff;box-shadow:0 16px 40px rgba(242,100,61,.28);animation:rise .6s both}
+.venue .vi{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.22);font-size:28px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.venue:hover .vi{animation:wig .7s both}
+.venue b{display:block;font:700 clamp(18px,2.4vw,26px)/1.15 'Space Grotesk';letter-spacing:-.01em}.venue span:not(.vi){font-size:14px;opacity:.92;font-weight:600}
+.tline{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:26px}
+h1.t2{font-size:clamp(22px,3vw,34px)!important;line-height:1.15!important;margin:0!important;color:var(--ink);font-weight:600}
+.live{display:inline-flex;gap:8px;align-items:center;padding:8px 14px 8px 12px;border-radius:999px;background:#fff;border:1px solid rgba(242,100,61,.35);color:#E0482A;font:700 14px 'JetBrains Mono';letter-spacing:.14em;box-shadow:0 8px 22px rgba(242,100,61,.18)}
+.live .ti{font-size:18px;animation:bc 1.6s ease-in-out infinite}
+.ld{position:relative;width:10px;height:10px;border-radius:50%;background:#F2643D}.ld i{position:absolute;inset:0;border-radius:50%;background:#F2643D;animation:ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{75%,100%{transform:scale(2.8);opacity:0}}@keyframes bc{50%{opacity:.45}}
 </style>
 </head>
 <body>
@@ -559,13 +569,14 @@ body.lt .op.ok,.qr.ok,.po button.ok{background:#E6F7F0!important;border-color:#1
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
+const LIVE=`<span class="live"><span class="ld"><i></i></span><i class="ti ti-broadcast"></i>LIVE</span>`;
 const confetti=()=>{const C=['#ffc542','#ff5c4d','#35d6a0','#5b8cff','#fff'];for(let k=0;k<70;k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[k%5];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}};
 function lightPage(){document.body.classList.add('lt');addEventListener('hashchange',()=>location.reload())}
 
 function landing(){lightPage();
  const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><h3>${t}</h3><div class="sm">${sm}</div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
  $('#app').innerHTML=LTCSS+`<div class="lw">${ltTop()}
- <section class="hero"><span class="kick2"><i class="ti ti-sparkles"></i> SAIBSA DP Job Alike · 23 Jan 2027</span><h1>Maths AA,<br><span>live.</span></h1></section>
+ <section class="hero"><div class="venue"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · Saturday 23 January 2027</span></div></div><div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div></section>
  <div class="big3">${T('#explore','compass','linear-gradient(135deg,#1fb985,#0d6e51)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#ff6a4d,#c93d22)','Host','For the facilitator')}</div>
  <div class="strip">${EXS.map((x,k)=>`<a href="#explore/${x.id}" style="animation-delay:${.3+k*.06}s"><span class="ic" style="background:${x.c}"><i class="ti ti-${x.i}"></i></span><b>${x.t}</b><span>${esc(x.n)}</span></a>`).join('')}</div></div>`;
 }
@@ -691,8 +702,8 @@ function host(){
  setup();
  function setup(){
   app.innerHTML=`<div class="setup"><div class="box"><div>
-   <div class="kick">SAIBSA DP Job Alike · 23 January 2027</div>
-   <h1 style="margin:14px 0 18px">Maths AA,<br><span class="shine">live.</span></h1>
+   
+   <div class="venue" style="margin:14px 0 18px"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · 23 January 2027</span></div></div><div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div>
    </div>
    <div class="card glass"><h3 style="font-size:24px">Start the room</h3>
    <button class="b-coral big" id="live">Start the live room</button>
