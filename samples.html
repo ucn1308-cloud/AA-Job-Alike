@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Δ Live · design samples</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="lib/tabler/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#14213D;font:15px/1.5 Inter,sans-serif}
+.sec{max-width:1100px;margin:0 auto;padding:44px 24px}.sec h2{font:600 13px Manrope;letter-spacing:.2em;text-transform:uppercase;color:#7A8497;margin:0 0 6px}.sec p.d{color:#6B7385;margin:0 0 26px}
+/* 1 timeline now */
+.agenda{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;position:relative}
+.ag{position:relative;display:grid;justify-items:center;text-align:center;gap:8px;align-content:start}
+.ag .nd{position:relative;z-index:1;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;font-size:21px;border:1px solid transparent}
+.ag b{font:600 12px Manrope;color:#1D4ED8;letter-spacing:.04em;margin-top:8px}.ag span.t{font:500 13px/1.45 Manrope}.ag.br span.t{color:#6B7385;font-weight:400}
+.ag:not(:last-child)::after{content:'';position:absolute;top:22px;left:calc(50% + 25px);width:calc(100% + 8px - 50px);height:2px;background:#DCE5F5}
+.ag.done:not(:last-child)::after{background:linear-gradient(90deg,var(--c),var(--n))}
+.ag.done .nd{opacity:.55}.ag.done span.t{color:#9AA2B1}
+.ag.now .nd{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 18%,transparent),0 10px 24px color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.12);animation:pulse 2.4s ease-in-out infinite}
+.ag.now::before{content:'NOW';position:absolute;top:-30px;font:700 10.5px Manrope;letter-spacing:.16em;color:#fff;background:var(--c);padding:3px 9px;border-radius:999px}
+.ag.now span.t{font-weight:600}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--c) 6%,transparent),0 10px 24px color-mix(in srgb,var(--c) 40%,transparent)}}
+/* 2 logos */
+.logos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.lg{border:1px solid #E8EBF2;border-radius:22px;padding:34px 20px;display:grid;justify-items:center;gap:14px}
+.lg .k{font:600 11px Manrope;letter-spacing:.18em;color:#9AA2B1}
+.wm{display:flex;align-items:center;gap:12px}.wm b{font:600 22px Manrope;letter-spacing:-.02em}.wm small{display:block;font:600 10px Manrope;letter-spacing:.22em;color:#7A8497}.wm .bl{color:#2563EB}
+/* 5 og */
+.og{width:1100px;height:578px;border-radius:24px;overflow:hidden;position:relative;background:#fff;border:1px solid #E8EBF2;box-shadow:0 30px 70px rgba(15,30,69,.12)}
+.og .bl1,.og .bl2,.og .bl3{position:absolute;border-radius:50%;filter:blur(60px)}.og .bl1{width:520px;height:520px;left:-120px;top:-160px;background:#CFE0FF}.og .bl2{width:460px;height:460px;right:-100px;bottom:-180px;background:#E3DCFF}.og .bl3{width:300px;height:300px;right:240px;top:-120px;background:#D4F2EA}
+.og .in{position:relative;height:100%;padding:56px 64px;display:flex;flex-direction:column}
+.og .top{display:flex;justify-content:space-between;align-items:center}.og .vq{display:flex;gap:9px;align-items:center;color:#5B6475;font:500 17px Manrope}
+.og h1{font:700 76px/1 Manrope;letter-spacing:-.035em;margin:auto 0 10px;color:#0F1E45}.og h1 span{color:#2563EB}
+.og .sub{font:400 26px Manrope;color:#374151}.og .row{display:flex;gap:14px;margin-top:34px}.og .row i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.og .wa{position:absolute;right:56px;bottom:52px;font:600 15px Manrope;color:#1D4ED8;display:flex;gap:8px;align-items:center}
+.wa-card{width:420px;border-radius:12px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden;font:14px Inter}.wa-card img{width:100%;display:block}.wa-card div{padding:10px 12px;background:#F0F2F5}.wa-card b{display:block}.wa-card small{color:#667781}
+.chat{background:#EFEAE2;border-radius:20px;padding:24px;display:flex;justify-content:flex-end}
+</style></head><body>
+<section class="sec" id="s1"><h2>1 · Now on the timeline</h2><p class="d">On the day the timeline follows the clock. Example: 12:45 pm.</p>
+<div style="padding-top:34px" class="agenda" id="ag"></div></section>
+<section class="sec" id="s2"><h2>2 · Logo options</h2><p class="d">Fine-line marks with a calm wordmark.</p>
+<div class="logos">
+ <div class="lg"><svg width="86" height="86" viewBox="0 0 86 86"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="86" height="86" rx="24" fill="url(#g1)"/><path d="M43 20 L66 62 H20 Z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M47 36c-3-3-6 0-6 4l-1 14c0 4-3 6-6 3" fill="none" stroke="#9CC4FF" stroke-width="2" stroke-linecap="round"/></svg>
+  <div class="wm"><div><b>Job <span class="bl">Alike</span></b><small>MATHS AA · SAIBSA</small></div></div><div class="k">OPTION 1 · DELTA AND INTEGRAL</div></div>
+ <div class="lg"><svg width="86" height="86" viewBox="0 0 86 86"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F05A3C"/><stop offset=".3" stop-color="#F2A20C"/><stop offset=".55" stop-color="#2F6FED"/><stop offset=".8" stop-color="#8B5CF6"/><stop offset="1" stop-color="#10A37F"/></linearGradient></defs><circle cx="43" cy="43" r="38" fill="none" stroke="url(#g2)" stroke-width="3"/><path d="M43 24 L61 58 H25 Z" fill="none" stroke="#0F1E45" stroke-width="2.4" stroke-linejoin="round"/></svg>
+  <div class="wm"><div><b>Δ Live</b><small>JOB ALIKE · 2027</small></div></div><div class="k">OPTION 2 · SESSION-COLOUR RING</div></div>
+ <div class="lg"><svg width="86" height="86" viewBox="0 0 86 86"><rect x="1" y="1" width="84" height="84" rx="24" fill="#fff" stroke="#E3E8F2"/><g fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M18 60 Q32 20 43 40 T68 26" stroke="#2563EB"/><path d="M18 60 L68 60" stroke="#C9D3E6"/><path d="M18 60 L18 20" stroke="#C9D3E6"/></g><circle cx="43" cy="40" r="4" fill="#F05A3C"/></svg>
+  <div class="wm"><div><b>Job Alike</b><small>MATHEMATICS · AA</small></div></div><div class="k">OPTION 3 · GRAPH MARK</div></div>
+</div></section>
+<section class="sec" id="s5"><h2>5 · Link preview card</h2><p class="d">What teachers see when you share the link on WhatsApp or email.</p>
+<div class="og" id="og"><span class="bl1"></span><span class="bl2"></span><span class="bl3"></span><div class="in">
+ <div class="top"><div class="wm"><svg width="54" height="54" viewBox="0 0 86 86"><rect width="86" height="86" rx="24" fill="url(#g1)"/><path d="M43 20 L66 62 H20 Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg><div><b style="font-size:20px">Job <span class="bl">Alike</span></b><small>MATHS AA · SAIBSA</small></div></div>
+ <div class="vq"><i class="ti ti-building-community" style="font-size:22px;color:#8A93A6"></i>Shiv Nadar School, Greater Noida</div></div>
+ <h1>SAIBSA DP <span>Job Alike</span></h1><div class="sub">Mathematics: Analysis and Approaches · Saturday 23 January 2027</div>
+ <div class="row"><i style="background:#F05A3C" class="ti ti-books"></i><i style="background:#F2A20C" class="ti ti-bulb"></i><i style="background:#2F6FED" class="ti ti-clipboard-check"></i><i style="background:#8B5CF6" class="ti ti-puzzle"></i><i style="background:#10A37F" class="ti ti-certificate"></i></div>
+ <div class="wa"><i class="ti ti-player-play"></i> Tap to join the live session</div></div></div>
+</section>
+<script>
+const AG=[['8:00','Registration and breakfast','coffee','#C2410C',0],['9:05','Plenary','users-group','#0E7490',0],['10:30','Curriculum, TOK and ATL','books','#F05A3C',1],['11:30','EE and teaching ideas','bulb','#F2A20C',1],['12:30','Papers 1 and 2','clipboard-check','#2F6FED',1],['1:30','Lunch','tools-kitchen-2','#B45309',0],['2:25','Paper 3','puzzle','#8B5CF6',1],['3:30','The IA','certificate','#10A37F',1],['4:30','Tea and depart','cup','#BE185D',0]];
+const NOW=4;document.getElementById('ag').innerHTML=AG.map((x,k)=>`<div class="ag ${x[4]?'':'br'} ${k<NOW?'done':k===NOW?'now':''}" style="--c:${x[3]};--n:${(AG[k+1]||x)[3]}"><span class="nd" style="${x[4]?`background:${x[3]}`:`color:${x[3]};background:linear-gradient(${x[3]}14,${x[3]}14),#fff;border-color:${x[3]}33`}"><i class="ti ti-${x[2]}"></i></span><b>${x[0]}</b><span class="t">${x[1]}</span></div>`).join('');
+</script></body></html>
