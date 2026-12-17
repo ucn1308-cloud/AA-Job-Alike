@@ -251,6 +251,31 @@ const WSEED=[
  {p:'HL Paper 3, Q2 (curves r = a + b sin θ). Write an EE or IA research question.',m:'How does the ratio a : b change the shape and the enclosed area of the curve r = a + b sin θ?'},
  {p:'HL Paper 2, Q9 (a circle rotated about the y-axis). Write an IA idea a student could make their own.',m:'How closely does the volume of a torus predict the volume of a real bangle or bagel, measured by water displacement?'},
  {p:'SL Paper 2 (Variant 3), Q8: clinic waiting times and missed appointments. Write an IA question using local data.',m:'Can a normal model of waiting times and a binomial model of no-shows decide how many appointments a clinic should book each day?'}];
+const QHL1=[
+ {q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
+ {q:'HL Paper 1, Q8: a polynomial with real coefficients has roots i, a − i and 2 + bi. What helped most?',o:['Writing down the conjugate roots first','Working with only the three roots given','Expanding the polynomial fully'],a:0,e:'Students who first found the other roots generally did well. Those who used only the three roots given made little progress.'},
+ {q:'HL Paper 1, Q9: v = (a·c)b − (a·b)c. Why is v·a = 0?',o:['a·c and a·b are scalars, so v·a = (a·c)(a·b) − (a·b)(a·c) = 0','Because v is a vector product','It can only be shown in components'],a:0,e:'The report says many mixed up the scalar product, the vector product and ordinary multiplication. Components work but take far longer.'},
+ {q:'HL Paper 1, Q10(c) (also SL Q8(c)): show that the tangent at x = −3 passes through P, the y-intercept. What was the missing idea?',o:['The tangent is horizontal, so it is y = f(−3), and f(−3) = d','The tangent needs f″(−3)','P is a point of inflexion'],a:0,e:'The report says few students understood that f(−3) was needed. Once f(−3) = d, the line y = d passes through P(0, d).'},
+ {q:'HL Paper 1, Q11(a): prove a trigonometric identity. What does the report insist on?',o:['Start from one side and work to the other','Do the same to both sides, like an equation','Check it for a few values of θ'],a:0,e:'An identity is not an equation. Work with one side independently of the other.'},
+ {q:'HL Paper 1, Q11(b): which errors does the report name in solving the equation?',o:['Cancelling a factor, and losing ± when square-rooting','Working in degrees','Using the wrong formula booklet'],a:0,e:'Cancelling a factor loses solutions, and so does forgetting ±. Clear working prevented both.'},
+ {q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'}];
+const QSL1C=[
+ {q:'SL Paper 1 (Variant 3), Q5: d/dx(x⁴ − sin 4x) = 4(x³ − cos 4x). Hence find ∫(x⁴ − sin 4x)³(x³ − cos 4x) dx.',o:['(x⁴ − sin 4x)⁴ / 16 + C','(x⁴ − sin 4x)⁴ / 4 + C','(x⁴ − sin 4x)⁴ + C','4(x⁴ − sin 4x)⁴ + C'],a:0,e:'With u = x⁴ − sin 4x the integral is ¼∫u³ du = u⁴/16 + C. Few reached this, mostly because part (a) had already lost the 4.'},
+ {q:'SL Paper 1 (Variant 3), Q7(b): f(x) = −(x + 2)(x − 4) has vertex (1, 9). “Write down” h and k in f(x) = −(x − h)² + k. Fastest way?',o:['Read h = 1 and k = 9 from the vertex','Expand and complete the square','Use the quadratic formula'],a:0,e:'“Write down” means little or no working. Many expanded and completed the square, wasting time.'},
+ {q:'Same question, (d)(ii): −x² + 2x + 8 − p = 0 has two distinct positive real roots. Which values of p?',o:['8 < p < 9','p < 9','0 < p < 9','p > 8'],a:0,e:'The equation is f(x) = p. The line y = p meets the graph twice with x > 0 when it lies between the y-intercept 8 and the vertex 9. Few saw this; most tried the discriminant.'},
+ {q:'SL Paper 1 (Variant 3), Q8(a): which line is correct?',o:['1 − cos 2x = 1 − (1 − 2sin²x) = 2sin²x','1 − cos 2x = 1 − 1 − 2sin²x = −2sin²x'],a:0,e:'The report gives the version without brackets as a frequent error.'},
+ {q:'Same question, (b): what most often lost the sketch marks?',o:['Curves drawn as straight segments, so sine and cosine looked alike','Missing the domain 0 < x < π','Axes with no labels'],a:0,e:'Many “curves” were straight line segments, so the two graphs could not be told apart.'},
+ {q:'SL Paper 1 (Variant 3), Q9(c): find the normal to y = h(x) at x = 1. What were the common errors?',o:['Finding the tangent instead, or leaving the gradient in terms of x','Using the quotient rule','Using the product rule'],a:0,e:'The gradient must be a number: −1 ÷ h′(1).'}];
+const QSL2C=[
+ {q:'SL Paper 2 (Variant 3), Q1: the regression line of race time on leg length. What cost marks?',o:['Using two points for the gradient, and carrying rounded values into (c)','Using the GDC regression feature','Giving r to 3 significant figures'],a:0,e:'Use the regression feature and keep full values until the end.'},
+ {q:'Q2: a cliff seen at 15° and then at 40°, 70 m closer. How should students finish?',o:['GDC solver, with tan 15° and tan 40° unrounded','Round tan 15° to 0.27 first','Draw a scale diagram'],a:0,e:'Many could not use the Solver, and rounding tan 15° and tan 40° early cost accuracy marks.'},
+ {q:'Q3: V = 5 + 20e^(−kt). What is the initial volume?',o:['25 m³','5 m³','20 m³'],a:0,e:'V(0) = 5 + 20 = 25. Students who said 5 got a negative k, and then ignored the sign to get a positive time.'},
+ {q:'Q4(c): E(X) for a distribution given in a table. What earned no marks?',o:['E(X) = np','E(X) = Σ x P(X = x)'],a:0,e:'X is not binomial, so np does not apply.'},
+ {q:'Q5: sector area 50 cm² and perimeter 40 cm lead to θ² − 12θ + 4 = 0. Which θ?',o:['0.343','11.7','Both'],a:0,e:'The angle is acute, so θ = 6 − √32 ≈ 0.343. Some gave 11.656. Another error: using only the arc, 40 = Rθ, for the perimeter.'},
+ {q:'Q6(a): maximum displacement from v(t) on 0 ≤ t ≤ 6. Integrate over which interval?',o:['From t = 0 to where v(t) = 0','From 0 to 6','From 0 to where v is largest'],a:0,e:'A common error was integrating over the whole domain. Integrating v(t) by hand instead of with the GDC also caused errors.'},
+ {q:'Q7(d)(i): “Find the minimum value of A.” What did many give instead?',o:['The value of x where A is smallest','A negative area','The second derivative'],a:0,e:'The minimum value is A itself. Many also found the derivatives by hand instead of using the GDC.'},
+ {q:'Q8(a): the GDC gives σ = 3.0977… What should be written?',o:['3.10','3.1','3'],a:0,e:'Three significant figures is 3.10. The report says 3.1 lost the mark.'},
+ {q:'Q9(c)(ii): 41r² − 50r + 9 = 0. Which value of r?',o:['0.220','0.219','0.220 or 1','1'],a:0,e:'r = 9/41 = 0.2195…, so 0.220. Many wrote 0.219, and some kept r = 1, but a sum to infinity needs |r| < 1.'}];
 const SESS=['Start','10:30','11:30','12:30','2:25','3:30'];
 const ACTS=[
  {id:'lobby',n:'Lobby',k:'Join',s:0},
@@ -265,6 +290,9 @@ const ACTS=[
  {id:'ghost',n:'Ghost Curves',k:'11:30 · Teaching ideas',r:4,s:2},
  {id:'ideas',type:'wall',n:'Ideas wall',k:'11:30 · Sharing resources',s:2,data:WIDEAS},
  {id:'real',type:'quiz',n:'Predict the May 2026 report',k:'12:30 · Papers 1 and 2',s:3,data:QREAL},
+ {id:'hl1',type:'quiz',n:'HL Paper 1, question by question',k:'12:30 · Papers 1 and 2',s:3,data:QHL1},
+ {id:'sl1c',type:'quiz',n:'SL Paper 1 (Variant 3)',k:'12:30 · Papers 1 and 2',s:3,data:QSL1C},
+ {id:'sl2c',type:'quiz',n:'SL Paper 2 (Variant 3)',k:'12:30 · Papers 1 and 2',s:3,data:QSL2C},
  {id:'qp12',type:'quiz',n:'Report quiz',k:'12:30 · Papers 1 and 2',s:3,data:QP12},
  {id:'mark',n:'Mark it like an examiner',k:'12:30 · Papers 1 and 2',r:3,s:3},
  {id:'spot',n:'Spot the error',k:'12:30 · Papers 1 and 2',r:4,s:3},
@@ -313,6 +341,11 @@ const MARK=[
   L:[{x:String.raw`15000\left(1+\tfrac{4.8}{100\times4}\right)^{4\times5}`,s:[['M1',1,'Correct substitution: quarterly, 20 periods.']]},
      {x:String.raw`=19041.5`,s:[['A1',0,'Not to the nearest dollar: the answer is $19 042.']]}],
   note:'The report says this was the most common lost mark in Q10(a), along with using 1 or 3 periods a year instead of 4.'},
+ {t:'Three significant figures',p:'May 2026 SL Paper 2 (Variant 3), Q8(a) · GDC paper',q:String.raw`Waiting times $T\sim N(\mu,\sigma^2)$: $P(T<20)=0.038$ and $P(T>30)=0.073$. Find $\mu$ and $\sigma$.`,
+  L:[{x:String.raw`\dfrac{20-\mu}{\sigma}=-1.774,\ \ \dfrac{30-\mu}{\sigma}=1.454`,s:[['M1',1,'Uses inverse normal z-values, not probabilities.'],['A1',1,'Both equations correct.']]},
+     {x:String.raw`\mu=25.5`,s:[['A1',1,'Correct.']]},
+     {x:String.raw`\sigma=3.1`,s:[['A1',0,'Only 2 significant figures: σ = 3.10.']]}],
+  note:'The report names σ = 3.1 as a lost mark, along with probabilities put into the equations instead of z-values.'},
  {t:'Integration by parts',p:'Paper 1 style · 4 marks',q:String.raw`Find $\displaystyle\int x\,e^{2x}\,dx$.`,
   L:[{x:String.raw`u=x,\ \ \dfrac{dv}{dx}=e^{2x}`,s:[['M1',1,'Valid choice of u and dv/dx, with an attempt at parts.']]},
      {x:String.raw`=\dfrac{x}{2}e^{2x}-\displaystyle\int\tfrac12 e^{2x}\,dx`,s:[['A1',1,'Correct first stage.']]},
@@ -337,6 +370,9 @@ const AUT=[
  {t:'Multiply or divide by i?',q:String.raw`May 2026 HL Paper 2, Q8(c): the roots of $z^3=64$ are $4$ and $-2\pm2\sqrt3\,i$. Solve $(iz)^3=64$.`,l:[String.raw`\text{Let } w=iz,\ \ w^3=64`,String.raw`w=4,\ -2\pm2\sqrt3\,i`,String.raw`z=iw`,String.raw`z=4i,\ \dots`],d:2,c:'If w = iz then z = w ÷ i = −iw. The solutions are −4i and ±2√3 + 2i. The report says many students multiplied by i instead of dividing.'},
  {t:'The boat in the wrong year',q:String.raw`May 2026 HL Paper 2, Q10(d): from 1 January 2026, Lavinia's money and the falling price of the boat meet. In which year does she buy it?`,l:[String.raw`15000(1.012)^{4n}=28000(0.9365)^n`,String.raw`n=5.507\ldots\ \text{(GDC)}`,String.raw`n\approx6`,String.raw`2026+6=2032`],d:2,c:'5.5 years after 1 January 2026 is in the middle of 2031, so the answer is 2031. Both Paper 2 reports single out rounding n to 6 and answering 2032.'},
  {t:'Working backwards',q:String.raw`In the style of SL Paper 1 (Variant 3), Q4(a): given $\log_3 p=3+\log_3 r$, show that $p=27r$.`,l:[String.raw`\text{Let } p=27r`,String.raw`\log_3 p=\log_3 27+\log_3 r`,String.raw`=3+\log_3 r\ \ \checkmark`],d:0,c:'The first line assumes the result. Start from what is given: log₃ p − log₃ r = 3, so p ÷ r = 3³ = 27. The report says many lost marks by working backwards like this.'},
+ {t:'At least 13',q:String.raw`May 2026 SL Paper 2 (Variant 3), Q8(b)(i): $Y\sim B(20,\,0.826)$. Find $P(Y\ge13)$.`,l:[String.raw`Y\sim B(20,\,0.826)`,String.raw`P(Y\ge13)=1-P(Y\le13)`,String.raw`=1-0.0457`,String.raw`=0.954`],d:1,c:'P(Y ≥ 13) = 1 − P(Y ≤ 12) = 0.985. The report says many students used P(Y ≤ 13).'},
+ {t:'The vanishing 4',q:String.raw`May 2026 SL Paper 1 (Variant 3), Q5(a): $y=x^4-\sin4x$. Find $\dfrac{dy}{dx}$.`,l:[String.raw`\dfrac{d}{dx}(x^4)=4x^3`,String.raw`\dfrac{d}{dx}(\sin4x)=\cos4x`,String.raw`\dfrac{dy}{dx}=4x^3-\cos4x`],d:1,c:'The chain rule gives 4 cos 4x, so dy/dx = 4(x³ − cos 4x): exactly the factor part (b) needs. The report says most students left out the 4.'},
+ {t:'The obtuse angle',q:String.raw`May 2026 SL Paper 2 (Variant 3), Q5: an acute sector angle $\theta$ has area $50$ and perimeter $40$. Find $\theta$.`,l:[String.raw`\tfrac12R^2\theta=50,\ \ 2R+R\theta=40`,String.raw`\theta^2-12\theta+4=0`,String.raw`\theta=0.343 \text{ or } 11.66`,String.raw`\theta=11.66`],d:3,c:'The angle is acute, so θ = 0.343. The report says some students gave 11.656.'},
  {t:'The missing three',q:String.raw`Differentiate $y = \sin^2(3x)$.`,l:[String.raw`y = (\sin 3x)^2`,String.raw`\dfrac{dy}{dx} = 2\sin 3x\cos 3x`,String.raw`= \sin 6x`],d:1,c:'The chain rule stopped one layer too early: the 3 from the inner function is missing. The answer is 3 sin 6x. Dropping this factor was reported in the May 2026 SL Paper 1 report.'},
  {t:'The independence impostor',q:String.raw`$P(A)=0.4,\ P(B)=0.5$, and $A$, $B$ are mutually exclusive. Find $P(A\cup B)$.`,l:[String.raw`P(A\cap B) = 0.4 \times 0.5 = 0.2`,String.raw`P(A\cup B) = 0.4 + 0.5 - 0.2`,String.raw`= 0.7`],d:0,c:'Mutually exclusive was treated as independent. For mutually exclusive events P(A ∩ B) = 0, so the answer is 0.9. This confusion appears in the May 2026 SL Paper 2 report.'},
  {t:'The negative distance',q:String.raw`$v(t) = t^2 - 4$ m/s for $0 \le t \le 3$. Find the total distance travelled.`,l:[String.raw`\text{distance} = \int_0^3 (t^2 - 4)\,dt`,String.raw`= \Big[\tfrac{t^3}{3} - 4t\Big]_0^3 = 9 - 12`,String.raw`= -3,\ \text{so distance} = 3\text{ m}`],d:0,c:'Displacement was used instead of distance. The particle turns at t = 2, so integrate |v|: the distance is 23/3 ≈ 7.67 m.'},
@@ -402,6 +438,9 @@ const EXS=[
   {k:'ghost',id:'ghost',n:'Sketch the derivative',i:'math-function',b:'Draw f′(x) with your finger, then see how close you were.'}]},
  {id:'s3',t:'12:30',n:'Papers 1 and 2',i:'clipboard-check',c:'#2F6FED',acts:[
   {k:'quiz',id:'real',n:'Predict the May 2026 report',i:'report-search',d:QREAL,b:'Ten real questions from the May 2026 papers. Guess what the examiners saw.'},
+  {k:'quiz',id:'hl1',n:'HL Paper 1, question by question',i:'file-text',d:QHL1,b:'Seven questions from the May 2026 HL Paper 1 and what the report says.'},
+  {k:'quiz',id:'sl1c',n:'SL Paper 1 (Variant 3)',i:'file-text',d:QSL1C,b:'Six questions from the May 2026 SL Paper 1, Variant 3.'},
+  {k:'quiz',id:'sl2c',n:'SL Paper 2 (Variant 3)',i:'file-text',d:QSL2C,b:'Nine questions from the May 2026 SL Paper 2, Variant 3.'},
   {k:'quiz',id:'qp12',n:'What the May 2026 reports found',i:'zoom-question',d:QP12,b:'Six questions built on the examiners’ findings.'},
   {k:'mark',id:'mark',n:'Mark like an examiner',i:'checkbox',b:'Award or withhold each mark on real May 2026 questions, then compare.'},
   {k:'spot',id:'spot',n:'Spot the error',i:'target',b:'Find the first wrong line, in errors the May 2026 examiners saw.'}]},
@@ -628,7 +667,7 @@ function host(){
  const pcol=id=>TEAMS[((T.players&&T.players[id]&&T.players[id].tm)||0)%3].c;
  const total=id=>sum(Object.values((T.pts&&T.pts[id])||{}).map(Number));
  const setStage=o=>NET.set(R()+'/stage',{...ST,...o,t:Date.now()});
- const ICON={lobby:'qrcode',conf:'chart-line',swarm:'arrows-move',q2029:'sparkles',unit:'writing',atl:'brain',tok:'bulb-filled',seed:'seeding',real:'report-search',ee:'pencil',ghost:'math-function',ideas:'bulb',qp12:'zoom-question',mark:'checkbox',spot:'target',qp3:'zoom-question',proof:'puzzle',qia:'scale',ia:'certificate',qs:'flame',board:'trophy',finale:'award'};
+ const ICON={lobby:'qrcode',conf:'chart-line',swarm:'arrows-move',q2029:'sparkles',unit:'writing',atl:'brain',tok:'bulb-filled',seed:'seeding',real:'report-search',hl1:'file-text',sl1c:'file-text',sl2c:'file-text',ee:'pencil',ghost:'math-function',ideas:'bulb',qp12:'zoom-question',mark:'checkbox',spot:'target',qp3:'zoom-question',proof:'puzzle',qia:'scale',ia:'certificate',qs:'flame',board:'trophy',finale:'award'};
  const GRP=x=>['lobby','conf','qs','board','finale'].includes(x.id)?0:x.s;
  const GN=['Start and all day','10:30 · Curriculum, unit planning, TOK, ATL','11:30 · EE, resources, teaching ideas','12:30 · Papers 1 and 2','2:25 · Paper 3','3:30 · Internal assessment'];
  function closeOv(){const o=$('#ov');if(o)o.remove()}
