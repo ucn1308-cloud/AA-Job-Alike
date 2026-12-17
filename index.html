@@ -206,6 +206,25 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .ank{font:600 12px 'Manrope';letter-spacing:.2em;text-transform:uppercase;color:#7A8497;margin-top:10px}.anm{font:600 40px/1.1 'Manrope';letter-spacing:-.02em;color:#0F1E45}
 .ansh{justify-self:start;min-height:38px!important;font-size:14px!important;display:inline-flex;gap:6px;align-items:center;border-radius:999px!important}
 .anl{display:flex;gap:12px;align-items:center;margin-top:20px;padding:12px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E2FB;color:#1E3A8A;font-size:17px;max-width:560px}.anl i{font-size:26px;color:#2563EB}.anl b{font-weight:600}
+.qbt{display:grid;gap:5px;min-width:0}.qp{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:baseline}.ql{color:#1D4ED8;font-weight:600}
+
+.pv{padding-top:10px!important;padding-bottom:10px!important}.pv .pbar2{margin-bottom:12px!important}
+@media(max-height:700px) and (min-width:1000px){.pv .card2{padding:16px 22px!important}.pv .op{min-height:46px!important}.pv .opts{gap:9px!important}}
+@media(max-width:600px){.pv .qbox{font-size:12px!important}.pv .opts{gap:6px!important}.pv .op{min-height:40px!important;font-size:14px!important}.pv .qq{font-size:15.5px!important;margin-bottom:8px!important}.pv .fbk{font-size:12.5px!important;margin-top:8px!important}.pv .pbar2{margin-bottom:8px!important}}
+/* white and grey premium */
+:root{--bg:#F5F5F7}
+html,html:has(body.home){background:#F5F5F7!important}
+body::before,body.lt::before{display:none!important}
+.card2,.bc,.sc,.strip a,.op,.qr,.hubb,.po button,.glass{background:#FFFFFF!important;border-color:#E6E6EA!important;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.05)!important}
+.qbox{background:#F7F7F9!important;border-left-color:#9CA3AF!important}.qbox i,.ql{color:#4B5563!important}
+.ins{background:#F2F2F4!important;border-color:#E4E4E8!important;color:#374151!important}.ins i{color:#6B7280!important}
+.ag .nd{box-shadow:0 1px 2px rgba(17,24,39,.06),0 6px 16px rgba(17,24,39,.06)}
+.ag:not(:last-child)::after{background:#D9DBE1!important}
+.ctrl{background:#FFFFFF!important;border-top-color:#E6E6EA!important}
+#wel{background:radial-gradient(70% 60% at 50% 45%,#FFFFFF 0%,#F3F3F5 70%,#EBEBEE 100%)!important}
+
+body.home{background:transparent!important}html:has(body.home){background:#F5F5F7!important}
+.wv{background:#FFFFFF!important;color:#1F2937!important;border:1px solid #E3E3E8;box-shadow:0 6px 18px rgba(17,24,39,.06)!important}.wv i{color:#6B7280}
 </style>
 </head>
 <body>
@@ -282,7 +301,9 @@ canvas.full{width:100%;height:100%;display:block}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex=(s,d)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):esc(s)}catch(e){return esc(s)}};
-const qbox=Q=>Q&&Q.s?`<div class="qbox"><i class="ti ti-file-text"></i><div><b>The question</b>${mixed(Q.s)}</div></div>`:'';
+const qparts=t=>{const segs=String(t).split(/(\$[^$]+\$)/g).map(x=>x.startsWith('$')?x:x.replace(/\s\(([a-h])\)\s/g,'\u0001($1) '));const parts=segs.join('').replace(/^\(([a-h])\)\s/,'\u0001($1) ').split('\u0001').filter(x=>x.trim());
+ return parts.map(x=>{const m=x.match(/^\(([a-h])\)\s([\s\S]*)$/);return m?`<div class="qp"><span class="ql">(${m[1]})</span><div>${mixed(m[2])}</div></div>`:`<div class="qp0">${mixed(x)}</div>`}).join('')};
+const qbox=Q=>Q&&Q.s?`<div class="qbox"><i class="ti ti-file-text"></i><div class="qbt"><b>The question</b>${qparts(Q.s)}</div></div>`:'';
 const mixed=s=>String(s).split(/(\$[^$]+\$)/g).map(p=>p.startsWith('$')&&p.endsWith('$')&&p.length>1?tex(p.slice(1,-1)):esc(p)).join('');
 const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
@@ -808,6 +829,44 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .brand2{gap:10px}.brand2 .gm{width:38px;height:38px}.brand2 span{font:600 20px 'Manrope';letter-spacing:-.02em}
 
 .ltop a.brandmk{margin-left:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+.qbt{display:grid;gap:5px;min-width:0}.qp{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:baseline}.ql{color:#1D4ED8;font-weight:600}
+.pv .card2{padding:22px 26px!important}
+.pv .qbox{padding:14px 18px!important;margin:10px 0 18px!important;line-height:1.6!important;font-size:15px!important}
+.pv .qq{margin:0 0 18px!important;line-height:1.4!important}
+.pv .opts{gap:12px!important}.pv .op{min-height:52px!important;padding:10px 16px!important}
+.pv .fbk{margin-top:16px!important}.pv .navr{margin-top:14px!important}
+.pv .pbar2{margin-bottom:18px!important}
+@media(max-width:600px){.pv .card2{padding:14px 14px!important}.pv .qbox{padding:10px 12px!important;font-size:13px!important;line-height:1.5!important;margin:6px 0 10px!important}.pv .qq{margin:0 0 10px!important}.pv .opts{gap:8px!important}.pv .op{min-height:42px!important;padding:6px 11px!important}.pv .fbk{margin-top:10px!important}.pv .navr{margin-top:8px!important}.qbt{gap:3px}}
+
+@media(min-width:1000px){
+.pv{max-width:1180px!important}
+.pv .card2:has(.qbox){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:30px;align-items:start}
+.pv .card2:has(.qbox)>.row{grid-column:1/-1;margin-bottom:6px}
+.pv .card2:has(.qbox)>.qbox{grid-column:1;grid-row:2/span 4;margin:6px 0 0!important;align-self:stretch}
+.pv .card2:has(.qbox)>:not(.row):not(.qbox){grid-column:2}
+.pv .card2:has(.qbox) .opts{grid-template-columns:1fr!important}
+.pv .card2:has(.qbox) .qq{margin-top:6px!important}
+}
+@media(max-width:600px){.pv .qbox{font-size:12.5px!important;line-height:1.45!important}.qbt{gap:1px!important}.pv .qq{font-size:16px!important}.pv .navr button{min-height:38px!important}.pv .fbk{padding:8px 10px!important;font-size:13px!important}}
+
+.pv{padding-top:10px!important;padding-bottom:10px!important}.pv .pbar2{margin-bottom:12px!important}
+@media(max-height:700px) and (min-width:1000px){.pv .card2{padding:16px 22px!important}.pv .op{min-height:46px!important}.pv .opts{gap:9px!important}}
+@media(max-width:600px){.pv .qbox{font-size:12px!important}.pv .opts{gap:6px!important}.pv .op{min-height:40px!important;font-size:14px!important}.pv .qq{font-size:15.5px!important;margin-bottom:8px!important}.pv .fbk{font-size:12.5px!important;margin-top:8px!important}.pv .pbar2{margin-bottom:8px!important}}
+/* white and grey premium */
+:root{--bg:#F5F5F7}
+html,html:has(body.home){background:#F5F5F7!important}
+body::before,body.lt::before{display:none!important}
+.card2,.bc,.sc,.strip a,.op,.qr,.hubb,.po button,.glass{background:#FFFFFF!important;border-color:#E6E6EA!important;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 24px rgba(17,24,39,.05)!important}
+.qbox{background:#F7F7F9!important;border-left-color:#9CA3AF!important}.qbox i,.ql{color:#4B5563!important}
+.ins{background:#F2F2F4!important;border-color:#E4E4E8!important;color:#374151!important}.ins i{color:#6B7280!important}
+.ag .nd{box-shadow:0 1px 2px rgba(17,24,39,.06),0 6px 16px rgba(17,24,39,.06)}
+.ag:not(:last-child)::after{background:#D9DBE1!important}
+.ctrl{background:#FFFFFF!important;border-top-color:#E6E6EA!important}
+#wel{background:radial-gradient(70% 60% at 50% 45%,#FFFFFF 0%,#F3F3F5 70%,#EBEBEE 100%)!important}
+
+body.home{background:transparent!important}html:has(body.home){background:#F5F5F7!important}
+.wv{background:#FFFFFF!important;color:#1F2937!important;border:1px solid #E3E3E8;box-shadow:0 6px 18px rgba(17,24,39,.06)!important}.wv i{color:#6B7280}
 </style>`;
 const GM='<svg class="gm" viewBox="0 0 86 86" aria-hidden="true"><rect x="1" y="1" width="84" height="84" rx="24" fill="#fff" stroke="#E3E8F2"/><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 60 L68 60" stroke="#C9D3E6"/><path d="M18 60 L18 20" stroke="#C9D3E6"/><path class="gc" d="M18 60 Q32 20 43 40 T68 26" stroke="#2563EB"/></g><circle class="gp" cx="43" cy="40" r="4.5" fill="#F05A3C"/></svg>';
 const ltTop=(right='')=>`<div class="ltop"><a class="brandmk" href="#">${GM}<div><b>Job Alike</b><span class="lsub">MATHEMATICS · AA</span></div></a>${right}</div>`;
