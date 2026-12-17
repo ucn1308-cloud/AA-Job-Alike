@@ -164,6 +164,10 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
 
 .ag .nd{position:relative;z-index:1}.agenda::before{z-index:0}
+
+.agenda::before{display:none!important}
+.ag:not(:last-child)::after{content:'';position:absolute;top:22px;left:calc(50% + 25px);width:calc(100% + 8px - 50px);height:2px;background:#BFD3F6;z-index:0}
+@media(max-width:760px){.ag::after{display:none!important}}
 </style>
 </head>
 <body>
@@ -730,6 +734,10 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
 
 .ag .nd{position:relative;z-index:1}.agenda::before{z-index:0}
+
+.agenda::before{display:none!important}
+.ag:not(:last-child)::after{content:'';position:absolute;top:22px;left:calc(50% + 25px);width:calc(100% + 8px - 50px);height:2px;background:#BFD3F6;z-index:0}
+@media(max-width:760px){.ag::after{display:none!important}}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
