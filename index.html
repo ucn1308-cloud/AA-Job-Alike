@@ -152,7 +152,7 @@ body::after{display:none!important}
 .agenda{margin-top:6px}.ag .nd{width:46px;height:46px;font-size:21px}.agenda::before{top:22px}
 body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 @keyframes drift2{0%{transform:translate(0,0) scale(1) rotate(0)}50%{transform:translate(6%,-5%) scale(1.12) rotate(4deg)}100%{transform:translate(-5%,4%) scale(1.06) rotate(-3deg)}}
-#wel .wc{background:radial-gradient(closest-side,rgba(246,248,252,.8),rgba(246,248,252,.35) 55%,transparent 80%)}
+#wel .wc{background:radial-gradient(closest-side,rgba(246,248,252,.55),rgba(246,248,252,.12) 60%,transparent 85%)}
 
 .wh{font-size:clamp(34px,5.5vw,76px)!important;background:linear-gradient(100deg,#0F1E45 20%,#2563EB 45%,#60A5FA 55%,#0F1E45 80%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
 .hero h1 span,.shine{background-image:linear-gradient(100deg,#1D4ED8,#60A5FA 40%,#1D4ED8 70%,#60A5FA)!important}
@@ -714,7 +714,7 @@ body::after{display:none!important}
 .agenda{margin-top:6px}.ag .nd{width:46px;height:46px;font-size:21px}.agenda::before{top:22px}
 body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 @keyframes drift2{0%{transform:translate(0,0) scale(1) rotate(0)}50%{transform:translate(6%,-5%) scale(1.12) rotate(4deg)}100%{transform:translate(-5%,4%) scale(1.06) rotate(-3deg)}}
-#wel .wc{background:radial-gradient(closest-side,rgba(246,248,252,.8),rgba(246,248,252,.35) 55%,transparent 80%)}
+#wel .wc{background:radial-gradient(closest-side,rgba(246,248,252,.55),rgba(246,248,252,.12) 60%,transparent 85%)}
 
 .wh{font-size:clamp(34px,5.5vw,76px)!important;background:linear-gradient(100deg,#0F1E45 20%,#2563EB 45%,#60A5FA 55%,#0F1E45 80%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important}
 .hero h1 span,.shine{background-image:linear-gradient(100deg,#1D4ED8,#60A5FA 40%,#1D4ED8 70%,#60A5FA)!important}
@@ -779,13 +779,100 @@ function particles(cv){const ctx=cv.getContext('2d');let w=0,h=0,raf=0;const dpr
    const r=1.8*pr;ctx.fillRect(X-r/2,Y-r/2,r,r)}
   if(!red)raf=requestAnimationFrame(f)}
  raf=requestAnimationFrame(f);return()=>cancelAnimationFrame(raf)}
+
+function cloud3d(cv){
+  const gl=cv.getContext('webgl',{antialias:true,premultipliedAlpha:false,alpha:true}); if(!gl) return particles(cv);
+  const mob=innerWidth<700, N=mob?16000:32000, TAU=Math.PI*2, rnd=Math.random;
+  const PAL=[[8,8,12],[21,105,184],[47,140,220],[21,105,184],[8,8,12]].map(c=>c.map(v=>v/255));
+  const ramp=u=>{u=Math.max(0,Math.min(1,u))*(PAL.length-1);const i=Math.min(PAL.length-2,Math.floor(u)),f=u-i,A=PAL[i],B=PAL[i+1];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]};
+  const build=fn=>{const pos=new Float32Array(N*3),col=new Float32Array(N*3);for(let i=0;i<N;i++){const r=fn(i);pos[i*3]=r[0];pos[i*3+1]=r[1];pos[i*3+2]=r[2];col.set(ramp(r[3]),i*3)}return{pos,col}};
+  const gauss=()=>(rnd()+rnd()+rnd()-1.5)/1.5;
+  const pick=parts=>{const tot=parts.reduce((a,p)=>a+p[0],0);return i=>{let x=rnd()*tot;for(const p of parts){if((x-=p[0])<=0)return p[1](i)}return parts[0][1](i)}};
+  const ball=(cx,cy,cz,r,u)=>()=>{const a=rnd()*TAU,v=Math.acos(2*rnd()-1),rr=r*Math.cbrt(rnd())*.25+r*.75;return[cx+rr*Math.sin(v)*Math.cos(a),cy+rr*Math.cos(v),cz+rr*Math.sin(v)*Math.sin(a),u]};
+  const seg=(A,Bp,th,u)=>()=>{const f=rnd();return[A[0]+(Bp[0]-A[0])*f+gauss()*th,A[1]+(Bp[1]-A[1])*f+gauss()*th,A[2]+(Bp[2]-A[2])*f+gauss()*th,u]};
+  const solid=kind=>()=>{const p=(1+Math.sqrt(5))/2;let V=[];const perm=(a,b,c)=>{for(const sa of[-1,1])for(const sb of[-1,1])for(const sc of[-1,1])V.push([a*sa,b*sb,c*sc])};
+    if(kind==='cube')perm(1,1,1);if(kind==='octa')V=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+    if(kind==='icosa'){perm(0,1,p);perm(1,p,0);perm(p,0,1)}if(kind==='dodeca'){perm(1,1,1);perm(0,1/p,p);perm(1/p,p,0);perm(p,0,1/p)}
+    const key=v=>v.map(x=>x.toFixed(4)).join();V=[...new Map(V.map(v=>[key(v),v])).values()];const nrm=Math.max(...V.map(v=>Math.hypot(...v)));V=V.map(v=>v.map(x=>x/nrm*175));
+    let md=1e9;for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)md=Math.min(md,Math.hypot(V[a][0]-V[b][0],V[a][1]-V[b][1],V[a][2]-V[b][2]));
+    const E=[];for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)if(Math.hypot(V[a][0]-V[b][0],V[a][1]-V[b][1],V[a][2]-V[b][2])<md*1.01)E.push([V[a],V[b]]);
+    const parts=E.map(e=>[.8/E.length,seg(e[0],e[1],2.2,.35+.3*rnd())]);V.forEach(v=>parts.push([.2/V.length,ball(v[0],v[1],v[2],9,.95)]));return build(pick(parts))};
+  const S={
+    hyperboloid:()=>build(()=>{const y=(rnd()*2-1)*190,u=rnd()*TAU,r=70*Math.sqrt(1+(y/90)**2);return[r*Math.cos(u),y,r*Math.sin(u),.5+y/380]}),
+    gravityWell:()=>build(()=>{const r=14+186*Math.pow(rnd(),.62),a=rnd()*TAU,y=115-12000/(r+40);return[r*Math.cos(a),y,r*Math.sin(a),Math.max(0,Math.min(1,(y+80)/200))]}),
+    crystal:()=>build(()=>{let x=rnd()*2-1,y=rnd()*2-1,z=rnd()*2-1;const n=Math.abs(x)+Math.abs(y)+Math.abs(z);x/=n;y/=n;z/=n;const k=.9+.1*Math.cbrt(rnd());return[x*200*k,y*230*k,z*200*k,(Math.sign(x)+Math.sign(y)*2+Math.sign(z)+4)/8]}),
+    sphere:()=>build(i=>{const k=i+.5,phi=Math.acos(1-2*k/N),th=Math.PI*(1+Math.sqrt(5))*k,r=165,y=r*Math.cos(phi);return[r*Math.sin(phi)*Math.cos(th),y,r*Math.sin(phi)*Math.sin(th),.5-y/330]}),
+    torus:()=>build(()=>{const u=rnd()*TAU,v=rnd()*TAU,R=135,r=52;return[(R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u),.5+.5*Math.cos(u)]}),
+    mobius:()=>build(()=>{const u=rnd()*TAU,v=(rnd()*2-1)*62,R=140;return[(R+v*Math.cos(u/2))*Math.cos(u),v*Math.sin(u/2),(R+v*Math.cos(u/2))*Math.sin(u),u/TAU]}),
+    helix:()=>build(i=>{const H=380,turns=2.6,Rr=70,s=rnd();if(rnd()<.78){const st=i%2,a=s*turns*TAU+st*Math.PI;return[Rr*Math.cos(a)+gauss()*4,(s-.5)*H+gauss()*4,Rr*Math.sin(a)+gauss()*4,st?.55:.05]}
+      const k=Math.floor(s*26),sk=(k+.5)/26,a=sk*turns*TAU,f=rnd()*2-1;return[Rr*f*Math.cos(a),(sk-.5)*H,Rr*f*Math.sin(a),.95]}),
+    lorenz:()=>{const pts=[];let x=.1,y=0,z=0;const dt=.005;for(let k=0;k<2000;k++){const dx=10*(y-x),dy=x*(28-z)-y,dz=x*y-8/3*z;x+=dx*dt;y+=dy*dt;z+=dz*dt}
+      for(let i=0;i<N;i++){const dx=10*(y-x),dy=x*(28-z)-y,dz=x*y-8/3*z;x+=dx*dt*1.6;y+=dy*dt*1.6;z+=dz*dt*1.6;pts.push([x,y,z])}
+      return build(i=>{const p=pts[i];return[p[0]*7.2+gauss()*1.5,-(p[2]-25)*7.2+gauss()*1.5,p[1]*7.2,i/N]})},
+    wave:()=>build(()=>{const x=(rnd()*2-1)*190,z=(rnd()*2-1)*190,y=60*Math.sin(x/48)*Math.cos(z/48);return[x,-y,z,.5+y/120]}),
+    saddle:()=>build(()=>{const x=(rnd()*2-1)*200,z=(rnd()*2-1)*200,y=(x*x-z*z)/300;return[x,-y,z,.5+y/270]}),
+    paraboloid:()=>build(()=>{const u=rnd()*TAU,r=200*Math.sqrt(rnd()),y=r*r/230-90;return[r*Math.cos(u),-y,r*Math.sin(u),r/200]}),
+    icosa:solid('icosa'),dodeca:solid('dodeca'),cube:solid('cube'),
+    vortex:()=>build(()=>{const y=(rnd()*2-1)*200,r=18+(y+200)*.38*(.85+.3*rnd()),a=rnd()*TAU;return[r*Math.cos(a),y,r*Math.sin(a),.5+y/400]})
+  };
+  const SEQ=['hyperboloid','torus','mobius','saddle','paraboloid','lorenz','wave','icosa','helix','crystal','gravityWell','sphere','vortex','dodeca'];
+  const cache={}; const get=k=>cache[k]||(cache[k]=S[k]());
+  const pre=k=>{ if(cache[k]) return; const f=()=>{ if(!cache[k]) cache[k]=S[k](); }; (window.requestIdleCallback?requestIdleCallback(f,{timeout:2500}):setTimeout(f,400)); };
+  get(SEQ[0]); get(SEQ[1]);
+  const FROM0=build(()=>{const u=rnd()*TAU,v=Math.acos(2*rnd()-1),r=500+rnd()*700;return[r*Math.sin(v)*Math.cos(u),r*Math.cos(v),r*Math.sin(v)*Math.sin(u),rnd()]});
+  const VS=`attribute vec3 aFrom;attribute vec3 aTo;attribute vec3 aCF;attribute vec3 aCT;attribute float aR;
+   uniform mat4 uP;uniform mat4 uV;uniform float uT;uniform float uDur;uniform float uTime;uniform float uSize;uniform float uFocus;uniform float uAlpha;
+   varying vec3 vC;varying float vA;
+   void main(){float m=clamp((uT-aR*.15)/uDur,0.,1.);m=m<.5?4.*m*m*m:1.-pow(-2.*m+2.,3.)/2.;
+    vec3 p=mix(aFrom,aTo,m);vec3 dir=normalize(p+vec3(.001,.002,.003));p+=dir*sin(3.14159*m)*(8.+14.*aR);
+    p+=vec3(sin(uTime*1.3+aR*40.),cos(uTime*1.1+aR*31.),sin(uTime*.9+aR*17.))*1.4;
+    vec4 mv=uV*vec4(p,1.);gl_Position=uP*mv;float depth=-mv.z;float blur=abs(depth-uFocus)/uFocus;
+    gl_PointSize=uSize*(uFocus/depth)*(.75+.5*fract(aR*7.31))*(1.+blur*.7);
+    vC=mix(aCF,aCT,m);vA=uAlpha*clamp(1.-blur*.9,.35,1.);}`;
+  const FS=`precision mediump float;varying vec3 vC;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float r=length(c);if(r>.5)discard;float a=smoothstep(.5,.18,r)*vA;vec3 col=vC+(.18-r)*.35;gl_FragColor=vec4(col,a);}`;
+  const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};
+  const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) return particles(cv);
+  gl.useProgram(prog);
+  const L=n=>gl.getUniformLocation(prog,n);
+  const U={P:L('uP'),V:L('uV'),T:L('uT'),Dur:L('uDur'),Time:L('uTime'),Size:L('uSize'),Focus:L('uFocus'),Alpha:L('uAlpha')};
+  const buf=(name,size)=>{const b=gl.createBuffer(),l=gl.getAttribLocation(prog,name);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0);return b};
+  const B={from:buf('aFrom',3),to:buf('aTo',3),cf:buf('aCF',3),ct:buf('aCT',3),r:buf('aR',1)};
+  const RR=new Float32Array(N);for(let i=0;i<N;i++)RR[i]=rnd();gl.bindBuffer(gl.ARRAY_BUFFER,B.r);gl.bufferData(gl.ARRAY_BUFFER,RR,gl.STATIC_DRAW);
+  const put=(b,d)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW)};
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  const persp=(fy,asp,n,f)=>{const t=1/Math.tan(fy/2),nf=1/(n-f);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)*nf,-1,0,0,2*f*n*nf,0]};
+  const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s2=0;for(let k=0;k<4;k++)s2+=a[k*4+r]*b[c*4+k];o[c*4+r]=s2}return o};
+  const rotX=a=>{const c=Math.cos(a),s2=Math.sin(a);return[1,0,0,0,0,c,s2,0,0,-s2,c,0,0,0,0,1]};
+  const rotY=a=>{const c=Math.cos(a),s2=Math.sin(a);return[c,0,-s2,0,0,1,0,0,s2,0,c,0,0,0,0,1]};
+  const rotZ=a=>{const c=Math.cos(a),s2=Math.sin(a);return[c,s2,0,0,-s2,c,0,0,0,0,1,0,0,0,0,1]};
+  const trans=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
+  const dpr=Math.min(devicePixelRatio||1,2); let cw=1,ch=1;
+  const resize=()=>{cw=cv.clientWidth||1;ch=cv.clientHeight||1;cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);gl.viewport(0,0,cv.width,cv.height)};
+  resize(); addEventListener('resize',resize);
+  const PER=3.6, n=SEQ.length; let lastLoop=-1, t0=performance.now(), raf=0, live=true;
+  function frame(now){
+    if(!live) return; raf=requestAnimationFrame(frame); if(document.hidden) return;
+    const t=(now-t0)/1000, idx=Math.floor(t/PER);
+    if(idx!==lastLoop){ const from=idx===0?FROM0:get(SEQ[(idx-1)%n]), to=get(SEQ[idx%n]); put(B.from,from.pos);put(B.to,to.pos);put(B.cf,from.col);put(B.ct,to.col); lastLoop=idx; pre(SEQ[(idx+1)%n]); }
+    const T=t-idx*PER, ry=t*.22, rx=.38+.12*Math.sin(t*.6), rz=-.12;
+    const fov=35*Math.PI/180,asp=cw/ch,tn=Math.tan(fov/2),fill=mob?1.1:.86;
+    const dist=Math.max(440/(2*tn*Math.min(asp,1)*fill),520)*(1+.06*Math.sin(t*.4));
+    const V=mul(trans(0,0,-dist),mul(rotZ(rz),mul(rotX(rx),rotY(ry))));
+    gl.uniformMatrix4fv(U.P,false,new Float32Array(persp(fov,asp,1,6000)));gl.uniformMatrix4fv(U.V,false,new Float32Array(V));
+    gl.uniform1f(U.T,T);gl.uniform1f(U.Dur,1.1);gl.uniform1f(U.Time,t);gl.uniform1f(U.Size,(mob?2.4:2.2)*dpr*1.05);gl.uniform1f(U.Alpha,.78);gl.uniform1f(U.Focus,dist);
+    gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.POINTS,0,N);
+  }
+  raf=requestAnimationFrame(frame);
+  return()=>{live=false;cancelAnimationFrame(raf)};
+}
 function welcome(){try{if(sessionStorage.getItem('dl.w'))return}catch(e){}
  const d=document.createElement('div');d.id='wel';d.innerHTML=`<canvas id="wcv"></canvas><div class="wc">
  <div class="wv"><i class="ti ti-building-community"></i> Shiv Nadar School, Greater Noida</div>
  <div class="ww">Welcome to the</div><h1 class="wh">DP Job Alike</h1>
  <div class="ws">Mathematics: Analysis and Approaches</div><div class="wd">SAIBSA · Saturday 23 January 2027</div>
  <button class="wb"><span class="ld"><i></i></span> Tap to begin</button></div>`;document.body.appendChild(d);
- const stop=particles($('#wcv'));
+ const stop=matchMedia('(prefers-reduced-motion:reduce)').matches?null:cloud3d($('#wcv'));
  const go=()=>{try{sessionStorage.setItem('dl.w','1')}catch(e){}d.classList.add('out');setTimeout(()=>{stop&&stop();d.remove()},700)};
  d.onclick=go;const k=e=>{if(e.key==='Enter'||e.key===' '){removeEventListener('keydown',k);go()}};addEventListener('keydown',k)}
 
