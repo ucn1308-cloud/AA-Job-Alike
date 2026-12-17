@@ -183,6 +183,9 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .mini{display:flex;gap:44px;justify-content:center}.mini a{display:grid;justify-items:center;gap:8px;text-decoration:none;color:#0F1E45;font:500 15px 'Manrope'}.mini .ic{width:58px;height:58px;border-radius:18px;font-size:28px}.mini a:hover .ic{animation:wig .7s both}
 
 .lpm.cen .bc{text-align:left}
+
+.ltop{position:relative}.eyb.topc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
+@media(max-width:900px){.eyb.topc{position:static;transform:none;width:100%;text-align:center;order:3}}
 </style>
 </head>
 <body>
@@ -768,6 +771,9 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .mini{display:flex;gap:44px;justify-content:center}.mini a{display:grid;justify-items:center;gap:8px;text-decoration:none;color:#0F1E45;font:500 15px 'Manrope'}.mini .ic{width:58px;height:58px;border-radius:18px;font-size:28px}.mini a:hover .ic{animation:wig .7s both}
 
 .lpm.cen .bc{text-align:left}
+
+.ltop{position:relative}.eyb.topc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
+@media(max-width:900px){.eyb.topc{position:static;transform:none;width:100%;text-align:center;order:3}}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
@@ -940,8 +946,8 @@ function landing(){lightPage();document.body.classList.add('home');
    <div class="subl">SAIBSA DP Job Alike · Saturday 23 January 2027 ${LIVE}</div>${AG}${TILES}</div>`;
  else if(LAY==='C') body=`${ltTop()}<div class="lpm cen">
    <div class="hcard"><div class="eyb">SAIBSA DP Job Alike</div><h1 class="t3">Mathematics: Analysis and Approaches</h1>${VQ}<div style="margin-top:12px">${LIVE}</div></div>${AG}${MINI}</div>`;
- else body=`${ltTop(VQ)}<div class="lpm cen">
-   ${TILES}<h1 class="t3">SAIBSA DP Job Alike</h1><div>${LIVE}</div>${AG}</div>`;
+ else body=`${ltTop('<div class="eyb topc">SAIBSA DP Job Alike</div>'+VQ)}<div class="lpm cen">
+   ${TILES}<div>${LIVE}</div>${AG}</div>`;
  $('#app').innerHTML=LTCSS+`<div class="lw lp">${body}</div>`;
  welcome();
 }
