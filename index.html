@@ -546,17 +546,17 @@ const decG=s=>String(s||'').split(',').map(v=>v===''?null:+v);
 function netBanner(ok){let b=document.getElementById('netb');if(ok){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='netb';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;padding:10px 16px;border-radius:999px;background:#ffc542;color:#17140a;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)';b.textContent='Reconnecting… your place is saved';document.body.appendChild(b)}}
 /* ======================= LIGHT PAGES: landing, join, explore ======================= */
 const EXS=[
- {id:'s1',t:'10:30',n:'Curriculum, TOK and ATL',i:'books',c:'#1E3A8A',acts:[
+ {id:'s1',t:'10:30',n:'Curriculum, TOK and ATL',i:'books',c:'#F05A3C',acts:[
   {k:'quiz',id:'q2029',n:'What changes in 2029?',i:'sparkles',d:Q2029,b:'Six quick true-or-false questions about the new course.'},
   {k:'swarm',id:'swarm',n:'Move the point',i:'arrows-move',b:'Drag a point to where a graph transformation sends it.'},
   {k:'quiz',id:'atl',n:'Which ATL skill saves the mark?',i:'brain',d:QATL,b:'Real mistakes from May 2026. Pick the skill that would have prevented each one.'},
   {k:'wall',id:'tok',n:'TOK from a 2026 question',i:'bulb',d:WTOK,b:'Write a TOK question raised by a real exam question.'},
   {k:'wall',id:'unit',n:'Plan a unit with ATL and TOK',i:'writing',d:WUNIT,b:'Write your idea, then compare it with a sample answer.'}]},
- {id:'s2',t:'11:30',n:'EE and teaching ideas',i:'bulb',c:'#0EA5E9',acts:[
+ {id:'s2',t:'11:30',n:'EE and teaching ideas',i:'bulb',c:'#F2A20C',acts:[
   {k:'wall',id:'ee',n:'Rescue an EE title',i:'pencil',d:WEE,b:'Turn a weak title into a focused research question.'},
   {k:'wall',id:'seed',n:'From a 2026 question to an EE idea',i:'seeding',d:WSEED,b:'Turn a May 2026 exam question into a research question.'},
   {k:'ghost',id:'ghost',n:'Sketch the derivative',i:'math-function',b:'Draw f′(x) with your finger, then see how close you were.'}]},
- {id:'s3',t:'12:30',n:'Papers 1 and 2',i:'clipboard-check',c:'#2563EB',acts:[
+ {id:'s3',t:'12:30',n:'Papers 1 and 2',i:'clipboard-check',c:'#2F6FED',acts:[
   {k:'quiz',id:'real',n:'Predict the May 2026 report',i:'report-search',d:QREAL,b:'Ten real questions from the May 2026 papers. Guess what the examiners saw.'},
   {k:'quiz',id:'hl1',n:'HL Paper 1, question by question',i:'file-text',d:QHL1,b:'Seven questions from the May 2026 HL Paper 1 and what the report says.'},
   {k:'quiz',id:'sl1c',n:'SL Paper 1 (Variant 3)',i:'file-text',d:QSL1C,b:'Six questions from the May 2026 SL Paper 1, Variant 3.'},
@@ -564,10 +564,10 @@ const EXS=[
   {k:'quiz',id:'qp12',n:'What the May 2026 reports found',i:'zoom-question',d:QP12,b:'Six questions built on the examiners’ findings.'},
   {k:'mark',id:'mark',n:'Mark like an examiner',i:'checkbox',b:'Award or withhold each mark on real May 2026 questions, then compare.'},
   {k:'spot',id:'spot',n:'Spot the error',i:'target',b:'Find the first wrong line, in errors the May 2026 examiners saw.'}]},
- {id:'s4',t:'2:25',n:'Paper 3',i:'puzzle',c:'#4F46E5',acts:[
+ {id:'s4',t:'2:25',n:'Paper 3',i:'puzzle',c:'#8B5CF6',acts:[
   {k:'quiz',id:'qp3',n:'Paper 3 strategies',i:'zoom-question',d:QP3,b:'Eight questions from the May 2026 Paper 3 and how to approach it.'},
   {k:'proof',id:'proof',n:'Put the proof in order',i:'puzzle',b:'Order the lines of a proof, including two from Paper 3, and bin the trap.'}]},
- {id:'s5',t:'3:30',n:'The IA',i:'certificate',c:'#0E7490',acts:[
+ {id:'s5',t:'3:30',n:'The IA',i:'certificate',c:'#10A37F',acts:[
   {k:'quiz',id:'qia',n:'IA: myth or fact',i:'scale',d:QIA,b:'Seven quick questions. Which beliefs about the IA are true?'},
   {k:'ia',id:'ia',n:'Score a sample IA',i:'chart-line',b:'Score a short exploration, then read what a moderator would notice.'}]}];
 EXS.forEach(x=>x.acts=x.acts.filter(a=>KEEP.has(a.id)));
@@ -725,7 +725,7 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
-const AGD=[['8:00','Registration and breakfast','coffee'],['9:05','Plenary','users-group'],['10:30','Curriculum, TOK and ATL','books','s1'],['11:30','EE and teaching ideas','bulb','s2'],['12:30','Papers 1 and 2','clipboard-check','s3'],['1:30','Lunch','tools-kitchen-2'],['2:25','Paper 3','puzzle','s4'],['3:30','The IA','certificate','s5'],['4:30','Tea and depart','cup']];
+const AGD=[['8:00','Registration and breakfast','coffee',0,'#C2410C'],['9:05','Plenary','users-group',0,'#0E7490'],['10:30','Curriculum, TOK and ATL','books','s1'],['11:30','EE and teaching ideas','bulb','s2'],['12:30','Papers 1 and 2','clipboard-check','s3'],['1:30','Lunch','tools-kitchen-2',0,'#B45309'],['2:25','Paper 3','puzzle','s4'],['3:30','The IA','certificate','s5'],['4:30','Tea and depart','cup',0,'#BE185D']];
 function artLoop(cv,big){if(!cv)return;const ctx=cv.getContext('2d');let w=0,h=0,raf=0;const dpr=Math.min(2,devicePixelRatio||1);
  const size=()=>{const r=cv.getBoundingClientRect();w=r.width;h=r.height;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
  const C=['242,100,61','224,162,27','76,123,243','23,165,123','150,110,230'];
@@ -884,9 +884,9 @@ function landing(){lightPage();
  const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><div><h3>${t}</h3><div class="sm">${sm}</div></div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
  const V=`<div class="venue vs"><span class="vi"><i class="ti ti-building-community"></i></span><div><b>Shiv Nadar School, Greater Noida</b><span>SAIBSA DP Job Alike · 23 Jan 2027</span></div></div>`;
  $('#app').innerHTML=LTCSS+`<div class="lw lp">${ltTop(V)}
- <div class="lpm"><div class="big3 cmp">${T('#explore','compass','linear-gradient(135deg,#22B8CF,#0B7285)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#4F6BFF,#2B3FC4)','Host','For the facilitator')}</div>
+ <div class="lpm"><div class="big3 cmp">${T('#explore','compass','linear-gradient(135deg,#2BD49A,#0E8F66)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#FF7A59,#E0482A)','Host','For the facilitator')}</div>
  <div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div>
- <div class="agenda">${AGD.map((x,k)=>{const S=x[3]&&EXS.find(e=>e.id===x[3]);const tag=S?'a':'div';return`<${tag} class="ag ${S?'on':'br'}" ${S?`href="#explore/${S.id}"`:''} style="animation-delay:${.25+k*.05}s"><span class="nd" style="${S?`background:${S.c}`:''}"><i class="ti ti-${x[2]}"></i></span><b>${x[0]}</b><span>${esc(x[1])}</span></${tag}>`}).join('')}</div>
+ <div class="agenda">${AGD.map((x,k)=>{const S=x[3]&&EXS.find(e=>e.id===x[3]);const tag=S?'a':'div';return`<${tag} class="ag ${S?'on':'br'}" ${S?`href="#explore/${S.id}"`:''} style="animation-delay:${.25+k*.05}s"><span class="nd" style="${S?`background:${S.c}`:`color:${x[4]};background:${x[4]}14;border-color:${x[4]}33`}"><i class="ti ti-${x[2]}"></i></span><b>${x[0]}</b><span>${esc(x[1])}</span></${tag}>`}).join('')}</div>
  </div></div>`;
  welcome();
 }
