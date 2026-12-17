@@ -201,6 +201,11 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .brand2{gap:10px}.brand2 .gm{width:38px;height:38px}.brand2 span{font:600 20px 'Manrope';letter-spacing:-.02em}
 
 .ltop a.brandmk{margin-left:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+.anon{gap:16px!important}.anb{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E2FB;color:#1E3A8A;font-size:14.5px;line-height:1.45;margin-top:10px}.anb i{font-size:24px;color:#2563EB;flex:none;margin-top:1px}.anb b{display:block;font:600 15px 'Manrope';margin-bottom:2px}
+.ank{font:600 12px 'Manrope';letter-spacing:.2em;text-transform:uppercase;color:#7A8497;margin-top:10px}.anm{font:600 40px/1.1 'Manrope';letter-spacing:-.02em;color:#0F1E45}
+.ansh{justify-self:start;min-height:38px!important;font-size:14px!important;display:inline-flex;gap:6px;align-items:center;border-radius:999px!important}
+.anl{display:flex;gap:12px;align-items:center;margin-top:20px;padding:12px 16px;border-radius:16px;background:#EEF4FF;border:1px solid #D6E2FB;color:#1E3A8A;font-size:17px;max-width:560px}.anl i{font-size:26px;color:#2563EB}.anl b{font-weight:600}
 </style>
 </head>
 <body>
@@ -807,6 +812,7 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 const GM='<svg class="gm" viewBox="0 0 86 86" aria-hidden="true"><rect x="1" y="1" width="84" height="84" rx="24" fill="#fff" stroke="#E3E8F2"/><g fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 60 L68 60" stroke="#C9D3E6"/><path d="M18 60 L18 20" stroke="#C9D3E6"/><path class="gc" d="M18 60 Q32 20 43 40 T68 26" stroke="#2563EB"/></g><circle class="gp" cx="43" cy="40" r="4.5" fill="#F05A3C"/></svg>';
 const ltTop=(right='')=>`<div class="ltop"><a class="brandmk" href="#">${GM}<div><b>Job Alike</b><span class="lsub">MATHEMATICS · AA</span></div></a>${right}</div>`;
 const go=h=>{location.hash=h};
+const ALIAS=['Euler','Gauss','Noether','Hypatia','Ramanujan','Riemann','Fermat','Pascal','Leibniz','Lovelace','Germain','Cantor','Galois','Turing','Bhaskara','Aryabhata','Brahmagupta','Kovalevskaya','Mirzakhani','Fibonacci','Descartes','Newton','Lagrange','Laplace','Cauchy','Hilbert','Poincaré','Archimedes','Euclid','Pythagoras','Al-Khwarizmi','Napier','Bernoulli','Fourier','Abel','Dedekind','Kepler','Gödel','Nash','Shakuntala','Madhava','Somayaji','Hardy','Cayley','Venn','Boole','Bayes','Fisher','Gosset','Nightingale'];
 const AGD=[['8:00','Registration and breakfast','coffee',0,'#C2410C'],['9:05','Plenary','users-group',0,'#0E7490'],['10:30','Curriculum, TOK and ATL','books','s1'],['11:30','EE and teaching ideas','bulb','s2'],['12:30','Papers 1 and 2','clipboard-check','s3'],['1:30','Lunch','tools-kitchen-2',0,'#B45309'],['2:25','Paper 3','puzzle','s4'],['3:30','The IA','certificate','s5'],['4:30','Tea and depart','cup',0,'#BE185D']];
 function artLoop(cv,big){if(!cv)return;const ctx=cv.getContext('2d');let w=0,h=0,raf=0;const dpr=Math.min(2,devicePixelRatio||1);
  const size=()=>{const r=cv.getBoundingClientRect();w=r.width;h=r.height;cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};size();addEventListener('resize',size);
@@ -1141,7 +1147,7 @@ function host(){
  function overlay(html){closeOv();const d=document.createElement('div');d.className='ovl';d.id='ov';d.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:18px">${html[0]}<button id="ovx"><i class="ti ti-x"></i> Close</button></div>`+html[1];document.body.appendChild(d);$('#ovx').onclick=closeOv;d.onclick=e=>{if(e.target===d)closeOv()};return d}
  function hub(){const d=overlay([`<h2 style="font-size:30px">Choose an activity</h2>`,`<div class="hubg">${GN.map((g,gi)=>`<div class="hubc"><h3>${g}</h3>${ACTS.filter(x=>GRP(x)===gi).map(x=>`<button class="hubb ${x.id===ST.a?'on':''}" data-a="${x.id}"><i class="ti ti-${ICON[x.id]||'point'}"></i><span>${esc(x.n)}${x.r?`<br><small style="color:var(--mute)">${x.r} ${x.type==='quiz'?'questions':'rounds'}</small>`:''}</span></button>`).join('')}</div>`).join('')}</div>`]);
   $$('[data-a]',d).forEach(b=>b.onclick=()=>{setStage({a:b.dataset.a,r:0,ph:'open',aw:0});closeOv()})}
- function joinOv(){const d=overlay([`<h2 style="font-size:30px">Join this room</h2>`,`<div style="display:grid;place-items:center;gap:18px;text-align:center"><div id="qr2" style="background:#fff;padding:18px;border-radius:24px"></div><div style="font-size:22px">Or open <b>${esc(location.origin+location.pathname)}</b>, tap <b>Join a room</b> and type</div><div style="font:600 80px 'Manrope';letter-spacing:.2em;color:var(--gold)">${room}</div></div>`]);
+ function joinOv(){const d=overlay([`<h2 style="font-size:30px">Join this room</h2>`,`<div style="display:grid;place-items:center;gap:18px;text-align:center"><div id="qr2" style="background:#fff;padding:18px;border-radius:24px"></div><div style="font-size:22px">Or open <b>${esc(location.origin+location.pathname)}</b>, tap <b>Join</b> and type</div><div style="font:600 80px 'Manrope';letter-spacing:.2em;color:var(--gold)">${room}</div></div>`]);
   try{new QRCode($('#qr2'),{text:joinURL,width:300,height:300,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){}}
  function moreOv(){const d=overlay([`<h2 style="font-size:30px">More</h2>`,`<div class="hubg" style="max-width:900px">
   <button class="hubb" id="m1"><i class="ti ti-device-mobile"></i><span>Open a test phone<br><small style="color:var(--mute)">See what teachers see</small></span></button>
@@ -1241,7 +1247,7 @@ function host(){
   <canvas id="rose" class="full"></canvas><div class="lob"><div style="position:relative">
   <div class="kick">Maths AA · DP Job Alike · ${esc(new Date().toDateString()==='Sat Jan 23 2027'?'Today':'23 January 2027')}</div>
   <h1 style="margin:16px 0 20px">Scan<br>to <span class="shine">join.</span></h1>
-  <p style="color:var(--mute);font-size:22px">Scan with your phone camera.</p></div>
+  <p style="color:var(--mute);font-size:22px">Scan with your phone camera.</p><div class="anl"><i class="ti ti-shield-lock"></i><span><b>No names, ever.</b> Everyone joins as a random mathematician, so every answer stays anonymous.</span></div></div>
   <div class="qrw"><div class="qr" id="qr"></div><div class="row" style="justify-content:center"><button id="cp">Copy join link</button></div><div style="color:var(--mute);font-size:16px;max-width:360px">No camera? Open the same website, tap <b style="color:var(--ink)">Join a room</b> and type <b style="color:var(--gold);font-family:'Manrope'">${room}</b></div></div></div>`;
   try{new QRCode($('#qr'),{text:joinURL,width:340,height:340,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){$('#qr').textContent='QR unavailable'}
   $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL).then(()=>toast('Join link copied'),()=>toast(joinURL))};
@@ -1437,10 +1443,15 @@ async function phone([,room,enc]){
  const R=`dl/${room}`;const SS=cfg==='demo'?{get(k,d){try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}}}:LS;let pid=SS.get('dl.pid',null);if(!pid){pid=rid(8);SS.set('dl.pid',pid)}
  let T={},ST={a:'lobby',r:0,ph:'open'},mounted='',cur=null,me=null;
  NET.on(R,v=>{T=v||{};ST=T.stage||ST;me=T.players&&T.players[pid];render()});
- function join(){app.innerHTML=`<div class="phone"><div class="pmain" style="min-height:100dvh;align-content:center;padding:28px 22px"><div class="brand brand2">${GM}<span>Job Alike</span></div>
-  <h2 style="font-size:40px;margin-top:20px">Your first name</h2>
-  <input id="nm" maxlength="18" placeholder="First name" autocomplete="given-name" value="${esc(SS.get('dl.name',''))}"><button class="b-coral big" id="go">Join the graph</button></div></div>`;
-  $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,18);if(!n){$('#nm').classList.add('shake');setTimeout(()=>$('#nm').classList.remove('shake'),500);return}SS.set('dl.name',n);
+ function join(){const used=new Set(Object.values(T.players||{}).map(p=>p.n));
+  const pickA=()=>{const free=ALIAS.filter(a=>!used.has(a));return free.length?free[Math.floor(Math.random()*free.length)]:ALIAS[Math.floor(Math.random()*ALIAS.length)]+' '+(2+Math.floor(Math.random()*8))};
+  let al=SS.get('dl.name','');if(!al||!ALIAS.some(a=>al.startsWith(a))||used.has(al))al=pickA();
+  app.innerHTML=`<div class="phone"><div class="pmain anon" style="min-height:100dvh;align-content:center;padding:28px 22px"><div class="brand brand2">${GM}<span>Job Alike</span></div>
+  <div class="anb"><i class="ti ti-shield-lock"></i><div><b>No names, ever.</b>Everyone joins as a random mathematician. Nobody, not even the facilitator, can see who answered what.</div></div>
+  <div class="ank">You will appear as</div><div class="anm" id="al">${esc(al)}</div><button class="ansh" id="sh"><i class="ti ti-refresh"></i> Pick another</button>
+  <button class="b-coral big" id="go"><i class="ti ti-arrow-right"></i> Join anonymously</button></div></div>`;
+  $('#sh').onclick=()=>{al=pickA();$('#al').textContent=al;buzz(10)};
+  $('#go').onclick=()=>{const n=al;SS.set('dl.name',n);
    const cnt=[0,0,0];Object.values(T.players||{}).forEach(p=>cnt[(p.tm||0)%3]++);const tm=cnt.indexOf(Math.min(...cnt));NET.set(`${R}/players/${pid}`,{n,tm,j:Date.now()});tone(660,.12,2);buzz(30)}}
  function render(){
   if(!me){if(mounted!=='join'){mounted='join';join()}return}
@@ -1477,7 +1488,7 @@ async function phone([,room,enc]){
   if(mine)$('#wt').value=mine.t||'';
   $('#ws').onclick=()=>{const t=$('#wt').value.trim();if(!t){toast('Write your answer first');return}NET.set(`${R}/wl/${ST.a}/${ST.r}/${pid}`,{t:t.slice(0,220)});$('#ws').textContent='Posted ✓ · update';tone(880,.1,2);buzz(30)};
   const draw=()=>{const sub=(T.wl&&T.wl[ST.a]&&T.wl[ST.a][ST.r])||{},V=(T.wv&&T.wv[ST.a]&&T.wv[ST.a][ST.r])||{};
-   $('#wo').innerHTML=Object.entries(sub).filter(([id])=>id!==pid).map(([id,x])=>{const on=V[id]&&V[id][pid];return`<button data-id="${esc(id)}" style="text-align:left;padding:12px 14px;min-height:56px;${on?'border-color:var(--gold);background:rgba(255,197,66,.12)':''}"><span style="color:var(--gold);margin-right:8px;font-family:'Manrope'">${on?'♥':'♡'} ${Object.keys(V[id]||{}).length}</span>${esc(x&&x.t)}<span style="display:block;color:var(--mute);font-size:13px;margin-top:4px">${esc((T.players&&T.players[id]&&T.players[id].n)||'')}</span></button>`}).join('')||'<p class="hint">Other teachers’ answers appear here.</p>';
+   $('#wo').innerHTML=Object.entries(sub).filter(([id])=>id!==pid).map(([id,x])=>{const on=V[id]&&V[id][pid];return`<button data-id="${esc(id)}" style="text-align:left;padding:12px 14px;min-height:56px;${on?'border-color:var(--gold);background:rgba(255,197,66,.12)':''}"><span style="color:var(--gold);margin-right:8px;font-family:'Manrope'">${on?'♥':'♡'} ${Object.keys(V[id]||{}).length}</span>${esc(x&&x.t)}</button>`}).join('')||'<p class="hint">Other teachers’ answers appear here.</p>';
    $$('#wo [data-id]').forEach(b=>b.onclick=()=>{const id=b.dataset.id,on=V[id]&&V[id][pid];NET.set(`${R}/wv/${ST.a}/${ST.r}/${id}/${pid}`,on?null:1);buzz(10)})};
   draw();return{update:draw};
  };
