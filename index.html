@@ -123,6 +123,9 @@ h1.t2{font-size:clamp(18px,2.1vw,25px)!important;font-weight:400!important;lette
 .op,.po button,.hubb{font-weight:400!important}.qr{font-weight:400!important}
 h1,h2,h3{letter-spacing:-.015em!important}
 body::after{display:none!important}
+
+@media(min-width:900px){.qo{grid-template-columns:1fr 1fr}.qo .qbox,.qo .qe{grid-column:1/-1}}
+.qe{padding:12px 18px!important;font-size:17px!important}
 </style>
 </head>
 <body>
@@ -643,6 +646,14 @@ h1.t2{font-size:clamp(18px,2.1vw,25px)!important;font-weight:400!important;lette
 .op,.po button,.hubb{font-weight:400!important}.qr{font-weight:400!important}
 h1,h2,h3{letter-spacing:-.015em!important}
 body::after{display:none!important}
+
+.pv{max-width:900px;padding-top:14px;padding-bottom:14px}.pv .pbar2{margin-bottom:12px;gap:10px;flex-wrap:nowrap}.pv .pbar2 a{width:36px;height:36px;padding:0;justify-content:center;flex:none}.pv .pbar2 .ic{width:34px;height:34px;font-size:18px;border-radius:10px}.pv .pbar2 h1{font-size:19px!important;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv .card2{padding:16px 18px}.pv .qbox{margin:6px 0 10px}.pv .qq{margin:2px 0 12px;font-size:clamp(17px,1.9vw,21px)!important}
+@media(min-width:820px){.pv .opts{grid-template-columns:1fr 1fr}}
+.pv .op{min-height:46px}.pv .fbk{margin-top:10px;padding:10px 13px}.pv .navr{margin-top:10px}.pv .navr button{min-height:40px}
+.pv .paper{padding:8px 14px;background-size:100% 36px}.pv .pl{min-height:44px;padding:6px 10px}
+
+@media(max-width:600px){.pv{padding:10px 12px}.pv .pbar2{margin-bottom:8px}.pv .card2{padding:12px 13px;border-radius:16px}.pv .qbox{font-size:13px;padding:8px 11px;line-height:1.4}.pv .qbox b{display:none}.pv .qq{font-size:16.5px!important;margin:2px 0 9px}.pv .opts{gap:7px}.pv .op{min-height:40px;font-size:14.5px;padding:6px 11px}.pv .op b{width:24px;height:24px}.pv .fbk{font-size:13.5px;padding:9px 11px}.pv .navr{margin-top:8px}.pv .dots span{width:12px}}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
@@ -679,8 +690,7 @@ function explore(){lightPage();
   <div class="row" style="gap:18px;align-items:center;animation:rise .5s both"><span class="ic" style="background:${S.c}"><i class="ti ti-${S.i}"></i></span><div><div class="cnt">${S.t}</div><h1 style="font-size:clamp(32px,5vw,56px)">${esc(S.n)}</h1></div></div>
   <div class="big3">${S.acts.map(a=>`<a class="bc" href="#explore/${S.id}/${a.id}"><span class="ic" style="background:${S.c}"><i class="ti ti-${a.i}"></i></span><h3>${esc(a.n)}</h3><div class="sm">${cnt(a)}</div>${done[a.id]?'<span class="pill2"><i class="ti ti-check"></i> Done</span>':''}<span class="go"><i class="ti ti-player-play"></i></span></a>`).join('')}</div></div>`;return}
  const nextA=S.acts[S.acts.indexOf(A)+1];
- app.innerHTML=LTCSS+`<div class="lw" style="max-width:860px"><div class="pbar2"><a href="#explore/${S.id}"><i class="ti ti-arrow-left"></i> ${esc(S.n)}</a></div>
-  <div class="row" style="gap:14px;align-items:center"><span class="ic" style="background:${S.c};width:52px;height:52px;font-size:28px"><i class="ti ti-${A.i}"></i></span><h1 style="font-size:clamp(26px,4vw,38px)">${esc(A.n)}</h1></div><div id="pl"></div></div>`;
+ app.innerHTML=LTCSS+`<div class="lw pv"><div class="pbar2"><a href="#explore/${S.id}" title="${esc(S.n)}"><i class="ti ti-arrow-left"></i></a><span class="ic" style="background:${S.c}"><i class="ti ti-${A.i}"></i></span><h1>${esc(A.n)}</h1></div><div id="pl"></div></div>`;
  const el=$('#pl');
  const ins=(ic,t)=>`<div class="ins"><i class="ti ti-${ic}"></i><span>${t}</span></div>`;
  const fbk=(k,t)=>`<div class="fbk ${k}"><i class="ti ti-${k==='g'?'circle-check':k==='r'?'circle-x':'info-circle'}"></i><div>${t}</div></div>`;
@@ -690,12 +700,12 @@ function explore(){lightPage();
   $('#ag').onclick=()=>location.reload();const n=$('#nx');if(n)n.onclick=()=>go(`explore/${S.id}/${nextA.id}`);const b=$('#bk');if(b)b.onclick=()=>go('explore')};
  const P={};
  P.quiz=()=>{const D=A.d;let i=0,sc=0;
-  const show=()=>{const Q=D[i];el.innerHTML=ins('hand-finger','Tap an answer')+`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${D.length}</span>${dots(D.length,i)}</div>${qbox(Q)}<div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+  const show=()=>{const Q=D[i];el.innerHTML=`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${D.length}</span>${dots(D.length,i)}</div>${qbox(Q)}<div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
    $$('.op',el).forEach(b=>b.onclick=()=>{if($('#fb').innerHTML)return;const k=+b.dataset.k,ok=k===Q.a;if(ok)sc++;$$('.op',el).forEach(x=>{const j=+x.dataset.k;if(j===Q.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
     $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct!':'Not quite.'}</b> ${esc(Q.e)}`);tone(ok?880:300,.15,ok?2:1);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next question <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(sc,D.length)}})};show()};
  P.spot=()=>{let i=0,sc=0;
-  const show=()=>{const C=AUT[i];el.innerHTML=ins('target','Tap the first wrong line')+`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${AUT.length}</span>${dots(AUT.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(C.q)}</p><div class="paper">${C.l.map((l,k)=>`<div class="pl" data-k="${k}"><span class="n">${k+1}</span>${tex(l)}</div>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+  const show=()=>{const C=AUT[i];el.innerHTML=`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${AUT.length}</span>${dots(AUT.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(C.q)}</p><div class="paper">${C.l.map((l,k)=>`<div class="pl" data-k="${k}"><span class="n">${k+1}</span>${tex(l)}</div>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
    $$('.pl',el).forEach(d=>d.onclick=()=>{if($('#fb').innerHTML)return;const k=+d.dataset.k,ok=k===C.d;if(ok)sc++;$$('.pl',el).forEach(x=>{const j=+x.dataset.k;if(j===C.d)x.classList.add(ok?'ok':'bad');else if(j===k)x.classList.add('sel')});
     $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct diagnosis!':`It goes wrong at line ${C.d+1}.`}</b> ${esc(C.c)}`);tone(ok?880:300,.15,ok?2:1);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<AUT.length-1?'Next case <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<AUT.length?show():finish(sc,AUT.length)}})};show()};
