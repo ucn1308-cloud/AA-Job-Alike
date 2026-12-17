@@ -36,6 +36,15 @@ input,textarea{background:rgba(0,0,0,.35);border:1px solid var(--line);border-ra
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .katex{font-size:1.08em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.qbox{display:flex;gap:12px;align-items:flex-start;margin:10px 0 14px;padding:12px 16px;border-radius:14px;background:rgba(128,128,128,.13);border-left:4px solid #f5b83d;font-size:17px;line-height:1.45;text-align:left}.qbox i{font-size:22px;color:#f5b83d;margin-top:2px}.qbox b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:2px}.shine{background:linear-gradient(100deg,#ffc542,#ff7a59 40%,#ffc542 70%,#ff7a59);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}@keyframes rise{from{opacity:0;transform:translateY(16px)}}@keyframes pop{40%{transform:scale(1.03)}}
+.ahead{animation:rise .5s both}.qbox{animation:rise .5s .05s both}
+.qr{animation:rise .5s both}.qr:nth-child(2){animation-delay:.07s}.qr:nth-child(3){animation-delay:.14s}.qr:nth-child(4){animation-delay:.21s}.qr:nth-child(5){animation-delay:.28s}.qr.ok{animation:pop .6s both}
+.po button{animation:rise .4s both}.po button:nth-child(2){animation-delay:.06s}.po button:nth-child(3){animation-delay:.12s}.po button:nth-child(4){animation-delay:.18s}.po button.ok{animation:pop .5s}
+.hubb{transition:transform .2s,border-color .2s}.hubb:hover{transform:translateY(-2px);border-color:rgba(255,197,66,.45)}
+.setup .box>*{animation:rise .6s both}.setup .box>*:nth-child(2){animation-delay:.1s}
+@media(max-width:600px){.qbox i{display:none}.qbox{font-size:16px}}
+.how{display:none!important}.qz .qbox{font-size:22px}
 </style>
 </head>
 <body>
@@ -112,6 +121,7 @@ canvas.full{width:100%;height:100%;display:block}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tex=(s,d)=>{try{return window.katex?katex.renderToString(s,{throwOnError:false,displayMode:!!d}):esc(s)}catch(e){return esc(s)}};
+const qbox=Q=>Q&&Q.s?`<div class="qbox"><i class="ti ti-file-text"></i><div><b>The question</b>${mixed(Q.s)}</div></div>`:'';
 const mixed=s=>String(s).split(/(\$[^$]+\$)/g).map(p=>p.startsWith('$')&&p.endsWith('$')&&p.length>1?tex(p.slice(1,-1)):esc(p)).join('');
 const clone=v=>v===undefined?null:JSON.parse(JSON.stringify(v));
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
@@ -194,11 +204,11 @@ const QP12=[
  {q:'A student uses tan 40° ≈ 0.84 early in a Paper 2 answer. What do the reports say?',o:['Fine: two decimal places is enough','Premature rounding: store full values and round once at the end'],a:1,e:'Premature rounding cost accuracy marks in every variant.'},
  {q:'v(t) = t² − 4 m/s for 0 ≤ t ≤ 3. Total distance travelled?',o:['3 m','≈ 7.67 m, from the integral of |v|','−3 m','9 m'],a:1,e:'Distance needs |v|: the particle turns at t = 2. Distance and displacement were confused across the variants.'}];
 const QP3=[
- {q:'May 2026 HL Paper 3, Q2(a)(i): |z| = 4 and z is purely real. How many values of z?',o:['One: 4','Two: 4 and −4'],a:1,e:'Many students gave only one answer. In (a)(ii), purely imaginary, the answers are 4i and −4i.'},
- {q:'Q2(f): sketch r = 4 sin θ for 0 ≤ θ ≤ π. Where is the centre of the circle?',o:['The origin','2i, the point (0, 2)','4i','−2i'],a:1,e:'Part (d) gives x² + (y − 2)² = 4. Only a few students drew it correctly; many centred it on the origin.'},
- {q:'Q2(d): show that r = 4 sin θ lies on x² + (y − 2)² = 4. What did most students do?',o:['Started from r = 4 sin θ and worked forwards','Worked backwards from the answer given'],a:1,e:'Most worked backwards from the answer given, which is not valid reasoning. Multiplying by r gives x² + y² = 4y in one step.'},
- {q:'Q1(d)(ii): show that S₂(n) > n³/3 using rectangles. What did a full answer need?',o:['The rectangles’ area compared with the integral of x² from 0 to n, with limits','Checking n = 1, 2 and 3','The arithmetic series formula'],a:0,e:'Numerical checks earned little, and the series is not arithmetic.'},
- {q:'Q2(g): the gradient of r = 4 + 4 sin θ. What was the most common error?',o:['Reusing dy/dx from part (e), although the curve had changed','Working in degrees','Leaving out the chain rule'],a:0,e:'The report asks for careful reading: conditions change as a Paper 3 question goes on.'},
+ {s:String.raw`A complex number $z$ has modulus 4. Find all possible $z$ that are (i) purely real, (ii) purely imaginary, (iii) of a given argument.`,q:'May 2026 HL Paper 3, Q2(a)(i): |z| = 4 and z is purely real. How many values of z?',o:['One: 4','Two: 4 and −4'],a:1,e:'Many students gave only one answer. In (a)(ii), purely imaginary, the answers are 4i and −4i.'},
+ {s:String.raw`Sketch the curve $r=4\sin\theta$, $0\le\theta\le\pi$, on an Argand diagram, showing any intercepts with the axes.`,q:'Q2(f): sketch r = 4 sin θ for 0 ≤ θ ≤ π. Where is the centre of the circle?',o:['The origin','2i, the point (0, 2)','4i','−2i'],a:1,e:'Part (d) gives x² + (y − 2)² = 4. Only a few students drew it correctly; many centred it on the origin.'},
+ {s:String.raw`Using $x=r\cos\theta$ and $y=r\sin\theta$, show that the points of $r=4\sin\theta$ lie on the curve $x^2+(y-2)^2=4$.`,q:'Q2(d): show that r = 4 sin θ lies on x² + (y − 2)² = 4. What did most students do?',o:['Started from r = 4 sin θ and worked forwards','Worked backwards from the answer given'],a:1,e:'Most worked backwards from the answer given, which is not valid reasoning. Multiplying by r gives x² + y² = 4y in one step.'},
+ {s:String.raw`Rectangles of width 1 have heights $1^2,2^2,3^2,\dots$, and $y=x^2$ passes through their top right corners. By comparing areas, show that $S_2(n)>\frac{n^3}{3}$.`,q:'Q1(d)(ii): show that S₂(n) > n³/3 using rectangles. What did a full answer need?',o:['The rectangles’ area compared with the integral of x² from 0 to n, with limits','Checking n = 1, 2 and 3','The arithmetic series formula'],a:0,e:'Numerical checks earned little, and the series is not arithmetic.'},
+ {s:String.raw`For the curve $r=4+4\sin\theta$, use $x=r\cos\theta$ and $y=r\sin\theta$ to show a given expression for $\frac{dy}{dx}$, then find the point A where the tangent is horizontal.`,q:'Q2(g): the gradient of r = 4 + 4 sin θ. What was the most common error?',o:['Reusing dy/dx from part (e), although the curve had changed','Working in degrees','Leaving out the chain rule'],a:0,e:'The report asks for careful reading: conditions change as a Paper 3 question goes on.'},
  {q:'HL Paper 3, Variant 1 (the paper you have): marks out of 55 needed for a 7?',o:['30','36','42','46'],a:1,e:'36. Variants 2 and 3 needed 42.'},
  {q:'Best preparation for Paper 3, according to the reports?',o:['Predict the likely topics','Practise unfamiliar problems that build across parts','Memorise past Paper 3 solutions','Avoid the GDC to save time'],a:1,e:'Paper 3 uses syllabus mathematics in unfamiliar settings; the reports advise against predicting topics.'},
  {q:'A part begins “Hence”. What should the student do first?',o:['Start a fresh method','Use the result just found'],a:1,e:'Later parts almost always build on earlier ones. The reports stress looking for these links.'}];
@@ -223,22 +233,22 @@ const WIDEAS=[
  {p:'Share one resource or teaching idea that works in your AA classroom, in one line.',m:''},
  {p:'One thing you will do differently on Monday after today.',m:''}];
 const QREAL=[
- {q:'SL Paper 1, Q4: you are given u₆ and u₈ of a geometric sequence. What was the most common error?',o:['Writing u₈ ÷ u₆ = 2r instead of r²','Taking r as negative','Using the sum formula','Getting standard form wrong'],a:0,e:'From u₆ to u₈ is two steps, so the ratio is r². Part (b), in standard form, was generally done well.'},
- {q:'SL Paper 1, Q2: the vertex is (4, −12). Which answer earns the mark for the range?',o:['f(x) ≥ −12','range ≥ −12','x ≥ −12','(4, −12)'],a:0,e:'Writing only “range =” lost the mark. The range must be stated in terms of f(x) or y.'},
- {q:'SL Paper 1 (Variant 3), Q2: in triangle ABC, cos B = 1/5. What is sin B?',o:['2√6 / 5','4 / 5','√24 / 25','1 / √5'],a:0,e:'sin B = √(1 − 1/25) = √24 / 5 = 2√6 / 5. The report says many students did not know how to find a sine from a cosine.'},
- {q:'HL Paper 2, Q1: 52 students on a cumulative frequency graph. Which cumulative frequency gives the median?',o:['26','26.5','27.5','27.5, half of the 55 at the top of the scale'],a:0,e:'Height is continuous, so use 52 ÷ 2 = 26. Some used 26.5, treating the data as discrete, and a few read 55 from the scale.'},
- {q:'Ferris wheel (HL Paper 2 Q3, SL Paper 2 Q4): one turn takes 4 minutes, and h = a − b cos(ct)°. What is c?',o:['90','π / 2','4','1 / 4'],a:0,e:'The function is in degrees: 360 ÷ 4 = 90. Missing the degree sign and giving π/2 was the common error.'},
- {q:'Boat (HL Paper 2 Q10(c)): the price falls from $28 000 to $26 222 in a year. Which answer for r% earned the final mark?',o:['6.35','0.0635','−6.35','0.9365'],a:0,e:'r was defined as a percentage, so 6.35. The other three answers all appear in the reports as lost marks.'},
- {q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
- {q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'},
- {q:'SL Paper 2 (Variant 3), Q5: sector area 50 cm² and perimeter 40 cm lead to θ² − 12θ + 4 = 0. Which θ?',o:['0.343','11.7','Both'],a:0,e:'The angle is acute, so θ = 6 − √32 ≈ 0.343. Some gave 11.656. Another error: using only the arc, 40 = Rθ, for the perimeter.'},
- {q:'SL Paper 2 (Variant 3), Q8(a): the GDC gives σ = 3.0977… What should be written?',o:['3.10','3.1','3'],a:0,e:'Three significant figures is 3.10. The report says 3.1 lost the mark.'}];
+ {s:String.raw`A geometric sequence has positive terms and common ratio $r$. Two terms, $u_6$ and $u_8$, are given in standard form. Find $r$, then a later term in the form $a\times10^k$.`,q:'SL Paper 1, Q4: you are given u₆ and u₈ of a geometric sequence. What was the most common error?',o:['Writing u₈ ÷ u₆ = 2r instead of r²','Taking r as negative','Using the sum formula','Getting standard form wrong'],a:0,e:'From u₆ to u₈ is two steps, so the ratio is r². Part (b), in standard form, was generally done well.'},
+ {s:String.raw`$f(x)=3(x-2)(x-q)$ has axis of symmetry $x=4$. Show that $q=6$, find the vertex, then write down the range of $f$.`,q:'SL Paper 1, Q2: the vertex is (4, −12). Which answer earns the mark for the range?',o:['f(x) ≥ −12','range ≥ −12','x ≥ −12','(4, −12)'],a:0,e:'Writing only “range =” lost the mark. The range must be stated in terms of f(x) or y.'},
+ {s:String.raw`Triangle ABC has $AB=5$ cm, $BC=6$ cm and $\cos A\hat{B}C=\tfrac15$, with the angle acute. Find AC, show the value of $\sin A\hat{B}C$, then find the area.`,q:'SL Paper 1 (Variant 3), Q2: in triangle ABC, cos B = 1/5. What is sin B?',o:['2√6 / 5','4 / 5','√24 / 25','1 / √5'],a:0,e:'sin B = √(1 − 1/25) = √24 / 5 = 2√6 / 5. The report says many students did not know how to find a sine from a cosine.'},
+ {s:String.raw`The heights of 52 students are shown on a cumulative frequency graph. Estimate the median height, then estimate the mean from a frequency table with mid-points 157.5, 162.5, …`,q:'HL Paper 2, Q1: 52 students on a cumulative frequency graph. Which cumulative frequency gives the median?',o:['26','26.5','27.5','27.5, half of the 55 at the top of the scale'],a:0,e:'Height is continuous, so use 52 ÷ 2 = 26. Some used 26.5, treating the data as discrete, and a few read 55 from the scale.'},
+ {s:String.raw`A Ferris wheel of radius 20 m has its centre 23 m above the ground and turns once every 4 minutes, starting with P at the lowest point. The height of P is $h=a-b\cos(ct)^\circ$. Find $a$, $b$ and $c$.`,q:'Ferris wheel (HL Paper 2 Q3, SL Paper 2 Q4): one turn takes 4 minutes, and h = a − b cos(ct)°. What is c?',o:['90','π / 2','4','1 / 4'],a:0,e:'The function is in degrees: 360 ÷ 4 = 90. Missing the degree sign and giving π/2 was the common error.'},
+ {s:String.raw`15 000 dollars is invested from 1 January 2026 at 4.8% a year, compounded quarterly. A boat costing 28 000 dollars loses value at a constant $r\%$ a year and costs 26 222 dollars after one year. Find $r$, then the year in which the boat can be bought.`,q:'Boat (HL Paper 2 Q10(c)): the price falls from $28 000 to $26 222 in a year. Which answer for r% earned the final mark?',o:['6.35','0.0635','−6.35','0.9365'],a:0,e:'r was defined as a percentage, so 6.35. The other three answers all appear in the reports as lost marks.'},
+ {s:String.raw`40% of a group of foxes are pregnant. A test is positive with probability 0.9 if a fox is pregnant and 0.2 if not. Find P(positive), then P(pregnant | positive).`,q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
+ {s:String.raw`An infection among rabbits is modelled by a differential equation in $N$, the number infected in thousands, at time $t$ days. Initially 1500 rabbits are infected. Solve the equation and find the long-term number infected.`,q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'},
+ {s:String.raw`Two sectors share the centre O and the acute angle $\theta$. The larger, of radius $R$, has area 50 cm² and perimeter 40 cm. The smaller, of radius $r$, has area 18 cm². Find $\theta$, then $r$.`,q:'SL Paper 2 (Variant 3), Q5: sector area 50 cm² and perimeter 40 cm lead to θ² − 12θ + 4 = 0. Which θ?',o:['0.343','11.7','Both'],a:0,e:'The angle is acute, so θ = 6 − √32 ≈ 0.343. Some gave 11.656. Another error: using only the arc, 40 = Rθ, for the perimeter.'},
+ {s:String.raw`Waiting times are normally distributed, $T\sim N(\mu,\sigma^2)$. 3.8% of patients wait less than 20 minutes and 7.3% wait more than 30 minutes. Find $\mu$ and $\sigma$.`,q:'SL Paper 2 (Variant 3), Q8(a): the GDC gives σ = 3.0977… What should be written?',o:['3.10','3.1','3'],a:0,e:'Three significant figures is 3.10. The report says 3.1 lost the mark.'}];
 const QATL=[
- {q:'HL Paper 1, Q11(d): few students noticed the link to part (c). Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: seeing connections and transferring a result. The report asks teachers to train students to look for links between parts.'},
- {q:'SL Paper 2, Q9(b): a correct GDC answer with no working scored no marks. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:1,e:'Communication: say what you are doing, for example “X ~ B(20, 0.826), P(X ≥ 13)”, before giving the number.'},
- {q:'HL Paper 2, Q4: the calculator was left in degree mode for a calculus question. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:2,e:'Self-management: a routine check of settings before each question. The report says this cost 2 marks.'},
- {q:'HL Paper 2, Q11(c): many seemed unaware that the cone and sphere formulae are in the formula booklet. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:3,e:'Research, in the sense of information literacy: knowing what the booklet holds and finding it under pressure.'},
- {q:'HL Paper 2, Q4(a): students solved g′(x) = 0 by hand instead of using the graphing feature. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: choosing the best tool. The report asks teachers to show when the GDC is the efficient route.'},
+ {s:String.raw`(c) Differentiate both sides of a trigonometric identity to obtain a result in cosec² and sec². (d) A right-angled triangle has sides in $\operatorname{cosec}\theta$ and $\operatorname{cosec}2\theta$; find the ratio of a side length to the area.`,q:'HL Paper 1, Q11(d): few students noticed the link to part (c). Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: seeing connections and transferring a result. The report asks teachers to train students to look for links between parts.'},
+ {s:String.raw`A binomial situation on the calculator paper: find a cumulative probability, given to 5 significant figures. The 4 significant figure value is printed later in the question.`,q:'SL Paper 2, Q9(b): a correct GDC answer with no working scored no marks. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:1,e:'Communication: say what you are doing, for example “X ~ B(20, 0.826), P(X ≥ 13)”, before giving the number.'},
+ {s:String.raw`$g(x)=x^3-3x+2\sin x$ has a local maximum at A and a local minimum at B, and the line AB passes through O. Find A and B, then the area between the curve and the segment [OB].`,q:'HL Paper 2, Q4: the calculator was left in degree mode for a calculus question. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:2,e:'Self-management: a routine check of settings before each question. The report says this cost 2 marks.'},
+ {s:String.raw`A toy is a solid cone joined to a solid hemisphere of the same radius, $\sqrt{14}$ cm. Find the total surface area of the toy.`,q:'HL Paper 2, Q11(c): many seemed unaware that the cone and sphere formulae are in the formula booklet. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:3,e:'Research, in the sense of information literacy: knowing what the booklet holds and finding it under pressure.'},
+ {s:String.raw`Find the coordinates of the local maximum A and the local minimum B of $g(x)=x^3-3x+2\sin x$.`,q:'HL Paper 2, Q4(a): students solved g′(x) = 0 by hand instead of using the graphing feature. Which ATL skill was missing?',o:['Thinking','Communication','Self-management','Research'],a:0,e:'Thinking: choosing the best tool. The report asks teachers to show when the GDC is the efficient route.'},
  {q:'All papers: premature rounding of values used later. Which ATL skill would fix it?',o:['Thinking','Communication','Self-management','Research'],a:2,e:'Self-management: a habit of storing full values in the GDC and rounding once at the end.'}];
 const WTOK=[
  {p:'HL Paper 1, Q7: a fox test is positive 90% of the time when the fox is pregnant, and 20% of the time when she is not. Write one TOK question it raises.',m:'With 40% pregnant, only 0.36 ÷ 0.48 = 75% of positive results are right. How far should we trust a test called “90% accurate”?'},
@@ -250,13 +260,13 @@ const WSEED=[
  {p:'HL Paper 2, Q9 (a circle rotated about the y-axis). Write an IA idea a student could make their own.',m:'How closely does the volume of a torus predict the volume of a real bangle or bagel, measured by water displacement?'},
  {p:'SL Paper 2 (Variant 3), Q8: clinic waiting times and missed appointments. Write an IA question using local data.',m:'Can a normal model of waiting times and a binomial model of no-shows decide how many appointments a clinic should book each day?'}];
 const QHL1=[
- {q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
+ {s:String.raw`40% of a group of foxes are pregnant. A test is positive with probability 0.9 if a fox is pregnant and 0.2 if not. Find P(positive), then P(pregnant | positive).`,q:'HL Paper 1, Q7: 40% of foxes are pregnant. The test is positive 90% of the time if pregnant and 20% if not. P(pregnant | positive)?',o:['0.75','0.9','0.36','0.48'],a:0,e:'P(positive) = 0.36 + 0.12 = 0.48, so 0.36 ÷ 0.48 = 0.75. The report says students who drew a tree diagram were generally successful.'},
  {q:'HL Paper 1, Q8: a polynomial with real coefficients has roots i, a − i and 2 + bi. What helped most?',o:['Writing down the conjugate roots first','Working with only the three roots given','Expanding the polynomial fully'],a:0,e:'Students who first found the other roots generally did well. Those who used only the three roots given made little progress.'},
  {q:'HL Paper 1, Q9: v = (a·c)b − (a·b)c. Why is v·a = 0?',o:['a·c and a·b are scalars, so v·a = (a·c)(a·b) − (a·b)(a·c) = 0','Because v is a vector product','It can only be shown in components'],a:0,e:'The report says many mixed up the scalar product, the vector product and ordinary multiplication. Components work but take far longer.'},
  {q:'HL Paper 1, Q10(c) (also SL Q8(c)): show that the tangent at x = −3 passes through P, the y-intercept. What was the missing idea?',o:['The tangent is horizontal, so it is y = f(−3), and f(−3) = d','The tangent needs f″(−3)','P is a point of inflexion'],a:0,e:'The report says few students understood that f(−3) was needed. Once f(−3) = d, the line y = d passes through P(0, d).'},
  {q:'HL Paper 1, Q11(a): prove a trigonometric identity. What does the report insist on?',o:['Start from one side and work to the other','Do the same to both sides, like an equation','Check it for a few values of θ'],a:0,e:'An identity is not an equation. Work with one side independently of the other.'},
  {q:'HL Paper 1, Q11(b): which errors does the report name in solving the equation?',o:['Cancelling a factor, and losing ± when square-rooting','Working in degrees','Using the wrong formula booklet'],a:0,e:'Cancelling a factor loses solutions, and so does forgetting ±. Clear working prevented both.'},
- {q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'}];
+ {s:String.raw`An infection among rabbits is modelled by a differential equation in $N$, the number infected in thousands, at time $t$ days. Initially 1500 rabbits are infected. Solve the equation and find the long-term number infected.`,q:'HL Paper 1, Q12: N is the number of infected rabbits in thousands, and 1500 are infected at the start. What is N(0)?',o:['1.5','1500','15','0.15'],a:0,e:'Many missed that N was in thousands. The same slip returned at the end: the limit had to be multiplied by 1000.'}];
 const QSL1C=[
  {q:'SL Paper 1 (Variant 3), Q5: d/dx(x⁴ − sin 4x) = 4(x³ − cos 4x). Hence find ∫(x⁴ − sin 4x)³(x³ − cos 4x) dx.',o:['(x⁴ − sin 4x)⁴ / 16 + C','(x⁴ − sin 4x)⁴ / 4 + C','(x⁴ − sin 4x)⁴ + C','4(x⁴ − sin 4x)⁴ + C'],a:0,e:'With u = x⁴ − sin 4x the integral is ¼∫u³ du = u⁴/16 + C. Few reached this, mostly because part (a) had already lost the 4.'},
  {q:'SL Paper 1 (Variant 3), Q7(b): f(x) = −(x + 2)(x − 4) has vertex (1, 9). “Write down” h and k in f(x) = −(x − h)² + k. Fastest way?',o:['Read h = 1 and k = 9 from the vertex','Expand and complete the square','Use the quadratic formula'],a:0,e:'“Write down” means little or no working. Many expanded and completed the square, wasting time.'},
@@ -421,13 +431,13 @@ const decG=s=>String(s||'').split(',').map(v=>v===''?null:+v);
 function netBanner(ok){let b=document.getElementById('netb');if(ok){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='netb';b.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:95;padding:10px 16px;border-radius:999px;background:#ffc542;color:#17140a;font-weight:700;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)';b.textContent='Reconnecting… your place is saved';document.body.appendChild(b)}}
 /* ======================= LIGHT PAGES: landing, join, explore ======================= */
 const EXS=[
- {id:'s1',t:'10:30',n:'Curriculum, unit planning, TOK and ATL',i:'books',c:'#E4572E',acts:[
+ {id:'s1',t:'10:30',n:'Curriculum, TOK and ATL',i:'books',c:'#E4572E',acts:[
   {k:'quiz',id:'q2029',n:'What changes in 2029?',i:'sparkles',d:Q2029,b:'Six quick true-or-false questions about the new course.'},
   {k:'swarm',id:'swarm',n:'Move the point',i:'arrows-move',b:'Drag a point to where a graph transformation sends it.'},
   {k:'quiz',id:'atl',n:'Which ATL skill saves the mark?',i:'brain',d:QATL,b:'Real mistakes from May 2026. Pick the skill that would have prevented each one.'},
   {k:'wall',id:'tok',n:'TOK from a 2026 question',i:'bulb',d:WTOK,b:'Write a TOK question raised by a real exam question.'},
   {k:'wall',id:'unit',n:'Plan a unit with ATL and TOK',i:'writing',d:WUNIT,b:'Write your idea, then compare it with a sample answer.'}]},
- {id:'s2',t:'11:30',n:'Extended essay, resources and teaching ideas',i:'bulb',c:'#D18A0B',acts:[
+ {id:'s2',t:'11:30',n:'EE and teaching ideas',i:'bulb',c:'#D18A0B',acts:[
   {k:'wall',id:'ee',n:'Rescue an EE title',i:'pencil',d:WEE,b:'Turn a weak title into a focused research question.'},
   {k:'wall',id:'seed',n:'From a 2026 question to an EE idea',i:'seeding',d:WSEED,b:'Turn a May 2026 exam question into a research question.'},
   {k:'ghost',id:'ghost',n:'Sketch the derivative',i:'math-function',b:'Draw f′(x) with your finger, then see how close you were.'}]},
@@ -442,7 +452,7 @@ const EXS=[
  {id:'s4',t:'2:25',n:'Paper 3',i:'puzzle',c:'#7A5AF8',acts:[
   {k:'quiz',id:'qp3',n:'Paper 3 strategies',i:'zoom-question',d:QP3,b:'Eight questions from the May 2026 Paper 3 and how to approach it.'},
   {k:'proof',id:'proof',n:'Put the proof in order',i:'puzzle',b:'Order the lines of a proof, including two from Paper 3, and bin the trap.'}]},
- {id:'s5',t:'3:30',n:'Internal assessment',i:'certificate',c:'#169C72',acts:[
+ {id:'s5',t:'3:30',n:'The IA',i:'certificate',c:'#169C72',acts:[
   {k:'quiz',id:'qia',n:'IA: myth or fact',i:'scale',d:QIA,b:'Seven quick questions. Which beliefs about the IA are true?'},
   {k:'ia',id:'ia',n:'Score a sample IA',i:'chart-line',b:'Score a short exploration, then read what a moderator would notice.'}]}];
 EXS.forEach(x=>x.acts=x.acts.filter(a=>KEEP.has(a.id)));
@@ -450,71 +460,84 @@ const IANOTE=[
  {t:'Chai in three cups',n:[['A Problem specification','“Find the best cup” is too vague. A precise question, such as which material gives the smallest cooling constant k, would sharpen everything.'],['B Abstraction','A sensible exponential model, but the assumptions (constant room temperature) are listed and never tested.'],['C Computation','The regression is done correctly, but residuals are never examined, so the poor clay-cup fit goes unnoticed.'],['D Interpretation','The conclusion follows from k, but there is no refinement after the poor fit and no reflection on what it means.']]},
  {t:'Is Ludo fair?',n:[['A Problem specification','A clear question, but “fair” is never defined mathematically.'],['B Abstraction','The simulation rules are not explained, so the model cannot be judged. The Markov model is dropped without reason.'],['C Computation','10 000 games is a reasonable sample, but there is no estimate of simulation error.'],['D Interpretation','“Ludo is unfair” overclaims from 54% with no interval and no reflection on the method.']]}];
 const LTCSS=`<style>
-body.lt{--bg:#FBF8F3;--ink:#1B1D27;--mute:#5A5F6E;--line:#E6E1D6;--glass:#FFFFFF;--glass2:#F3EFE6;color-scheme:light;background:#FBF8F3;color:#1B1D27}
-body.lt::before,body.lt::after{display:none}
-body.lt button{background:#fff;border:1.5px solid #E6E1D6;color:#1B1D27}body.lt button:hover{background:#F6F2EA}
-body.lt .b-coral{background:#E4572E;border-color:#E4572E;color:#fff}body.lt .b-coral:hover{background:#cf4a23}
-body.lt .b-ink{background:#1B1D27;border-color:#1B1D27;color:#fff}body.lt .b-ink:hover{background:#30333f}
-body.lt input,body.lt textarea{background:#fff;border:1.5px solid #E6E1D6;color:#1B1D27}
-.lw{max-width:1100px;margin:0 auto;padding:22px 20px 80px}
-.ltop{display:flex;align-items:center;gap:12px;margin-bottom:26px}.ltop .lg{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#E4572E;color:#fff;font:700 24px 'Space Grotesk'}.ltop b{font:700 20px 'Space Grotesk'}.ltop span{color:#5A5F6E;font-size:14px}.ltop a{margin-left:auto;color:#1B1D27;text-decoration:none;font-weight:600;display:flex;gap:6px;align-items:center}
-.hero h1{font-size:clamp(36px,6vw,64px);line-height:1.04}.hero h1 span{color:#E4572E}.hero p{color:#5A5F6E;font-size:19px;max-width:640px;text-align:justify}
-.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:28px 0}
-.bc{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:22px;background:#fff;border:1.5px solid #E6E1D6;text-decoration:none;color:#1B1D27;transition:transform .15s,box-shadow .2s;cursor:pointer}
-.bc:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(27,29,39,.1)}
-.ic{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;color:#fff;font-size:34px;flex:none}
-.bc h3{font-size:24px}.bc p{margin:0;color:#5A5F6E;font-size:16px}.bc .go{margin-top:auto;font-weight:700;display:flex;gap:6px;align-items:center}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:6px 0 30px}.stp{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#F3EFE6}.stp i{font-size:28px;color:#E4572E}.stp b{display:block}.stp span{color:#5A5F6E;font-size:14px}
-.sess{display:grid;gap:12px}.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-radius:20px;background:#fff;border:1.5px solid #E6E1D6;text-decoration:none;color:#1B1D27}
-.sc:hover{box-shadow:0 10px 26px rgba(27,29,39,.08)}.sc .tm{font:700 15px 'JetBrains Mono';color:#5A5F6E}.sc h3{font-size:21px;margin-top:2px}.sc .ar{font-size:26px;color:#5A5F6E}
-.pill2{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:#E7F6EF;color:#0E6E4F;font-size:13px;font-weight:700}
-.pbar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.pbar2 a{display:inline-flex;gap:6px;align-items:center;color:#1B1D27;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:12px;background:#F3EFE6}
-.ins{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#FFF4E5;border:1.5px solid #F5D9A8;margin:12px 0 16px;font-weight:600}.ins i{font-size:26px;color:#D18A0B;flex:none}
-.card2{background:#fff;border:1.5px solid #E6E1D6;border-radius:22px;padding:22px}
-.qq{font:700 clamp(22px,3vw,32px)/1.2 'Space Grotesk';margin:4px 0 16px}
-.opts{display:grid;gap:10px}.op{display:flex;gap:14px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;font-size:18px;border-radius:16px}.op b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#F3EFE6;font-family:'JetBrains Mono';flex:none}
-body.lt .op.ok{background:#E7F6EF;border-color:#169C72}body.lt .op.bad{background:#FDECE7;border-color:#E4572E}.op.ok b{background:#169C72;color:#fff}.op.bad b{background:#E4572E;color:#fff}
-.fbk{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;margin-top:14px;font-size:17px;animation:tin2 .3s}.fbk i{font-size:28px;flex:none}.fbk.g{background:#E7F6EF;color:#0E4F39}.fbk.g i{color:#169C72}.fbk.r{background:#FDECE7;color:#7A2A12}.fbk.r i{color:#E4572E}.fbk.n{background:#EEF3FE;color:#1B3A7A}.fbk.n i{color:#2F6FED}
+body.lt{--mute:#a4aab8}
+body.lt::before{background:radial-gradient(40% 34% at 15% 10%,rgba(255,197,66,.14),transparent 70%),radial-gradient(42% 38% at 88% 85%,rgba(91,140,255,.16),transparent 70%),radial-gradient(34% 30% at 70% 20%,rgba(255,92,77,.12),transparent 70%)}
+.lw{position:relative;max-width:1080px;margin:0 auto;padding:22px 20px 90px}
+.ltop{display:flex;align-items:center;gap:12px;margin-bottom:30px;animation:rise .6s both}
+.ltop .lg{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ff5c4d,#ffc542);color:#16130a;font:700 24px 'Space Grotesk';box-shadow:0 10px 30px rgba(255,140,77,.35)}
+.ltop b{font:700 19px 'Space Grotesk';letter-spacing:-.01em}.ltop span{color:var(--mute);font-size:13px}
+.ltop a{margin-left:auto;color:var(--ink);text-decoration:none;font-weight:600;display:inline-flex;gap:6px;align-items:center;padding:9px 14px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);transition:background .2s}.ltop a:hover{background:rgba(255,255,255,.12)}
+.kick2{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,197,66,.35);background:rgba(255,197,66,.08);color:#ffd77a;font:600 13px Inter;letter-spacing:.04em;text-transform:uppercase}
+.hero{padding:10px 0 4px;animation:rise .7s .05s both}.hero h1{font-size:clamp(44px,8vw,104px);line-height:.98;margin-top:18px}
+.hero h1 span,.shine{background:linear-gradient(100deg,#ffc542,#ff7a59 40%,#ffc542 70%,#ff7a59);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.big3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:34px 0}
+.bc{position:relative;display:flex;flex-direction:column;gap:14px;padding:26px;border-radius:26px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;cursor:pointer;animation:rise .6s both;overflow:hidden;backdrop-filter:blur(12px)}
+.bc::after{content:'';position:absolute;inset:-1px;border-radius:inherit;background:radial-gradient(60% 50% at 20% 0%,rgba(255,197,66,.18),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+.bc:hover{transform:translateY(-6px);border-color:rgba(255,197,66,.45);box-shadow:0 24px 60px rgba(0,0,0,.45)}.bc:hover::after{opacity:1}
+.bc:nth-child(2){animation-delay:.08s}.bc:nth-child(3){animation-delay:.16s}.bc:nth-child(4){animation-delay:.24s}
+.ic{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;color:#fff;font-size:32px;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px rgba(0,0,0,.35)}
+.bc h3{font-size:26px}.bc .sm{color:var(--mute);font-size:15px;margin-top:-6px}.bc .go{margin-top:auto;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--glass2);border:1px solid var(--line);transition:transform .25s,background .25s}.bc:hover .go{transform:translateX(4px);background:#ffc542;color:#16130a}
+.sess{display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s,background .2s;animation:rise .6s both}
+.sc:hover{transform:translateX(4px);border-color:rgba(255,197,66,.4);background:var(--glass2)}
+.sc:nth-child(2){animation-delay:.06s}.sc:nth-child(3){animation-delay:.12s}.sc:nth-child(4){animation-delay:.18s}.sc:nth-child(5){animation-delay:.24s}
+.sc .tm{font:700 14px 'JetBrains Mono';color:#ffc542}.sc h3{font-size:21px;margin-top:2px}.sc .ar{font-size:24px;color:var(--mute)}.sc .ic{width:52px;height:52px;font-size:26px;border-radius:16px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.strip a{display:grid;gap:8px;justify-items:start;padding:16px;border-radius:20px;background:var(--glass);border:1px solid var(--line);color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s;animation:rise .6s both}.strip a:hover{transform:translateY(-4px);border-color:rgba(255,197,66,.4)}.strip .ic{width:44px;height:44px;font-size:22px;border-radius:14px}.strip b{font:700 13px 'JetBrains Mono';color:#ffc542}.strip span{font:600 15px 'Space Grotesk'}
+.pill2{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(53,214,160,.14);color:#7ff0c6;font-size:13px;font-weight:700}
+.pbar2{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.pbar2 a{display:inline-flex;gap:6px;align-items:center;color:var(--ink);font-weight:600;text-decoration:none;padding:9px 14px;border-radius:999px;background:var(--glass2);border:1px solid var(--line)}
+.ins{display:inline-flex;gap:10px;align-items:center;padding:9px 16px;border-radius:999px;background:rgba(255,197,66,.08);border:1px solid rgba(255,197,66,.3);margin:14px 0;font-weight:600;color:#ffe2a0;animation:rise .5s both}.ins i{font-size:20px;color:#ffc542;flex:none}
+.card2{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:24px;backdrop-filter:blur(14px);animation:rise .5s both}
+.cnt{font:700 14px 'JetBrains Mono';color:#ffc542}
+.qq{font:700 clamp(22px,3vw,32px)/1.2 'Space Grotesk';margin:6px 0 18px;animation:rise .5s .05s both}
+.opts{display:grid;gap:10px}
+.op{display:flex;gap:14px;align-items:center;text-align:left;min-height:64px;padding:12px 16px;font-size:18px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);animation:rise .45s both;transition:transform .2s,border-color .2s,background .2s}
+.op:nth-child(2){animation-delay:.06s}.op:nth-child(3){animation-delay:.12s}.op:nth-child(4){animation-delay:.18s}
+.op:hover{transform:translateY(-2px);border-color:rgba(255,197,66,.5);background:rgba(255,255,255,.08)}
+.op b{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.08);font-family:'JetBrains Mono';color:#ffc542;flex:none}
+body.lt .op.ok{background:rgba(53,214,160,.16);border-color:#35d6a0;animation:pop .45s}body.lt .op.bad{background:rgba(255,92,77,.14);border-color:#ff5c4d;animation:shake .4s}
+.op.ok b{background:#35d6a0;color:#05261a}.op.bad b{background:#ff5c4d;color:#fff}
+@keyframes pop{40%{transform:scale(1.025)}}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.fbk{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:18px;margin-top:14px;font-size:17px;animation:rise .4s both;border:1px solid transparent}.fbk i{font-size:26px;flex:none}
+.fbk.g{background:rgba(53,214,160,.1);border-color:rgba(53,214,160,.35);color:#d4f8ea}.fbk.g i{color:#35d6a0}.fbk.r{background:rgba(255,92,77,.1);border-color:rgba(255,92,77,.35);color:#ffdcd6}.fbk.r i{color:#ff5c4d}.fbk.n{background:rgba(91,140,255,.1);border-color:rgba(91,140,255,.35);color:#dbe5ff}.fbk.n i{color:#5b8cff}
 .navr{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}.navr button{min-height:52px;font-size:17px;display:inline-flex;gap:8px;align-items:center}
-.dots{display:flex;gap:6px}.dots span{width:28px;height:6px;border-radius:3px;background:#E6E1D6}.dots span.on{background:#E4572E}.dots span.dn{background:#169C72}
-.paper{background:#FFFDF6;border:1.5px solid #ECE4CF;border-radius:18px;padding:16px 18px;background-image:linear-gradient(#EEF2FB 1px,transparent 1px);background-size:100% 40px}
-.pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;min-height:56px;overflow-x:auto;cursor:pointer;border:2px solid transparent}.pl:hover{background:#F6F2EA}.pl .n{font:700 14px 'JetBrains Mono';color:#9A9384;width:20px;flex:none}
-.pl.sel{border-color:#2F6FED;background:#EEF3FE}.pl.ok{border-color:#169C72;background:#E7F6EF}.pl.bad{border-color:#E4572E;background:#FDECE7}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.chip{min-height:46px;border-radius:12px;font:700 15px 'JetBrains Mono';padding:0 14px}
+body.lt .b-coral{background:linear-gradient(135deg,#ff5c4d,#ff8a4c);border:0;color:#fff;box-shadow:0 10px 28px rgba(255,92,77,.35)}body.lt .b-coral:hover{filter:brightness(1.08)}
+.dots{display:flex;gap:6px}.dots span{width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);transition:background .3s}.dots span.on{background:#ffc542;box-shadow:0 0 12px rgba(255,197,66,.6)}.dots span.dn{background:#35d6a0}
+.paper{background:#FFFDF6;color:#1B1D27;border:1px solid #ECE4CF;border-radius:18px;padding:16px 18px;background-image:linear-gradient(#EEF2FB 1px,transparent 1px);background-size:100% 40px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;min-height:56px;overflow-x:auto;cursor:pointer;border:2px solid transparent;transition:background .2s}.pl:hover{background:#F6F2EA}.pl .n{font:700 14px 'JetBrains Mono';color:#9A9384;width:20px;flex:none}
+.pl.sel{border-color:#2F6FED;background:#EEF3FE}.pl.ok{border-color:#169C72;background:#E7F6EF;animation:pop .45s}.pl.bad{border-color:#E4572E;background:#FDECE7;animation:shake .4s}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.paper .chip{min-height:46px;border-radius:12px;font:700 15px 'JetBrains Mono';padding:0 14px;background:#fff;border:1.5px solid #E6E1D6;color:#1B1D27}
 body.lt .chip.y{background:#169C72;border-color:#169C72;color:#fff}body.lt .chip.x{background:#E4572E;border-color:#E4572E;color:#fff}
 .exb{display:inline-flex;gap:4px;align-items:center;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;margin-left:6px}.exb.g{background:#E7F6EF;color:#0E6E4F}.exb.r{background:#FDECE7;color:#9B3215}
 .gpanel{background:#10121A;border-radius:18px;padding:6px}.gpanel canvas{width:100%;height:min(60vh,520px);display:block;touch-action:none}
-.tile{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:#F6F2EA;border:2px solid transparent;min-height:54px;overflow-x:auto;cursor:pointer}.tile .n{font:700 13px 'JetBrains Mono';color:#9A9384;width:20px;flex:none}.tile.sel{border-color:#D18A0B;background:#FFF4E5}.tile.ok{border-color:#169C72;background:#E7F6EF}
-.binz{padding:12px;border-radius:16px;border:2px dashed #E4572E;display:grid;gap:8px;min-height:60px;margin-top:10px}
-.sl2{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:#F6F2EA;margin-bottom:8px}.sl2 .h{display:flex;justify-content:space-between;font-weight:600}.sl2 b{font-family:'JetBrains Mono';color:#E4572E}.sl2 input{accent-color:#E4572E;border:0;background:none;padding:0;min-height:34px}
-.end{text-align:center;padding:30px 10px}.end i{font-size:72px;color:#D18A0B}.end h2{font-size:36px;margin:10px 0}
-@media(max-width:600px){.sc{grid-template-columns:auto minmax(0,1fr)}.sc .ar{display:none}.ic{width:54px;height:54px;font-size:28px}}
+.tile{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--glass2);border:2px solid transparent;min-height:54px;overflow-x:auto;cursor:pointer}.tile .n{font:700 13px 'JetBrains Mono';color:var(--mute);width:20px;flex:none}.tile.sel{border-color:#ffc542}.tile.ok{border-color:#35d6a0}
+.binz{padding:12px;border-radius:16px;border:2px dashed #ff5c4d;display:grid;gap:8px;min-height:60px;margin-top:10px}
+.sl2{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:var(--glass2);margin-bottom:8px}.sl2 .h{display:flex;justify-content:space-between;font-weight:600}.sl2 b{font-family:'JetBrains Mono';color:#ffc542}.sl2 input{accent-color:#ffc542;border:0;background:none;padding:0;min-height:34px}
+.end{text-align:center;padding:40px 10px}.end i{font-size:84px;color:#ffc542;filter:drop-shadow(0 0 24px rgba(255,197,66,.55));display:inline-block;animation:float 3s ease-in-out infinite}.end h2{font-size:40px;margin:12px 0 4px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.cf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:99;pointer-events:none;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.joinc{max-width:440px;margin:6vh auto 0;text-align:center;display:grid;gap:16px;justify-items:center}
+@media(max-width:760px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.sc{grid-template-columns:auto minmax(0,1fr)}.sc .ar{display:none}}
 </style>`;
-const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · DP Job Alike · 23 January 2027</span></div>${right}</div>`;
+const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
+const confetti=()=>{const C=['#ffc542','#ff5c4d','#35d6a0','#5b8cff','#fff'];for(let k=0;k<70;k++){const d=document.createElement('i');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[k%5];d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}};
 function lightPage(){document.body.classList.add('lt');addEventListener('hashchange',()=>location.reload())}
 
 function landing(){lightPage();
+ const T=(h,ic,g,t,sm)=>`<a class="bc" href="${h}"><span class="ic" style="background:${g}"><i class="ti ti-${ic}"></i></span><h3>${t}</h3><div class="sm">${sm}</div><span class="go"><i class="ti ti-arrow-right"></i></span></a>`;
  $('#app').innerHTML=LTCSS+`<div class="lw">${ltTop()}
- <section class="hero"><h1>Learn, play and compare <span>together</span>.</h1>
- <p>Five sessions from the SAIBSA DP Job Alike agenda, turned into activities you can try on your phone or laptop. Choose how you want to start.</p></section>
- <div class="big3">
-  <a class="bc" href="#explore"><span class="ic" style="background:#169C72"><i class="ti ti-compass"></i></span><h3>Explore on my own</h3><p>Try every activity at your own pace, with instant feedback. No code needed.</p><span class="go">Start exploring <i class="ti ti-arrow-right"></i></span></a>
-  <a class="bc" href="#join"><span class="ic" style="background:#2F6FED"><i class="ti ti-device-mobile"></i></span><h3>Join a room</h3><p>In the workshop? Type the 4-letter code shown on the big screen, or scan its QR code.</p><span class="go">Enter the code <i class="ti ti-arrow-right"></i></span></a>
-  <a class="bc" href="#host"><span class="ic" style="background:#E4572E"><i class="ti ti-presentation"></i></span><h3>Run the workshop</h3><p>For the facilitator: open the room on the projector and lead each session.</p><span class="go">Start a room <i class="ti ti-arrow-right"></i></span></a>
- </div>
- <h2 style="font-size:26px;margin-bottom:12px">How a live session works</h2>
- <div class="steps"><div class="stp"><i class="ti ti-qrcode"></i><div><b>1. Join</b><span>Scan the QR code or type the room code</span></div></div><div class="stp"><i class="ti ti-hand-finger"></i><div><b>2. Answer</b><span>Tap your answer on your own phone</span></div></div><div class="stp"><i class="ti ti-chart-bar"></i><div><b>3. Compare</b><span>See the whole room’s answers on the big screen</span></div></div><div class="stp"><i class="ti ti-trophy"></i><div><b>4. Score</b><span>Earn points; the leaderboard updates live</span></div></div></div>
- <h2 style="font-size:26px;margin-bottom:12px">The five sessions</h2>
- <div class="sess">${EXS.map(s=>`<a class="sc" href="#explore/${s.id}"><span class="ic" style="background:${s.c}"><i class="ti ti-${s.i}"></i></span><div><div class="tm">${s.t}</div><h3>${esc(s.n)}</h3></div><i class="ti ti-chevron-right ar"></i></a>`).join('')}</div></div>`;
+ <section class="hero"><span class="kick2"><i class="ti ti-sparkles"></i> SAIBSA DP Job Alike · 23 Jan 2027</span><h1>Maths AA,<br><span>live.</span></h1></section>
+ <div class="big3">${T('#explore','compass','linear-gradient(135deg,#1fb985,#0d6e51)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#ff6a4d,#c93d22)','Host','For the facilitator')}</div>
+ <div class="strip">${EXS.map((x,k)=>`<a href="#explore/${x.id}" style="animation-delay:${.3+k*.06}s"><span class="ic" style="background:${x.c}"><i class="ti ti-${x.i}"></i></span><b>${x.t}</b><span>${esc(x.n)}</span></a>`).join('')}</div></div>`;
 }
 
 function joinCode(){lightPage();
- $('#app').innerHTML=LTCSS+`<div class="lw" style="max-width:520px">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}
- <div class="card2" style="display:grid;gap:14px;text-align:center"><span class="ic" style="background:#2F6FED;margin:0 auto"><i class="ti ti-device-mobile"></i></span>
- <h2 style="font-size:30px">Join the room</h2><p style="color:#5A5F6E;margin:0">Type the 4-letter code shown at the top of the big screen.</p>
+ $('#app').innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}
+ <div class="joinc card2"><span class="ic" style="background:linear-gradient(135deg,#6d97ff,#2f5fd0)"><i class="ti ti-device-mobile"></i></span><h1 style="font-size:40px">Room code</h1>
  <input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" style="text-align:center;font:700 40px 'JetBrains Mono';letter-spacing:.3em;text-transform:uppercase">
- <button class="b-coral big" id="jg"><i class="ti ti-login"></i> Join</button><div id="je" style="color:#E4572E;font-weight:600;min-height:1.4em"></div></div></div>`;
+ <button class="b-coral big" id="jg"><i class="ti ti-arrow-right"></i> Join</button><div id="je" style="color:#ff7a6b;font-weight:600;min-height:1.4em"></div></div></div>`;
  const g=()=>{const c=$('#cd').value.trim().toUpperCase();if(!/^[A-Z0-9]{4}$/.test(c)){$('#je').textContent='The code has 4 letters or numbers.';return}location.hash='play.'+c+'.s'};
  $('#jg').onclick=g;$('#cd').onkeydown=e=>{if(e.key==='Enter')g()};$('#cd').focus();
 }
@@ -523,12 +546,12 @@ function explore(){lightPage();
  const [,sid,aid]=location.hash.slice(1).split('/');const S=EXS.find(s=>s.id===sid),A=S&&S.acts.find(a=>a.id===aid);
  const done=LS.get('dl.done',{});const mark=id=>{done[id]=1;LS.set('dl.done',done)};
  const app=$('#app');
- if(!S){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}<section class="hero"><h1>Explore on <span>your own</span></h1><p>Pick a session. Each one has two or three short activities with instant feedback. Your progress is saved on this device.</p></section>
-  <div class="sess" style="margin-top:20px">${EXS.map(s=>{const n=s.acts.filter(a=>done[a.id]).length;return`<a class="sc" href="#explore/${s.id}"><span class="ic" style="background:${s.c}"><i class="ti ti-${s.i}"></i></span><div><div class="tm">${s.t} · ${s.acts.length} activities</div><h3>${esc(s.n)}</h3>${n?`<span class="pill2" style="margin-top:6px"><i class="ti ti-check"></i> ${n} of ${s.acts.length} done</span>`:''}</div><i class="ti ti-chevron-right ar"></i></a>`}).join('')}</div></div>`;return}
- if(!A){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#explore"><i class="ti ti-arrow-left"></i> All sessions</a>')}
-  <div class="row" style="gap:16px;align-items:center;margin-bottom:8px"><span class="ic" style="background:${S.c}"><i class="ti ti-${S.i}"></i></span><div><div class="tm" style="font:700 15px 'JetBrains Mono';color:#5A5F6E">${S.t}</div><h1 style="font-size:clamp(28px,4vw,42px)">${esc(S.n)}</h1></div></div>
-  <div class="ins"><i class="ti ti-hand-finger"></i>Choose an activity. Each takes about two minutes.</div>
-  <div class="big3" style="margin-top:6px">${S.acts.map(a=>`<a class="bc" href="#explore/${S.id}/${a.id}"><span class="ic" style="background:${S.c}"><i class="ti ti-${a.i}"></i></span><h3>${esc(a.n)}</h3><p>${esc(a.b)}</p>${done[a.id]?'<span class="pill2"><i class="ti ti-check"></i> Done</span>':''}<span class="go">Start <i class="ti ti-player-play"></i></span></a>`).join('')}</div></div>`;return}
+ if(!S){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#"><i class="ti ti-home"></i> Home</a>')}<section class="hero"><h1>Explore<span>.</span></h1></section>
+  <div class="sess" style="margin-top:26px">${EXS.map(s=>{const n=s.acts.filter(a=>done[a.id]).length;return`<a class="sc" href="#explore/${s.id}"><span class="ic" style="background:${s.c}"><i class="ti ti-${s.i}"></i></span><div><div class="tm">${s.t}</div><h3>${esc(s.n)}</h3>${n?`<span class="pill2" style="margin-top:6px"><i class="ti ti-check"></i> ${n} / ${s.acts.length}</span>`:''}</div><i class="ti ti-chevron-right ar"></i></a>`}).join('')}</div></div>`;return}
+ const cnt=a=>a.k==='quiz'?a.d.length+' questions':a.k==='spot'?AUT.length+' cases':a.k==='wall'?a.d.length+' prompts':'';
+ if(!A){app.innerHTML=LTCSS+`<div class="lw">${ltTop('<a href="#explore"><i class="ti ti-arrow-left"></i> Sessions</a>')}
+  <div class="row" style="gap:18px;align-items:center;animation:rise .5s both"><span class="ic" style="background:${S.c}"><i class="ti ti-${S.i}"></i></span><div><div class="cnt">${S.t}</div><h1 style="font-size:clamp(32px,5vw,56px)">${esc(S.n)}</h1></div></div>
+  <div class="big3">${S.acts.map(a=>`<a class="bc" href="#explore/${S.id}/${a.id}"><span class="ic" style="background:${S.c}"><i class="ti ti-${a.i}"></i></span><h3>${esc(a.n)}</h3><div class="sm">${cnt(a)}</div>${done[a.id]?'<span class="pill2"><i class="ti ti-check"></i> Done</span>':''}<span class="go"><i class="ti ti-player-play"></i></span></a>`).join('')}</div></div>`;return}
  const nextA=S.acts[S.acts.indexOf(A)+1];
  app.innerHTML=LTCSS+`<div class="lw" style="max-width:860px"><div class="pbar2"><a href="#explore/${S.id}"><i class="ti ti-arrow-left"></i> ${esc(S.n)}</a></div>
   <div class="row" style="gap:14px;align-items:center"><span class="ic" style="background:${S.c};width:52px;height:52px;font-size:28px"><i class="ti ti-${A.i}"></i></span><h1 style="font-size:clamp(26px,4vw,38px)">${esc(A.n)}</h1></div><div id="pl"></div></div>`;
@@ -536,23 +559,23 @@ function explore(){lightPage();
  const ins=(ic,t)=>`<div class="ins"><i class="ti ti-${ic}"></i><span>${t}</span></div>`;
  const fbk=(k,t)=>`<div class="fbk ${k}"><i class="ti ti-${k==='g'?'circle-check':k==='r'?'circle-x':'info-circle'}"></i><div>${t}</div></div>`;
  const dots=(n,i)=>`<div class="dots">${[...Array(n)].map((_,k)=>`<span class="${k<i?'dn':k===i?'on':''}"></span>`).join('')}</div>`;
- const finish=(score,total)=>{mark(A.id);el.innerHTML=`<div class="card2 end"><i class="ti ti-trophy"></i><h2>${score!=null?`You scored ${score} of ${total}`:'Activity complete'}</h2><p style="color:#5A5F6E">Bring what you noticed to the live session.</p>
+ const finish=(score,total)=>{mark(A.id);if(score==null||score*2>=total)confetti();el.innerHTML=`<div class="card2 end"><i class="ti ti-trophy"></i><h2>${score!=null?`You scored ${score} of ${total}`:'Activity complete'}</h2>
   <div class="navr" style="justify-content:center"><button id="ag"><i class="ti ti-refresh"></i> Try again</button>${nextA?`<button class="b-coral" id="nx"><i class="ti ti-arrow-right"></i> Next: ${esc(nextA.n)}</button>`:`<button class="b-coral" id="bk"><i class="ti ti-layout-grid"></i> All sessions</button>`}</div></div>`;
   $('#ag').onclick=()=>location.reload();const n=$('#nx');if(n)n.onclick=()=>go(`explore/${S.id}/${nextA.id}`);const b=$('#bk');if(b)b.onclick=()=>go('explore')};
  const P={};
  P.quiz=()=>{const D=A.d;let i=0,sc=0;
-  const show=()=>{const Q=D[i];el.innerHTML=ins('hand-finger','Tap the answer you think is right. You’ll see the explanation straight away.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Question ${i+1} of ${D.length}</span>${dots(D.length,i)}</div><div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+  const show=()=>{const Q=D[i];el.innerHTML=ins('hand-finger','Tap an answer')+`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${D.length}</span>${dots(D.length,i)}</div>${qbox(Q)}<div class="qq">${esc(Q.q)}</div><div class="opts">${Q.o.map((o,k)=>`<button class="op" data-k="${k}"><b>${'ABCD'[k]}</b>${esc(o)}</button>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
    $$('.op',el).forEach(b=>b.onclick=()=>{if($('#fb').innerHTML)return;const k=+b.dataset.k,ok=k===Q.a;if(ok)sc++;$$('.op',el).forEach(x=>{const j=+x.dataset.k;if(j===Q.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
     $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct!':'Not quite.'}</b> ${esc(Q.e)}`);tone(ok?880:300,.15,ok?2:1);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next question <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(sc,D.length)}})};show()};
  P.spot=()=>{let i=0,sc=0;
-  const show=()=>{const C=AUT[i];el.innerHTML=ins('target','Read the solution. Tap the first line where it goes wrong.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Case ${i+1} of ${AUT.length}: ${esc(C.t)}</span>${dots(AUT.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(C.q)}</p><div class="paper">${C.l.map((l,k)=>`<div class="pl" data-k="${k}"><span class="n">${k+1}</span>${tex(l)}</div>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
+  const show=()=>{const C=AUT[i];el.innerHTML=ins('target','Tap the first wrong line')+`<div class="card2"><div class="row" style="justify-content:space-between"><span class="cnt">${i+1} / ${AUT.length}</span>${dots(AUT.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(C.q)}</p><div class="paper">${C.l.map((l,k)=>`<div class="pl" data-k="${k}"><span class="n">${k+1}</span>${tex(l)}</div>`).join('')}</div><div id="fb"></div><div class="navr" id="nv"></div></div>`;
    $$('.pl',el).forEach(d=>d.onclick=()=>{if($('#fb').innerHTML)return;const k=+d.dataset.k,ok=k===C.d;if(ok)sc++;$$('.pl',el).forEach(x=>{const j=+x.dataset.k;if(j===C.d)x.classList.add(ok?'ok':'bad');else if(j===k)x.classList.add('sel')});
     $('#fb').innerHTML=fbk(ok?'g':'r',`<b>${ok?'Correct diagnosis!':`It goes wrong at line ${C.d+1}.`}</b> ${esc(C.c)}`);tone(ok?880:300,.15,ok?2:1);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<AUT.length-1?'Next case <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<AUT.length?show():finish(sc,AUT.length)}})};show()};
  P.mark=()=>{let i=0,tot=0,all=0;
   const show=()=>{const M=MARK[i],S2=M.L.flatMap(l=>l.s);let v=Array(S2.length).fill(null),checked=false;
-   el.innerHTML=ins('checkbox','Tap each mark once to award it (green), twice to withhold it (red). Then compare with the examiner.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Script ${i+1} of ${MARK.length}: ${esc(M.t)} · ${esc(M.p)}</span>${dots(MARK.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(M.q)}</p>
+   el.innerHTML=ins('checkbox','Tap each mark once to award it (green), twice to withhold it (red). Then compare with the examiner.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Script ${i+1} of ${MARK.length}: ${esc(M.t)} · ${esc(M.p)}</span>${dots(MARK.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(M.q)}</p>
    <div class="paper">${M.L.map((l,li)=>{const o=M.L.slice(0,li).reduce((a,b)=>a+b.s.length,0);return`<div style="padding:8px 4px;border-bottom:1px dashed #E2D9C2"><div style="font-size:19px;color:#1C3A8F;overflow-x:auto">${tex(l.x)}</div><div class="chips">${l.s.map((s,si)=>`<button class="chip" data-k="${o+si}">${s[0]} ?</button><span id="ex${o+si}"></span>`).join('')}</div></div>`}).join('')}</div>
    <div class="row" style="justify-content:space-between;margin-top:12px"><span style="font-weight:600">Your total: <b id="tt" style="font-family:'JetBrains Mono';color:#E4572E">–</b> / ${S2.length}</span></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-scale"></i> Compare with the examiner</button></div></div>`;
    const paint=()=>{$$('.chip',el).forEach(b=>{const k=+b.dataset.k;b.className='chip'+(v[k]===1?' y':v[k]===0?' x':'');b.textContent=v[k]===1?S2[k][0]+' ✓':v[k]===0?S2[k][0].replace('1','0')+' ✗':S2[k][0]+' ?'});$('#tt').textContent=v.every(x=>x!=null)?sum(v):'–'};
@@ -562,13 +585,13 @@ function explore(){lightPage();
     $('#fb').innerHTML=fbk(ag===ex.length?'g':'n',`<b>You agreed with the examiner on ${ag} of ${ex.length} marks.</b> Examiner’s total: ${sum(ex)} / ${ex.length}. ${esc(M.note)}`);tone(ag===ex.length?880:500,.15,2);
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<MARK.length-1?'Next script <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<MARK.length?show():finish(tot,all)}};paint()};show()};
  P.wall=()=>{const D=A.d;let i=0;
-  const show=()=>{const W=D[i];el.innerHTML=ins('writing','Write your own answer first, then reveal a sample to compare.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Prompt ${i+1} of ${D.length}</span>${dots(D.length,i)}</div><div class="qq">${esc(W.p)}</div><textarea id="wt" rows="3" placeholder="Your answer in one or two lines"></textarea><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="rv"><i class="ti ti-eye"></i> Show a sample answer</button></div></div>`;
+  const show=()=>{const W=D[i];el.innerHTML=ins('writing','Write, then compare')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Prompt ${i+1} of ${D.length}</span>${dots(D.length,i)}</div><div class="qq">${esc(W.p)}</div><textarea id="wt" rows="3" placeholder="Your answer in one or two lines"></textarea><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="rv"><i class="ti ti-eye"></i> Show a sample answer</button></div></div>`;
    $('#rv').onclick=()=>{if(!$('#wt').value.trim()){$('#fb').innerHTML=fbk('n','Write your own answer first. It makes the comparison worth it.');return}
     $('#fb').innerHTML=fbk('g',W.m?`<b>A sample answer:</b> ${esc(W.m)}`:'<b>There is no single right answer here.</b> Bring yours to the live session and compare it with the room.');
     $('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<D.length-1?'Next prompt <i class="ti ti-arrow-right"></i>':'Finish <i class="ti ti-check"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<D.length?show():finish(null)}}};show()};
  P.proof=()=>{let i=0,sc=0;
   const show=()=>{const PR=PROOF[i],n=PR.L.length,all=[...PR.L.map((l,k)=>({id:k,x:l})),{id:-1,x:PR.trap}];let order=all.map(a=>a.id);for(let k=order.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[order[k],order[j]]=[order[j],order[k]]}let bin=[],sel=null,tries=0,ok=false;
-   el.innerHTML=ins('puzzle','Tap a line, then tap another to swap them. One line is a trap: tap it, then tap the bin.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Proof ${i+1} of ${PROOF.length}</span>${dots(PROOF.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(PR.t)}</p><div id="tl" style="display:grid;gap:8px"></div><div class="binz" id="bz"></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my proof</button></div></div>`;
+   el.innerHTML=ins('puzzle','Tap a line, then tap another to swap them. One line is a trap: tap it, then tap the bin.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Proof ${i+1} of ${PROOF.length}</span>${dots(PROOF.length,i)}</div><p style="font-weight:600;font-size:18px">${mixed(PR.t)}</p><div id="tl" style="display:grid;gap:8px"></div><div class="binz" id="bz"></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my proof</button></div></div>`;
    const draw=()=>{$('#tl').innerHTML=order.filter(x=>!bin.includes(x)).map((id,k)=>`<div class="tile ${sel===id?'sel':''} ${ok?'ok':''}" data-id="${id}"><span class="n">${k+1}</span>${tex(all.find(a=>a.id===id).x)}</div>`).join('');
     $('#bz').innerHTML=`<span style="color:#9B3215;font-weight:600;font-size:14px"><i class="ti ti-trash"></i> Bin: select a line, then tap here</span>`+bin.map(id=>`<div class="tile" data-id="${id}" data-b="1">${tex(all.find(a=>a.id===id).x)}</div>`).join('');
     $$('#tl .tile',el).forEach(t=>t.onclick=e=>{e.stopPropagation();if(ok)return;const id=+t.dataset.id;if(sel==null)sel=id;else if(sel===id)sel=null;else{const a=order.indexOf(sel),b=order.indexOf(id);[order[a],order[b]]=[order[b],order[a]];sel=null}draw()});
@@ -580,7 +603,7 @@ function explore(){lightPage();
    const next=()=>{$('#nv').innerHTML=`<span></span><button class="b-coral" id="nq">${i<PROOF.length-1?'Next proof <i class="ti ti-arrow-right"></i>':'See my score <i class="ti ti-trophy"></i>'}</button>`;$('#nq').onclick=()=>{i++;i<PROOF.length?show():finish(sc,PROOF.length)}};draw()};show()};
  P.ghost=()=>{let i=0,errs=[];
   const show=()=>{const g=GHOST[i];let v=Array(NB).fill(null),last=null,checked=false,G,mt,mb;
-   el.innerHTML=ins('pencil','Top panel: f(x). With your finger or mouse, draw f′(x) in the lower panel, then check.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Function ${i+1} of ${GHOST.length}</span>${dots(GHOST.length,i)}</div><div class="qq">Sketch the derivative of ${tex(g.t)}</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><button id="cl"><i class="ti ti-eraser"></i> Clear</button><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my sketch</button></div></div>`;
+   el.innerHTML=ins('pencil','Top panel: f(x). With your finger or mouse, draw f′(x) in the lower panel, then check.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Function ${i+1} of ${GHOST.length}</span>${dots(GHOST.length,i)}</div><div class="qq">Sketch the derivative of ${tex(g.t)}</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><button id="cl"><i class="ti ti-eraser"></i> Clear</button><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my sketch</button></div></div>`;
    const cv=$('#cv');
    const draw=()=>{G=fit(cv);const{c,w,h}=G;c.clearRect(0,0,w,h);mt=mapr({x:34,y:12,w:w-46,h:h*.3},g.xr,g.fy);mb=mapr({x:34,y:h*.3+34,w:w-46,h:h*.7-50},g.xr,g.dy);grid(c,mt,{pi:g.pi});grid(c,mb,{pi:g.pi});curve(c,mt,g.f,{col:'#ff5c4d',lw:2.5,glow:10});
     c.fillStyle='rgba(255,255,255,.55)';c.font='600 12px Inter';c.fillText('f(x)',mt.rect.x+6,mt.rect.y+14);c.fillText('draw f′(x) here',mb.rect.x+6,mb.rect.y+14);
@@ -595,7 +618,7 @@ function explore(){lightPage();
    requestAnimationFrame(draw);new ResizeObserver(draw).observe(cv)};show()};
  P.swarm=()=>{let i=0,sc=0;
   const show=()=>{const S=SWARM[i],x0=SWX[(i*3)%7],y0=SWB(x0);let pos={x:x0,y:y0},checked=false,m;const[tx,ty]=S.m([x0,y0]);
-   el.innerHTML=ins('arrows-move',`Your point is at (${x0}, ${+y0.toFixed(2)}) on f(x) = ½x² − 2. Drag it to where it lands on the new graph, then check.`)+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Transformation ${i+1} of ${SWARM.length}</span>${dots(SWARM.length,i)}</div><div class="qq">Where does your point go under ${tex(S.t)}?</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><span style="font:700 18px 'JetBrains Mono'" id="ps"></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my point</button></div></div>`;
+   el.innerHTML=ins('arrows-move',`Your point is at (${x0}, ${+y0.toFixed(2)}) on f(x) = ½x² − 2. Drag it to where it lands on the new graph, then check.`)+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Transformation ${i+1} of ${SWARM.length}</span>${dots(SWARM.length,i)}</div><div class="qq">Where does your point go under ${tex(S.t)}?</div><div class="gpanel"><canvas id="cv"></canvas></div><div id="fb"></div><div class="navr" id="nv"><span style="font:700 18px 'JetBrains Mono'" id="ps"></span><button class="b-coral" id="ck"><i class="ti ti-check"></i> Check my point</button></div></div>`;
    const cv=$('#cv');
    const draw=()=>{const{c,w,h}=fit(cv);c.clearRect(0,0,w,h);const sc2=Math.min((w-20)/12,(h-20)/13);m=mapr({x:(w-sc2*12)/2,y:(h-sc2*13)/2,w:sc2*12,h:sc2*13},SWR.xr,SWR.yr);grid(c,m,{sx:1,sy:1});curve(c,m,SWB,{col:'rgba(255,255,255,.5)',lw:2,dash:[6,6]});
     if(checked){curve(c,m,S.g,{col:'#ffc542',lw:3.5,glow:16});c.fillStyle='#ffc542';c.beginPath();c.arc(m.X(tx),m.Y(ty),9,0,7);c.fill()}
@@ -608,7 +631,7 @@ function explore(){lightPage();
    requestAnimationFrame(draw);new ResizeObserver(draw).observe(cv)};show()};
  P.ia=()=>{let i=0;
   const show=()=>{const S=IAS[i],N=IANOTE[i];let v=IAC.map(c=>Math.round(c[2]/2));
-   el.innerHTML=ins('chart-line','Read the summary, set a mark for each criterion with the sliders, then compare with a moderator’s view.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:#5A5F6E;font-weight:600">Exploration ${i+1} of ${IAS.length}: ${esc(S.t)}</span>${dots(IAS.length,i)}</div>
+   el.innerHTML=ins('chart-line','Read the summary, set a mark for each criterion with the sliders, then compare with a moderator’s view.')+`<div class="card2"><div class="row" style="justify-content:space-between"><span style="color:var(--mute);font-weight:600">Exploration ${i+1} of ${IAS.length}: ${esc(S.t)}</span>${dots(IAS.length,i)}</div>
    <p class="j" style="font-size:17px;line-height:1.6;background:#F6F2EA;padding:14px 16px;border-radius:14px">${esc(S.s)}</p>
    ${IAC.map((c,k)=>`<div class="sl2"><div class="h"><span>${c[0]} · ${c[1]}</span><b id="v${k}">${v[k]} / ${c[2]}</b></div><input type="range" min="0" max="${c[2]}" step="1" value="${v[k]}" data-k="${k}" aria-label="${c[1]}"></div>`).join('')}
    <div style="font-weight:700;font-size:18px">Your total: <span id="it" style="font-family:'JetBrains Mono';color:#E4572E">${sum(v)} / 20</span></div><div id="fb"></div><div class="navr" id="nv"><span></span><button class="b-coral" id="ck"><i class="ti ti-eye"></i> What would a moderator notice?</button></div></div>`;
@@ -631,9 +654,9 @@ function host(){
  setup();
  function setup(){
   app.innerHTML=`<div class="setup"><div class="box"><div>
-   <div class="kick">SAIBSA DP Job Alike · Maths AA · Saturday 23 January 2027</div>
-   <h1 style="margin:14px 0 18px">The room<br>is the <span>graph</span>.</h1>
-   <p class="lead j">Every teacher plays on their own phone or laptop. Answers, votes and scores appear on everyone’s screen live, and anyone who drops out rejoins exactly where they were.</p></div>
+   <div class="kick">SAIBSA DP Job Alike · 23 January 2027</div>
+   <h1 style="margin:14px 0 18px">Maths AA,<br><span class="shine">live.</span></h1>
+   </div>
    <div class="card glass"><h3 style="font-size:24px">Start the room</h3>
    <button class="b-coral big" id="live">Start the live room</button>
    <div class="or">or</div>
@@ -733,10 +756,10 @@ function host(){
  const HA={};
  HA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r],rev=ST.ph==='reveal';
   el.innerHTML=`<style>.qz{position:absolute;inset:0 28px 14px;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}.qo{display:grid;gap:14px;align-content:start;overflow:auto}
-  .qr{position:relative;display:flex;align-items:center;gap:22px;padding:34px 32px;border-radius:22px;background:var(--glass);border:1px solid var(--line);overflow:hidden;font-size:clamp(24px,2.6vw,40px);font-weight:600}
+  .qr{position:relative;display:flex;align-items:center;gap:22px;padding:24px 30px;border-radius:22px;background:var(--glass);border:1px solid var(--line);overflow:hidden;font-size:clamp(24px,2.6vw,40px);font-weight:600}
   .qr i{position:absolute;left:0;top:0;bottom:0;background:rgba(91,140,255,.22);transition:width .6s}.qr b,.qr span{position:relative}.qr b{font:700 22px 'JetBrains Mono';color:var(--gold);width:36px;flex:none}.qr .ct{margin-left:auto;font:700 28px 'JetBrains Mono'}
   .qr.ok{border-color:var(--mint);box-shadow:0 0 0 3px var(--mint)}.qr.ok i{background:rgba(53,214,160,.32)}.qr.no{opacity:.4}.qe{padding:18px 22px;border-radius:18px;background:rgba(255,197,66,.1);border:1px solid rgba(255,197,66,.45);font-size:21px}</style>
-  <div class="qz">${head(esc(Q.q),'',`<div class="count" id="qc">0<small>answered</small></div>`)}<div class="qo">${Q.o.map((o,i)=>`<div class="qr ${rev?(i===Q.a?'ok':'no'):''}" data-i="${i}"><i style="width:0"></i><b>${'ABCD'[i]}</b><span>${esc(o)}</span><span class="ct"></span></div>`).join('')}${rev?`<div class="qe">${esc(Q.e)}</div>`:''}</div></div>`;
+  <div class="qz">${head(esc(Q.q),'',`<div class="count" id="qc">0<small>answered</small></div>`)}<div class="qo">${qbox(Q)}${Q.o.map((o,i)=>`<div class="qr ${rev?(i===Q.a?'ok':'no'):''}" data-i="${i}"><i style="width:0"></i><b>${'ABCD'[i]}</b><span>${esc(o)}</span><span class="ct"></span></div>`).join('')}${rev?`<div class="qe">${esc(Q.e)}</div>`:''}</div></div>`;
   return{update:()=>{const sub=Object.values((T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r])||{}).map(Number),n=sub.length;$('#qc').firstChild.nodeValue=n;
    $$('.qr',el).forEach(r=>{const i=+r.dataset.i,c=sub.filter(x=>x===i).length;r.querySelector('i').style.width=(n?c/n*100:0)+'%';r.querySelector('.ct').textContent=n?c:''})}};
  };
@@ -769,8 +792,8 @@ function host(){
   #rose{position:absolute;inset:0;pointer-events:none}</style>
   <canvas id="rose" class="full"></canvas><div class="lob"><div style="position:relative">
   <div class="kick">Maths AA · DP Job Alike · ${esc(new Date().toDateString()==='Sat Jan 23 2027'?'Today':'23 January 2027')}</div>
-  <h1 style="margin:16px 0 20px">Scan.<br>You are now<br>a <span>point</span>.</h1>
-  <p style="color:var(--mute);font-size:20px;max-width:560px" class="j">No app, no login. Point your camera at the code. Your phone joins the graph behind this text and stays connected for the whole day.</p></div>
+  <h1 style="margin:16px 0 20px">Scan<br>to <span class="shine">join.</span></h1>
+  <p style="color:var(--mute);font-size:22px">Scan with your phone camera.</p></div>
   <div class="qrw"><div class="qr" id="qr"></div><div class="row" style="justify-content:center"><button id="cp">Copy join link</button></div><div style="color:var(--mute);font-size:16px;max-width:360px">No camera? Open the same website, tap <b style="color:var(--ink)">Join a room</b> and type <b style="color:var(--gold);font-family:'JetBrains Mono'">${room}</b></div></div></div>`;
   try{new QRCode($('#qr'),{text:joinURL,width:340,height:340,colorDark:'#0b0c10',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L})}catch(e){$('#qr').textContent='QR unavailable'}
   $('#cp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL).then(()=>toast('Join link copied'),()=>toast(joinURL))};
@@ -967,7 +990,7 @@ async function phone([,room,enc]){
  let T={},ST={a:'lobby',r:0,ph:'open'},mounted='',cur=null,me=null;
  NET.on(R,v=>{T=v||{};ST=T.stage||ST;me=T.players&&T.players[pid];render()});
  function join(){app.innerHTML=`<div class="phone"><div class="pmain" style="min-height:100dvh;align-content:center;padding:28px 22px"><div class="brand"><b>Δ</b>Live</div>
-  <h2 style="font-size:40px;margin-top:20px">You’re about to become a point.</h2><p class="hint">Your first name is what the room will see on the big screen.</p>
+  <h2 style="font-size:40px;margin-top:20px">Your first name</h2>
   <input id="nm" maxlength="18" placeholder="First name" autocomplete="given-name" value="${esc(SS.get('dl.name',''))}"><button class="b-coral big" id="go">Join the graph</button></div></div>`;
   $('#go').onclick=()=>{const n=$('#nm').value.trim().slice(0,18);if(!n){$('#nm').classList.add('shake');setTimeout(()=>$('#nm').classList.remove('shake'),500);return}SS.set('dl.name',n);
    const cnt=[0,0,0];Object.values(T.players||{}).forEach(p=>cnt[(p.tm||0)%3]++);const tm=cnt.indexOf(Math.min(...cnt));NET.set(`${R}/players/${pid}`,{n,tm,j:Date.now()});tone(660,.12,2);buzz(30)}}
@@ -994,7 +1017,7 @@ async function phone([,room,enc]){
  const PA={};
  PA.quiz=el=>{const A=AN[ST.a],Q=A.data[ST.r];const mine=()=>{const v=T.qa&&T.qa[ST.a]&&T.qa[ST.a][ST.r]&&T.qa[ST.a][ST.r][pid];return v==null?null:+v};
   el.innerHTML=`<style>.po{display:grid;gap:10px}.po button{min-height:64px;text-align:left;display:flex;gap:12px;align-items:center;font-size:17px;padding:10px 16px}.po button b{font-family:'JetBrains Mono';color:var(--gold);width:22px;flex:none}.po button.on{border-color:var(--gold);background:rgba(255,197,66,.15)}.po button.ok{border-color:var(--mint);background:rgba(53,214,160,.2)}.po button.no{opacity:.45}</style>
-  <div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div><h2 style="font-size:23px;margin-top:6px">${esc(Q.q)}</h2></div><div class="po">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="hint" id="qh">Tap your answer. You can change it until the reveal.</p>`;
+  <div><div class="kick">${esc(A.n)} · ${ST.r+1} of ${A.data.length}</div>${qbox(Q)}<h2 style="font-size:23px;margin-top:6px">${esc(Q.q)}</h2></div><div class="po">${Q.o.map((o,i)=>`<button data-i="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><p class="hint" id="qh">Tap your answer. You can change it until the reveal.</p>`;
   const paint=()=>{const v=mine(),rev=ST.ph==='reveal';$$('.po button',el).forEach(b=>{const i=+b.dataset.i;b.className=rev?(i===Q.a?'ok':(i===v?'no on':'no')):(i===v?'on':'')});if(rev)$('#qh').textContent=Q.e};
   $$('.po button',el).forEach(b=>b.onclick=()=>{if(ST.ph==='reveal')return;NET.set(`${R}/qa/${ST.a}/${ST.r}/${pid}`,+b.dataset.i);buzz(15);tone(600,.08)});
   paint();return{update:paint};
