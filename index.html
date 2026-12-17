@@ -222,7 +222,16 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 .qst{display:block}
 .ahead h2 .rbn{font-size:13px!important;margin-bottom:14px}
 </style>
-</head>
+<style>
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:9px}
+.rrow .rbn{margin:0!important}
+.rch{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#F3F4F6;border:1px solid #E5E7EB;color:#475569;font:600 11px/1.3 'Manrope'!important;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rch i{font-size:12px}
+.rcd{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rg{background:#ECFDF3;border-color:#C7EBD3;color:#166534}
+.rng{background:#FFF4ED;border-color:#F6D9C4;color:#9A3412}
+@media(max-width:600px){.rrow{gap:4px;margin-bottom:5px}.rch{font-size:9.5px!important;padding:2px 7px}}
+</style></head>
 <body>
 <div id="app"></div>
 
@@ -304,7 +313,13 @@ const qsplit=(q,aid)=>{const m=String(q).match(/^(.{2,80}?):\s(.+)$/s);let rb=''
   rb=rb.replace(/\(([^()]*Paper[^()]*)\)/,'· $1').replace(/,\s*/g,' · ').replace(/\s+Q(\d)/g,' · Q$1').replace(/·\s*·/g,'·').replace(/\s+·/g,' ·').trim();
   st=st.charAt(0).toUpperCase()+st.slice(1)}
  return {rb,st}};
-const qhtml=(q,aid)=>{const {rb,st}=qsplit(q,aid);return (rb?`<span class="rbn"><i class="ti ti-file-text"></i>${esc(rb)}</span>`:'')+`<span class="qst">${esc(st)}</span>`};
+const PMETA=(rb)=>{const m=rb.match(/(SL|HL)\s+Paper\s+([123])/i);if(!m)return null;const lv=m[1].toUpperCase(),n=m[2],v3=/Variant 3/i.test(rb);
+ const C={HL1:'2226-5015',HL2:'2226-5016',HL3:'2226-5017',SL1:v3?'2226-5028':'2226-5018',SL2:v3?'2226-5029':''};
+ return {tz:v3?'TZ C':'TZ A',code:C[lv+n]||'',gdc:n!=='1'}};
+const qhtml=(q,aid)=>{let {rb,st}=qsplit(q,aid);if(!rb)return `<span class="qst">${esc(st)}</span>`;const M=PMETA(rb);
+ rb=rb.replace(/\s*\(?\bVariant \d\b[^·)]*\)?/gi,'').replace(/·\s*·/g,'·').replace(/\s*·\s*$/,'').trim();
+ const ch=M?`<span class="rch">${M.tz}</span>${M.code?`<span class="rch rcd">${M.code}</span>`:''}<span class="rch ${M.gdc?'rg':'rng'}"><i class="ti ti-calculator"></i>${M.gdc?'GDC':'No GDC'}</span>`:'';
+ return `<span class="rrow"><span class="rbn"><i class="ti ti-file-text"></i>${esc(rb)}</span>${ch}</span><span class="qst">${esc(st)}</span>`};
 const qparts=t=>{const segs=String(t).split(/(\$[^$]+\$)/g).map(x=>x.startsWith('$')?x:x.replace(/\s\(([a-h])\)\s/g,'\u0001($1) '));const parts=segs.join('').replace(/^\(([a-h])\)\s/,'\u0001($1) ').split('\u0001').filter(x=>x.trim());
  return parts.map(x=>{const m=x.match(/^\(([a-h])\)\s([\s\S]*)$/);return m?`<div class="qp"><span class="ql">(${m[1]})</span><div>${mixed(m[2])}</div></div>`:`<div class="qp0">${mixed(x)}</div>`}).join('')};
 const qbox=Q=>Q&&Q.s?`<div class="qbox"><i class="ti ti-file-text"></i><div class="qbt"><b>The question</b>${qparts(Q.s)}</div></div>`:'';
@@ -871,6 +886,15 @@ h1.t3{font:300 clamp(30px,3.6vw,50px)/1.12 'Manrope'!important;letter-spacing:-.
 @media(max-width:600px){.pv .rbn{font-size:9.5px!important;letter-spacing:.08em;margin-bottom:5px;padding:2px 9px 2px 7px}.pv .rbn i{font-size:12px}}
 
 @media(max-width:600px){.pv .rbn{margin-bottom:4px}.pv .qq{margin-bottom:10px!important}.pv .qbox{padding:10px 12px!important;margin-bottom:10px!important}.pv .opt{padding-top:9px!important;padding-bottom:9px!important}}
+
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:9px}
+.rrow .rbn{margin:0!important}
+.rch{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#F3F4F6;border:1px solid #E5E7EB;color:#475569;font:600 11px/1.3 'Manrope'!important;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rch i{font-size:12px}
+.rcd{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.rg{background:#ECFDF3;border-color:#C7EBD3;color:#166534}
+.rng{background:#FFF4ED;border-color:#F6D9C4;color:#9A3412}
+@media(max-width:600px){.rrow{gap:4px;margin-bottom:5px}.rch{font-size:9.5px!important;padding:2px 7px}}
 </style>`;
 const GM='<span class="lg dlg">Δ</span>';
 const ltTop=(right='')=>`<div class="ltop"><a class="brandmk" href="#">${GM}<div><b>Job Alike</b><span class="lsub">MATHEMATICS · AA</span></div></a>${right}</div>`;
