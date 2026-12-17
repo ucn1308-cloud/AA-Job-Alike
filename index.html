@@ -162,6 +162,8 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 .wc{gap:8px}.wv{font-size:13px;padding:7px 14px}.ww{font-size:clamp(16px,2vw,24px)}.ws{font-size:clamp(15px,1.7vw,20px)}
 
 body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
+
+.ag .nd{position:relative;z-index:1}.agenda::before{z-index:0}
 </style>
 </head>
 <body>
@@ -726,6 +728,8 @@ body::before{animation:drift2 38s ease-in-out infinite alternate!important}
 .wc{gap:8px}.wv{font-size:13px;padding:7px 14px}.ww{font-size:clamp(16px,2vw,24px)}.ws{font-size:clamp(15px,1.7vw,20px)}
 
 body.home::before{display:none!important}html:has(body.home){background:#fff!important}body.home{background:#fff!important}
+
+.ag .nd{position:relative;z-index:1}.agenda::before{z-index:0}
 </style>`;
 const ltTop=(right='')=>`<div class="ltop"><span class="lg">Δ</span><div><b>Δ Live</b><br><span>Maths AA · Job Alike</span></div>${right}</div>`;
 const go=h=>{location.hash=h};
@@ -890,7 +894,7 @@ function landing(){lightPage();document.body.classList.add('home');
  $('#app').innerHTML=LTCSS+`<div class="lw lp">${ltTop(V)}
  <div class="lpm"><div class="big3 cmp">${T('#explore','compass','linear-gradient(135deg,#2BD49A,#0E8F66)','Explore','On your own')}${T('#join','device-mobile','linear-gradient(135deg,#6d97ff,#2f5fd0)','Join','Enter the room code')}${T('#host','presentation','linear-gradient(135deg,#FF7A59,#E0482A)','Host','For the facilitator')}</div>
  <div class="tline"><h1 class="t2">Mathematics: Analysis and Approaches</h1>${LIVE}</div>
- <div class="agenda">${AGD.map((x,k)=>{const S=x[3]&&EXS.find(e=>e.id===x[3]);const tag=S?'a':'div';return`<${tag} class="ag ${S?'on':'br'}" ${S?`href="#explore/${S.id}"`:''} style="animation-delay:${.25+k*.05}s"><span class="nd" style="${S?`background:${S.c}`:`color:${x[4]};background:${x[4]}14;border-color:${x[4]}33`}"><i class="ti ti-${x[2]}"></i></span><b>${x[0]}</b><span>${esc(x[1])}</span></${tag}>`}).join('')}</div>
+ <div class="agenda">${AGD.map((x,k)=>{const S=x[3]&&EXS.find(e=>e.id===x[3]);const tag=S?'a':'div';return`<${tag} class="ag ${S?'on':'br'}" ${S?`href="#explore/${S.id}"`:''} style="animation-delay:${.25+k*.05}s"><span class="nd" style="${S?`background:${S.c}`:`color:${x[4]};background:linear-gradient(${x[4]}14,${x[4]}14),#fff;border-color:${x[4]}33`}"><i class="ti ti-${x[2]}"></i></span><b>${x[0]}</b><span>${esc(x[1])}</span></${tag}>`}).join('')}</div>
  </div></div>`;
  welcome();
 }
